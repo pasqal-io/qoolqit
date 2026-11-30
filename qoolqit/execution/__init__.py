@@ -19,6 +19,7 @@ from pulser.backend import (
 
 from qoolqit.execution.backends import QPU, LocalEmulator, RemoteEmulator
 from qoolqit.execution.job import Job, JobStatus, get_batch_id, retrieve_remote_job
+from qoolqit.execution.observables import occupation_from_bitstrings
 
 __all__ = [
     "QPU",
@@ -39,5 +40,6 @@ __all__ = [
     "Results",
     "StateResult",
     "get_batch_id",
+    "occupation_from_bitstrings",
     "retrieve_remote_job",
 ]
