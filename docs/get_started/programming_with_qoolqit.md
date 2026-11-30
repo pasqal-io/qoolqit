@@ -30,7 +30,9 @@ from qoolqit.graphs import DataGraph
 graph = DataGraph.square(m=2, n=2)
 register = Register.from_graph(graph)  # 2x2 square lattice
 register.draw()
-from qoolqit.visualization import fig_to_html; print(fig_to_html())  # markdown-exec: hide
+from qoolqit.visualization import fig_to_html  # markdown-exec: hide
+
+print(fig_to_html())  # markdown-exec: hide
 ```
 
 For problem embedding, QoolQit also provides layout embedders that map graph structure onto qubit positions:
@@ -44,7 +46,9 @@ graph = DataGraph.random_er(n=5, p=0.3, seed=3)
 embedded_graph = SpringLayoutEmbedder().embed(graph)
 register = Register.from_graph(embedded_graph)
 register.draw()
-from qoolqit.visualization import fig_to_html; print(fig_to_html())  # markdown-exec: hide
+from qoolqit.visualization import fig_to_html  # markdown-exec: hide
+
+print(fig_to_html())  # markdown-exec: hide
 ```
 
 !!! info "Go further"
@@ -81,7 +85,9 @@ delta_wf = RampWaveform(duration=10, initial_value=-2, final_value=2)
 drive = Drive(amplitude=omega_wf, detuning=delta_wf)
 
 drive.draw()
-from qoolqit.visualization import fig_to_html; print(fig_to_html())  # markdown-exec: hide
+from qoolqit.visualization import fig_to_html  # markdown-exec: hide
+
+print(fig_to_html())  # markdown-exec: hide
 ```
 
 !!! info "Go further"
@@ -194,7 +200,9 @@ for ax, omega in zip(axs, [0.3, 2.0], strict=True):
     register.draw(ax=ax, blockade_radius=omega ** (-1 / 6))
     ax.set_title(rf"$\tilde\Omega = {omega}$")
 fig.tight_layout()
-from qoolqit.visualization import fig_to_html; print(fig_to_html())  # markdown-exec: hide
+from qoolqit.visualization import fig_to_html  # markdown-exec: hide
+
+print(fig_to_html())  # markdown-exec: hide
 ```
 
 ``` python exec="on" source="above" html="true" session="programming"
@@ -240,7 +248,9 @@ plt.ylabel(r"$P_{rr}$", fontsize=20)
 plt.xticks(fontsize=16)
 plt.yticks(fontsize=16)
 plt.legend(fontsize=14)
-from qoolqit.visualization import fig_to_html; print(fig_to_html())  # markdown-exec: hide
+from qoolqit.visualization import fig_to_html  # markdown-exec: hide
+
+print(fig_to_html())  # markdown-exec: hide
 ```
 
 ### What to expect

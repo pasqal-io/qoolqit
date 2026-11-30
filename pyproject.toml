@@ -171,23 +171,6 @@ pydocstyle.convention = "google"
 "*.ipynb" = ["E402", "I002"]
 "tests/**" = ["D"]
 
-[tool.black]
-line-length = 100
-include = '\.pyi?$'
-exclude = '''
-/(
-    \.git
-  | \.hg
-  | \.mypy_cache
-  | \.tox
-  | \.venv
-  | _build
-  | buck-out
-  | build
-  | dist
-)/
-'''
-
 [tool.mypy]
 warn_return_any = true
 warn_unused_configs = true

@@ -92,7 +92,7 @@ def draw_weighted_graph(
 
     # edge weight labels
     edge_labels = {
-        k: f'{eformat(v)} {edge_labels[k] if edge_labels else ""}'
+        k: f"{eformat(v)} {edge_labels[k] if edge_labels else ''}"
         for k, v in nx.get_edge_attributes(graph, "weight").items()
         if v >= t0
     }
@@ -161,8 +161,7 @@ def plot_differences(differences: np.ndarray) -> None:
         import seaborn
     except ImportError as err:
         raise ModuleNotFoundError(
-            "To use `draw_steps=True` in the BLaDE algorithm, "
-            "please install the `seaborn` library."
+            "To use `draw_steps=True` in the BLaDE algorithm, please install the `seaborn` library."
         ) from err
 
     ax = seaborn.violinplot({"differences": differences}, inner=None)

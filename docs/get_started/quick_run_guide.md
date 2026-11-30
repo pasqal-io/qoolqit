@@ -85,8 +85,8 @@ emulator = LocalEmulator(backend_type=BackendType.QutipBackendV2)
 `job.results()` returns a `Results` object. `get_result_tags()` lists what it contains, and `final_bitstrings` gives the sampled bitstrings:
 
 ``` python
-results.get_result_tags()   # ['bitstrings']
-results.final_bitstrings    # Counter({'111': 807, '101': 68, '110': 60, ...})
+results.get_result_tags()  # ['bitstrings']
+results.final_bitstrings  # Counter({'111': 807, '101': 68, '110': 60, ...})
 ```
 
 ## Remote Execution
@@ -116,8 +116,8 @@ This example uses Pasqal Cloud: create a `PasqalCloudConnection` with your usern
 from pasqal_cloud import PasqalCloudConnection
 
 connection = PasqalCloudConnection(
-    username=USERNAME,      # your user/email for the Pasqal Cloud Platform
-    password=PASSWORD,      # your Pasqal Cloud Platform password
+    username=USERNAME,  # your user/email for the Pasqal Cloud Platform
+    password=PASSWORD,  # your Pasqal Cloud Platform password
     project_id=PROJECT_ID,  # the ID of the project associated with your account
 )
 ```
