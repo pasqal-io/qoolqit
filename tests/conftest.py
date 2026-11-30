@@ -31,9 +31,9 @@ def random_linear_register_factory() -> Callable[[float, int | np.random.Generat
 
 
 @pytest.fixture
-def random_waveform_factory() -> (
-    Callable[[float, float, float, int | np.random.Generator], Waveform]
-):
+def random_waveform_factory() -> Callable[
+    [float, float, float, int | np.random.Generator], Waveform
+]:
     def _create_random_waveform(
         min_value: float,
         max_value: float,

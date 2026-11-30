@@ -145,7 +145,6 @@ def test_weight_differences_discrepancy() -> None:
     target_interactions += target_interactions.T
 
     for weight_relative_threshold in (0, 0.1, 0.9, 1):
-
         new_positions = update_positions(
             positions=initial_positions,
             target_interactions=target_interactions,
@@ -308,8 +307,9 @@ def test_cancelled_priority_on_small_weight_difference(
             dict(
                 steps_per_round=1000,
                 compute_regulation_cursor=lambda progress: 0.1,
-                compute_max_distance_to_walk=lambda progress, max_radial_dist: max_radial_dist
-                * (1 - np.sin(np.pi / 2 * progress)),
+                compute_max_distance_to_walk=lambda progress, max_radial_dist: (
+                    max_radial_dist * (1 - np.sin(np.pi / 2 * progress))
+                ),
                 dimensions=(2, 2),
             ),
             1.7,

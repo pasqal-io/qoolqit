@@ -16,17 +16,13 @@ repos:
     hooks:
       - id: uv-lock
 
-# Reformat source code.
--   repo: https://github.com/ambv/black
-    rev: "26.10.1"
-    hooks:
-      - id: black
-
+# Lint and format Python files, notebooks and Python code blocks in Markdown.
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     rev: "v0.17.5"
     hooks:
       - id: ruff-check
         args: [--fix]
+      - id: ruff-format
 
 # Run mypy in the project environment, so it sees the types of qoolqit's dependencies.
 -   repo: local
