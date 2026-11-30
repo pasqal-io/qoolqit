@@ -29,8 +29,7 @@ def occupation_from_bitstrings(
             "p_false_pos and p_false_neg must be probabilities with a sum below 1, "
             f"got {p_false_pos} and {p_false_neg}"
         )
-    shots = sum(counts.values())
-    if shots == 0:
+    if sum(counts.values()) == 0:
         raise ValueError("counts cannot be empty")
     if len({len(bitstring) for bitstring in counts}) > 1:
         raise ValueError("all bitstrings must have the same length")
@@ -38,6 +37,8 @@ def occupation_from_bitstrings(
         raise ValueError("bitstrings must only contain 0 and 1")
 
     ones = np.array([list(bitstring) for bitstring in counts], dtype=float)
-    measured = np.array(list(counts.values())) @ ones / shots
-    corrected: np.ndarray = (measured - p_false_pos) / (1 - p_false_pos - p_false_neg)
-    return corrected
+    measured_occupation = np.average(ones, axis=0, weights=list(counts.values()))
+    corrected_occupation: np.ndarray = (measured_occupation - p_false_pos) / (
+        1 - p_false_pos - p_false_neg
+    )
+    return corrected_occupation
