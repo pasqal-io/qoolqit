@@ -37,7 +37,7 @@ def occupation_from_bitstrings(
     if not set().union(*counts) <= {"0", "1"}:
         raise ValueError("bitstrings must only contain 0 and 1")
 
-    ones = np.array([[bit == "1" for bit in bitstring] for bitstring in counts], dtype=float)
+    ones = np.array([list(bitstring) for bitstring in counts], dtype=float)
     measured = np.array(list(counts.values())) @ ones / shots
     corrected: np.ndarray = (measured - p_false_pos) / (1 - p_false_pos - p_false_neg)
     return corrected
