@@ -51,3 +51,54 @@ def occupation_from_bitstrings(
         1 - p_false_pos - p_false_neg
     )
     return corrected_occupation
+
+
+def correlation_matrix_from_bitstrings(
+    counts: Mapping[str, int],
+    *,
+    p_false_pos: float = 0.0,
+    p_false_neg: float = 0.0,
+) -> npt.NDArray[np.float64]:
+    r"""Estimate the correlations $\langle n_i n_j \rangle$ from measured bitstrings.
+
+    Corrects for detection errors, assumed independent between qubits, with
+
+    $$
+    \langle n_i n_j \rangle = \frac{(1 - \varepsilon)^2 p^{11}_{ij} + \varepsilon^2 p^{00}_{ij}
+    - \varepsilon (1 - \varepsilon) p^{01}_{ij}}{(1 - \varepsilon - \varepsilon')^2},
+    $$
+
+    where $p^{11}_{ij}$, $p^{00}_{ij}$ and $p^{01}_{ij}$ are the fractions of bitstrings in
+    which qubits $i$ and $j$ both read 1, both read 0, and read differently.
+
+    Args:
+        counts: measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+        p_false_pos: probability $\varepsilon$ of reading a ground-state qubit as 1.
+        p_false_neg: probability $\varepsilon'$ of reading a Rydberg-state qubit as 0.
+
+    Returns:
+        The matrix of correlations, in the order of the bitstrings, not clipped to [0, 1].
+        Its diagonal is the occupation given by `occupation_from_bitstrings`.
+
+    Raises:
+        ValueError: If the detection errors are not probabilities with a sum below 1, if
+            `counts` is empty, or if the bitstrings differ in length or contain characters
+            other than 0 and 1.
+    """
+    # Also validates the inputs.
+    corrected_occupation = occupation_from_bitstrings(
+        counts, p_false_pos=p_false_pos, p_false_neg=p_false_neg
+    )
+
+    ones = np.array([list(bitstring) for bitstring in counts], dtype=float)
+    weights = np.array(list(counts.values()))[:, None] / sum(counts.values())
+    both_one = (weights * ones).T @ ones
+    both_zero = (weights * (1 - ones)).T @ (1 - ones)
+    different = 1 - both_one - both_zero
+    corrected_correlation: npt.NDArray[np.float64] = (
+        (1 - p_false_pos) ** 2 * both_one
+        + p_false_pos**2 * both_zero
+        - p_false_pos * (1 - p_false_pos) * different
+    ) / (1 - p_false_pos - p_false_neg) ** 2
+    np.fill_diagonal(corrected_correlation, corrected_occupation)
+    return corrected_correlation

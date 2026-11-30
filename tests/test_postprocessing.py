@@ -7,8 +7,14 @@ import pytest
 from pulser import NoiseModel
 
 from qoolqit import ConstantWaveform, Drive, MockDevice, QuantumProgram, Register
-from qoolqit.execution import BackendType, EmulationConfig, LocalEmulator, Occupation
-from qoolqit.postprocessing import occupation_from_bitstrings
+from qoolqit.execution import (
+    BackendType,
+    CorrelationMatrix,
+    EmulationConfig,
+    LocalEmulator,
+    Occupation,
+)
+from qoolqit.postprocessing import correlation_matrix_from_bitstrings, occupation_from_bitstrings
 
 
 def test_occupation_is_the_fraction_of_ones_without_detection_errors() -> None:
@@ -80,3 +86,64 @@ def test_occupation_rejects_invalid_detection_errors(
 ) -> None:
     with pytest.raises(ValueError, match="p_false_pos and p_false_neg"):
         occupation_from_bitstrings({"01": 1}, p_false_pos=p_false_pos, p_false_neg=p_false_neg)
+
+
+def test_correlation_matrix_is_the_fraction_of_shared_ones_without_detection_errors() -> None:
+    counts = {"10": 3, "11": 1}
+    np.testing.assert_allclose(
+        correlation_matrix_from_bitstrings(counts), [[1.0, 0.25], [0.25, 0.25]]
+    )
+
+
+def test_correlation_matrix_is_corrected_for_detection_errors() -> None:
+    p_false_pos, p_false_neg = 0.1, 0.2
+    # Probabilities of the states 00, 01, 10 and 11 of two qubits.
+    state = np.array([0.1, 0.2, 0.3, 0.4])
+    # Probability of each outcome (row) for each state of one qubit (column).
+    readout = np.array([[1 - p_false_pos, p_false_neg], [p_false_pos, 1 - p_false_neg]])
+    measured = np.kron(readout, readout) @ state
+    shots = np.rint(10000 * measured).astype(int).tolist()
+    counts = dict(zip(["00", "01", "10", "11"], shots, strict=True))
+
+    corrected = correlation_matrix_from_bitstrings(
+        counts, p_false_pos=p_false_pos, p_false_neg=p_false_neg
+    )
+
+    # Occupations 0.3 + 0.4 and 0.2 + 0.4 on the diagonal, probability of 11 elsewhere.
+    np.testing.assert_allclose(corrected, [[0.7, 0.4], [0.4, 0.6]], atol=1e-12)
+
+
+def test_correlation_matrix_matches_the_emulated_one_despite_detection_errors() -> None:
+    p_false_pos, p_false_neg = 0.05, 0.2
+    # Two atoms far apart, each rotated to an occupation around 0.75.
+    register = Register.from_coordinates([(-10, -10), (10, 10)])
+    drive = Drive(amplitude=ConstantWaveform(5, 0.7 * np.pi / 5))
+    program = QuantumProgram(register, drive)
+    program.compile_to(device=MockDevice())
+    noise_model = NoiseModel(p_false_pos=p_false_pos, p_false_neg=p_false_neg)
+    emulation_config: EmulationConfig = EmulationConfig(
+        observables=(CorrelationMatrix(),), noise_model=noise_model
+    )
+    emulator = LocalEmulator(
+        backend_type=BackendType.QutipBackendV2, emulation_config=emulation_config, num_shots=20000
+    )
+
+    results = emulator.run(program).results()
+    counts = results.final_bitstrings
+
+    # The emulated correlations have no detection errors, the sampled bitstrings do.
+    raw = correlation_matrix_from_bitstrings(counts)
+    corrected = correlation_matrix_from_bitstrings(
+        counts, p_false_pos=p_false_pos, p_false_neg=p_false_neg
+    )
+    expected = np.asarray(results.correlation_matrix[-1], dtype=float)
+    assert np.all(np.abs(raw - expected) > 0.1)
+    # The shot noise of the corrected values has a standard deviation of 0.005.
+    np.testing.assert_allclose(corrected, expected, atol=0.03)
+
+
+def test_correlation_matrix_rejects_invalid_inputs() -> None:
+    with pytest.raises(ValueError, match="same length"):
+        correlation_matrix_from_bitstrings({"00": 1, "011": 2})
+    with pytest.raises(ValueError, match="p_false_pos and p_false_neg"):
+        correlation_matrix_from_bitstrings({"01": 1}, p_false_pos=0.5, p_false_neg=0.5)
