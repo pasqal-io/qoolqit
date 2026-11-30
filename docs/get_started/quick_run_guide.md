@@ -102,6 +102,22 @@ results.final_bitstrings    # Counter({'111': 807, '101': 68, '110': 60, ...})
       <a href="https://docs.pasqal.com/third-party-cloud-providers/#create-a-connection" class="md-button md-button--primary">Third-Party Providers</a>
     </div>
 
+!!! note "Install `pasqal-cloud`"
+
+    The remote emulators (`RemoteEmuFreeBackend`, `RemoteSVBackend`, `RemoteMPSBackend`) and
+    `PasqalCloudConnection` are provided by the [`pasqal-cloud`](https://pypi.org/project/pasqal-cloud/)
+    package, which `pip install qoolqit` does not install. Install it separately, or with the
+    `extras` extra:
+
+    ``` sh
+    pip install pasqal-cloud
+    # or
+    pip install "qoolqit[extras]"
+    ```
+
+    Without it, creating a remote emulator fails with
+    `AttributeError: 'RemoteEmuFreeBackend' requires the 'pasqal_cloud' package`.
+
 ### Remote Execution on Cloud Emulators
 
 #### 1. Create a connection

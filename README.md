@@ -20,6 +20,16 @@ On `pip`, for example:
 pip install qoolqit
 ```
 
+Remote execution on Pasqal Cloud, including all remote emulators, needs the
+[`pasqal-cloud`](https://pypi.org/project/pasqal-cloud/) package, which is not installed by default.
+Install it separately, or with the `extras` extra, which also installs the local emulators
+(`pulser-simulation`, `emu-sv`, `emu-mps`):
+
+```sh
+pip install pasqal-cloud          # remote execution only
+pip install "qoolqit[extras]"     # pasqal-cloud, local emulators and other optional packages
+```
+
 ## Install from source
 If you wish to install directly from the source, for example, if you are developing code for QoolQit, you can:
 

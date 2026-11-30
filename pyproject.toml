@@ -38,14 +38,16 @@ classifiers = [
 dependencies = [
   "networkx>=3.5",
   "numpy>=2",
-  "pulser[torch]>=1.9.0",
+  "pulser-core>=1.9.0",
   "typing-extensions>=4.10",
 ]
 
 [project.optional-dependencies]
 extras = [
+  "pulser-simulation>=1.9.0",
   "emu_sv",
   "emu_mps",
+  "pasqal-cloud<1",
   "torch_geometric",
   "pandas",
   "seaborn",
@@ -134,6 +136,7 @@ select = [
     "I", # isort
     "D", # pydocstyle
     "PGH", # pygrep-hooks
+    "TID251", # flake8-tidy-imports: banned-api
 ]
 isort.required-imports = ["from __future__ import annotations"]
 pydocstyle.convention = "google"
@@ -141,7 +144,19 @@ pydocstyle.convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
 "*.ipynb" = ["E402", "I002"]
-"tests/**" = ["D"]
+"tests/**" = ["D", "TID251"]  # Tests exercise the optional dependencies
+"docs/**" = ["TID251"]  # Docs show users how to use the optional dependencies
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# Emulators, cloud and torch are optional dependencies (`extras`): never import them at
+# runtime without a guard, go through pulser instead.
+"emu_base".msg = "Emulators are optional dependencies: go through pulser.backends"
+"emu_sv".msg = "Emulators are optional dependencies: go through pulser.backends"
+"emu_mps".msg = "Emulators are optional dependencies: go through pulser.backends"
+"pulser_simulation".msg = "Emulators are optional dependencies: go through pulser.backends"
+"pasqal_cloud".msg = "pasqal-cloud is an optional dependency: go through pulser.backends"
+"torch".msg = "torch is an optional dependency: guard the import with try/except ImportError"
+"torch_geometric".msg = "torch_geometric is an optional dependency (qoolqit[extras])"
 
 [tool.black]
 line-length = 100

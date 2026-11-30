@@ -16,11 +16,11 @@ from typing_extensions import TypeIs
 from qoolqit.graphs import DataGraph, all_node_pairs, distances
 
 if TYPE_CHECKING:
-    import torch
+    import torch  # noqa: TID251
 
 
 try:
-    import torch
+    import torch  # noqa: TID251
 
     _has_torch = True
 except ImportError:

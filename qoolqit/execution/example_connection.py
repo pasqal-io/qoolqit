@@ -16,7 +16,8 @@ from pulser.backend.remote import (
 )
 from pulser.backend.results import Results
 from pulser.sequence import Sequence as PulserSequence
-from pulser_simulation import QutipBackendV2
+
+from .backends import from_name
 
 # From this register size on, QuTiP emulation becomes intractable.
 _QUBIT_LIMIT = 15
@@ -89,7 +90,7 @@ class ExampleConnection(RemoteConnection):
             )
 
         batch_id = str(uuid4())
-        self._batches[batch_id] = QutipBackendV2(sequence, config=backend_configuration).run()
+        self._batches[batch_id] = from_name("qutip")(sequence, config=backend_configuration).run()
         return RemoteResults(batch_id, self)
 
     def supports_open_batch(self) -> bool:

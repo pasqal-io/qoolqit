@@ -12,8 +12,8 @@ from .base_graph import BaseGraph
 from .utils import random_coords
 
 if TYPE_CHECKING:
-    import torch
-    import torch_geometric
+    import torch  # noqa: TID251
+    import torch_geometric  # noqa: TID251
 
 
 class DataGraph(BaseGraph):
@@ -299,8 +299,8 @@ class DataGraph(BaseGraph):
             ValueError: if a weight tensor has an incompatible shape or size.
         """
         try:
-            from torch_geometric.data import Data
-            from torch_geometric.utils import to_networkx
+            from torch_geometric.data import Data  # noqa: TID251
+            from torch_geometric.utils import to_networkx  # noqa: TID251
         except ImportError as e:
             raise ImportError("Please, install the `torch_geometric` package.") from e
 
@@ -410,8 +410,8 @@ class DataGraph(BaseGraph):
             ImportError: if ``torch_geometric`` is not installed.
         """
         try:
-            import torch
-            from torch_geometric.utils import from_networkx
+            import torch  # noqa: TID251
+            from torch_geometric.utils import from_networkx  # noqa: TID251
         except ImportError as e:
             raise ImportError("Please, install the `torch_geometric` package.") from e
 
@@ -489,12 +489,16 @@ class DataGraph(BaseGraph):
             The validated 1D tensor of shape ``(expected_size,)``.
 
         Raises:
+            ImportError: if ``torch`` is not installed.
             AttributeError: if the attribute is missing or ``None``.
             TypeError: if the attribute is not a ``torch.Tensor``.
             ValueError: if the tensor contains complex values or has an
                 incompatible shape.
         """
-        import torch
+        try:
+            import torch  # noqa: TID251
+        except ImportError as e:
+            raise ImportError("Please, install the `torch_geometric` package.") from e
 
         if attr_name not in data:
             raise AttributeError(
