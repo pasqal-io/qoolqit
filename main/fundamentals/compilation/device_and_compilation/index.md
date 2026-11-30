@@ -130,7 +130,7 @@ from qoolqit import AnalogDevice, Drive, PiecewiseLinearWaveform, QuantumProgram
 # Defining the Drive
 wf0 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [0.0, 0.5, 0.5, 0.0])
 wf1 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [-1.0, -1.0, 1.0, 1.0])
-drive = Drive(amplitude = wf0, detuning = wf1)
+drive = Drive(amplitude=wf0, detuning=wf1)
 
 # Defining the Register
 coords = [(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0)]
@@ -163,7 +163,7 @@ Finally, we can draw both the original program and the compiled sequence.
 
 ```
 program.draw()
-program.draw(compiled = True)
+program.draw(compiled=True)
 ```
 
 png
@@ -183,7 +183,7 @@ To do so, set the corresponding flag at compilation:
 ```
 # Compilation to AnalogDevice max duration
 program.compile_to(device, profile="max_energy", device_max_duration_ratio=1.0)
-program.draw(compiled = True)
+program.draw(compiled=True)
 ```
 
 png

@@ -600,8 +600,8 @@ emulator = LocalEmulator(backend_type=BackendType.QutipBackendV2)
 `job.results()` returns a `Results` object. `get_result_tags()` lists what it contains, and `final_bitstrings` gives the sampled bitstrings:
 
 ```
-results.get_result_tags()   # ['bitstrings']
-results.final_bitstrings    # Counter({'111': 807, '101': 68, '110': 60, ...})
+results.get_result_tags()  # ['bitstrings']
+results.final_bitstrings  # Counter({'111': 807, '101': 68, '110': 60, ...})
 ```
 
 ## Remote Execution
@@ -632,8 +632,8 @@ This example uses Pasqal Cloud: create a `PasqalCloudConnection` with your usern
 from pasqal_cloud import PasqalCloudConnection
 
 connection = PasqalCloudConnection(
-    username=USERNAME,      # your user/email for the Pasqal Cloud Platform
-    password=PASSWORD,      # your Pasqal Cloud Platform password
+    username=USERNAME,  # your user/email for the Pasqal Cloud Platform
+    password=PASSWORD,  # your Pasqal Cloud Platform password
     project_id=PROJECT_ID,  # the ID of the project associated with your account
 )
 ```
@@ -852,7 +852,7 @@ from qoolqit import AnalogDevice, Drive, PiecewiseLinearWaveform, QuantumProgram
 # Defining the Drive
 wf0 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [0.0, 0.5, 0.5, 0.0])
 wf1 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [-1.0, -1.0, 1.0, 1.0])
-drive = Drive(amplitude = wf0, detuning = wf1)
+drive = Drive(amplitude=wf0, detuning=wf1)
 
 # Defining the Register
 coords = [(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0)]
@@ -885,7 +885,7 @@ Finally, we can draw both the original program and the compiled sequence.
 
 ```
 program.draw()
-program.draw(compiled = True)
+program.draw(compiled=True)
 ```
 
 png
@@ -905,7 +905,7 @@ To do so, set the corresponding flag at compilation:
 ```
 # Compilation to AnalogDevice max duration
 program.compile_to(device, profile="max_energy", device_max_duration_ratio=1.0)
-program.draw(compiled = True)
+program.draw(compiled=True)
 ```
 
 png
@@ -1248,12 +1248,12 @@ print(A)
 ```
 
 ```
-[[1.77024009 0.98240471 0.88026849 0.31870043 1.56388284 0.8720407 ]
- [0.98240471 1.70493825 0.52003319 1.14312424 0.47229779 0.77781106]
- [0.88026849 0.52003319 0.86209919 0.70688394 0.72788809 1.70222095]
- [0.31870043 1.14312424 0.70688394 1.91969872 1.22408406 0.81022114]
- [1.56388284 0.47229779 0.72788809 1.22408406 0.47007522 1.33804739]
- [0.8720407  0.77781106 1.70222095 0.81022114 1.33804739 0.32905358]]
+[[0.61270874 0.75886447 1.31873869 1.61052862 0.3706332  1.41634618]
+ [0.75886447 1.29943582 1.66201474 0.95934084 0.97458959 0.26243831]
+ [1.31873869 1.66201474 1.76479179 1.33650992 0.29920479 0.74782166]
+ [1.61052862 0.95934084 1.33650992 1.16672657 1.18797812 1.46696821]
+ [0.3706332  0.97458959 0.29920479 1.18797812 1.86941841 0.67182819]
+ [1.41634618 0.26243831 0.74782166 1.46696821 0.67182819 0.37057363]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1282,7 +1282,7 @@ To check how the embedding performed, we can inspect the interaction values in t
 ```
 interactions = list(register.interactions().values())
 
-triang_upper = np.triu(A, k = 1)
+triang_upper = np.triu(A, k=1)
 off_diagonal = triang_upper[triang_upper != 0].tolist()
 
 print([f"{f:.4f}" for f in sorted(interactions)])
@@ -1290,8 +1290,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0136', '0.0184', '0.0243', '0.0360', '0.0371', '0.0546', '0.5228', '0.7267', '0.7936', '0.8438', '0.9141', '0.9825', '1.2235', '1.3526', '1.7171']
-['0.3187', '0.4723', '0.5200', '0.7069', '0.7279', '0.7778', '0.8102', '0.8720', '0.8803', '0.9824', '1.1431', '1.2241', '1.3380', '1.5639', '1.7022']
+['0.0023', '0.0086', '0.0177', '0.0229', '0.0285', '0.0485', '0.3314', '0.3975', '0.6989', '0.7930', '0.9708', '1.4125', '1.4750', '1.6211', '1.6692']
+['0.2624', '0.2992', '0.3706', '0.6718', '0.7478', '0.7589', '0.9593', '0.9746', '1.1880', '1.3187', '1.3365', '1.4163', '1.4670', '1.6105', '1.6620']
 ```
 
 ### Spring-layout embedder
@@ -1366,7 +1366,7 @@ Finally, we can run the embedder with the `embed` method.
 ```
 from qoolqit.graphs import DataGraph
 
-graph_1 = DataGraph.random_er(n = 7, p = 0.3, seed = 3)
+graph_1 = DataGraph.random_er(n=7, p=0.3, seed=3)
 embedded_graph_1 = embedder.embed(graph_1)
 
 fig, axs = plt.subplots(1, 2)
@@ -1389,7 +1389,7 @@ True
 In this case, the embedding was successful and we obtained a unit-disk graph. For more densely connected graphs, the spring layout algorithm tends to struggle with finding a unit-disk graph embedding, if it even exists.
 
 ```
-graph_2 = DataGraph.random_er(n = 7, p = 0.8, seed = 3)
+graph_2 = DataGraph.random_er(n=7, p=0.8, seed=3)
 embedded_graph_2 = embedder.embed(graph_2)
 
 fig, axs = plt.subplots(1, 2)
@@ -1420,10 +1420,10 @@ png
 While defining a graph, weights can also be directly assigned to edges.
 
 ```
-n=6
+n = 6
 graph_2 = DataGraph.circle(n)
 for e in graph_2.edge_weights:
-    graph_2.edge_weights[e]= np.random.rand()
+    graph_2.edge_weights[e] = np.random.rand()
 
 embedded_graph_2 = embedder.embed(graph_2)
 
@@ -1478,7 +1478,7 @@ Let us revisit the quantum program definition described before in the [Defining 
 from qoolqit import AnalogDevice, ConstantWaveform, Drive, QuantumProgram, RampWaveform, Register
 
 # Create the register
-register = Register.from_coordinates([(0,1), (0,-1), (2,0)])
+register = Register.from_coordinates([(0, 1), (0, -1), (2, 0)])
 
 # Defining the drive parameters
 omega = 0.8
@@ -1489,7 +1489,7 @@ T = 25.0
 # Defining the drive
 wf_amp = ConstantWaveform(T, omega)
 wf_det = RampWaveform(T, delta_i, delta_f)
-drive = Drive(amplitude = wf_amp, detuning = wf_det)
+drive = Drive(amplitude=wf_amp, detuning=wf_det)
 
 # Creating the program
 program = QuantumProgram(register, drive)
@@ -1557,13 +1557,13 @@ final_bitstrings
 
 ```
 Counter({'111': 805,
-         '101': 69,
-         '110': 57,
-         '011': 53,
-         '100': 8,
-         '000': 3,
-         '001': 3,
-         '010': 2})
+         '110': 65,
+         '011': 60,
+         '101': 57,
+         '100': 5,
+         '001': 4,
+         '010': 3,
+         '000': 1})
 ```
 
 ### Emulation configuration
@@ -1575,10 +1575,7 @@ from qoolqit.execution import BitStrings, EmulationConfig, LocalEmulator, Occupa
 
 # observables to compute, occupation of the Rydberg state and bitstrings sample
 observables = (Occupation(evaluation_times=[0.1, 0.5, 1.0]), BitStrings(num_shots=100))
-emulation_config = EmulationConfig(
-    observables=observables,
-    with_modulation=True
-    )
+emulation_config = EmulationConfig(observables=observables, with_modulation=True)
 
 # emulator with a custom configuration
 emulator = LocalEmulator(emulation_config=emulation_config)
@@ -1909,10 +1906,10 @@ Graph coordinates can be rescaled. The `rescale_coords` method only accepts a ke
 
 ```
 # Rescale coordinates by a constant factor
-graph.rescale_coords(scaling = 2.0)
+graph.rescale_coords(scaling=2.0)
 
 # Rescale coordinates by setting the minimum spacing
-graph.rescale_coords(spacing = 1.0)
+graph.rescale_coords(spacing=1.0)
 ```
 
 The minimum and maximum distance can be directly checked.
@@ -1923,10 +1920,10 @@ graph.min_distance()
 graph.max_distance()
 
 # Compute only for connected nodes
-graph.min_distance(connected = True)
+graph.min_distance(connected=True)
 
 # Compute only for disconnected nodes
-graph.min_distance(connected = False)
+graph.min_distance(connected=False)
 ```
 
 ```
@@ -1969,7 +1966,7 @@ graph = DataGraph.from_coordinates(coords)
 
 assert len(graph.edges) == 0
 
-graph.set_ud_edges(radius = 1.0)
+graph.set_ud_edges(radius=1.0)
 
 assert len(graph.edges) > 0
 
@@ -1985,7 +1982,7 @@ Some geometric graph constructors will already have coordinates by default.
 A line graph on n nodes.
 
 ```
-graph = DataGraph.line(n = 10, spacing = 1.0)
+graph = DataGraph.line(n=10, spacing=1.0)
 graph.draw()
 ```
 
@@ -1996,7 +1993,7 @@ png
 A circle graph on n nodes.
 
 ```
-graph = DataGraph.circle(n = 10, spacing = 1.0, center = (0.0, 0.0))
+graph = DataGraph.circle(n=10, spacing=1.0, center=(0.0, 0.0))
 graph.draw()
 ```
 
@@ -2007,7 +2004,7 @@ png
 A triangular lattice graph with m rows and n columns of triangles.
 
 ```
-graph = DataGraph.triangular(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.triangular(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -2018,7 +2015,7 @@ png
 A square lattice graph with m rows and n columns of squares.
 
 ```
-graph = DataGraph.square(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.square(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -2029,7 +2026,7 @@ png
 A Hexagonal lattice graph with m rows and n columns of hexagons.
 
 ```
-graph = DataGraph.hexagonal(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.hexagonal(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -2040,7 +2037,7 @@ png
 A heavy-hexagonal lattice graph with m rows and n columns of hexagons where each edge is decorated with an additional lattice site.
 
 ```
-graph = DataGraph.heavy_hexagonal(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.heavy_hexagonal(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -2051,7 +2048,7 @@ png
 A random unit-disk graph by uniformly sampling points in an area of side L.
 
 ```
-graph = DataGraph.random_ud(n = 10, radius = 1.0, L = 2.0)
+graph = DataGraph.random_ud(n=10, radius=1.0, L=2.0)
 graph.draw()
 ```
 
@@ -2064,7 +2061,7 @@ Other generic constructors are also available which have no information on node 
 A random Erdős–Rényi graph of n nodes.
 
 ```
-graph = DataGraph.random_er(n = 10, p = 0.5, seed = 1)
+graph = DataGraph.random_er(n=10, p=0.5, seed=1)
 graph.draw()
 ```
 
@@ -2335,13 +2332,13 @@ As shown above, printing a waveform shows the duration interval over which it ap
 The first argument is always the `duration` of the waveform, and the remaining arguments depend on the information required by each waveform. The resulting object is a callable that can be evaluated at any time \\(t\\).
 
 ```
-wf1(t = 0.0)
-wf2(t = 0.5)
-wf3(t = 1.0)
+wf1(t=0.0)
+wf2(t=0.5)
+wf3(t=1.0)
 
-print("wf1(t = 0.0) =", wf1(t = 0.0))
-print("wf2(t = 0.5) =", wf2(t = 0.5))
-print("wf3(t = 1.0) =", wf3(t = 1.0))
+print("wf1(t = 0.0) =", wf1(t=0.0))
+print("wf2(t = 0.5) =", wf2(t=0.5))
+print("wf3(t = 1.0) =", wf3(t=1.0))
 ```
 
 ```
@@ -2380,7 +2377,7 @@ Special waveform to fit a set of given values with a smooth function. For the fu
 ```
 from qoolqit import InterpolatedWaveform
 
-values = np.sin(np.linspace(0,2*np.pi, 10))
+values = np.sin(np.linspace(0, 2 * np.pi, 10))
 wf_interpolated = InterpolatedWaveform(100, values)
 wf_interpolated.draw()
 ```
@@ -2440,10 +2437,7 @@ amplitude = ConstantWaveform(5.0, value=1.0) >> InterpolatedWaveform(10.0, [0.0,
 detuning = RampWaveform(8.0, -1.0, 1.0) >> ConstantWaveform(4.0, 1.0)
 
 # Defining the drive
-drive = Drive(
-    amplitude = amplitude,
-    detuning = detuning
-)
+drive = Drive(amplitude=amplitude, detuning=detuning)
 
 # Expanding the drive through composition
 drive = drive >> drive
@@ -2487,7 +2481,7 @@ The `DetuningMapModulator` class allows the user to create such a custom detunin
 from qoolqit.drive import DetuningMapModulator
 
 dmm_waveform = ConstantWaveform(10.0, -1.0)
-dmm_weights = {0:0.1, 1:0.3, 2:0.8}
+dmm_weights = {0: 0.1, 1: 0.3, 2: 0.8}
 dmm = DetuningMapModulator(dmm_waveform, dmm_weights)
 print(dmm)
 ```
@@ -2499,7 +2493,7 @@ DetuningMapModulator(waveform=0.00 ≤ t ≤ 10.00: ConstantWaveform(t, -1.00), 
 Drawing the drive will show now the additional DMM waveform:
 
 ```
-drive = Drive(amplitude=ConstantWaveform(10.0,1.0), dmm=dmm)
+drive = Drive(amplitude=ConstantWaveform(10.0, 1.0), dmm=dmm)
 print(drive)
 drive.draw()
 ```
@@ -2527,7 +2521,7 @@ from qoolqit import Drive, PiecewiseLinearWaveform, QuantumProgram, Register
 # Defining the Drive
 wf0 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [0.0, 0.5, 0.5, 0.0])
 wf1 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [-1.0, -1.0, 1.0, 1.0])
-drive = Drive(amplitude = wf0, detuning = wf1)
+drive = Drive(amplitude=wf0, detuning=wf1)
 
 # Defining the Register
 coords = [(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0)]
@@ -2736,11 +2730,13 @@ def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
     """
     return graph
 
+
 @dataclass
 class MyEmbedderConfig(EmbedderConfig):
     """Configuration holding the parameters of `my_embedding_function`."""
 
     param1: float = 1.0
+
 
 embedder = GraphToGraphEmbedder(my_embedding_function, MyEmbedderConfig())
 print(embedder)
@@ -2797,11 +2793,13 @@ def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
     """Example embedding algorithm: here we return the same graph for simplicity."""
     return graph
 
+
 @dataclass
 class MyWrongConfig(EmbedderConfig):
     """Configuration whose parameters don't match the embedding function's signature."""
 
     some_other_param: float = 1.0
+
 
 try:
     wrong_embedder = GraphToGraphEmbedder(my_embedding_function, MyWrongConfig())
@@ -2826,7 +2824,7 @@ Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, 
 embedder = GraphToGraphEmbedder(my_embedding_function, MyEmbedderConfig())
 
 try:
-    data = 1.0 # Not a DataGraph
+    data = 1.0  # Not a DataGraph
     embedded_data = embedder.embed(data)
 except TypeError as error:
     print(error)
@@ -2841,7 +2839,8 @@ The output of the embedding function must also be a `DataGraph`:
 ```
 def my_wrong_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
     """Invalid embedding function: returns a float instead of a DataGraph."""
-    return param1 # Not a DataGraph
+    return param1  # Not a DataGraph
+
 
 embedder = GraphToGraphEmbedder(my_wrong_embedding_function, MyEmbedderConfig())
 
@@ -2901,7 +2900,7 @@ import numpy as np
 
 from qoolqit import ConstantWaveform, Drive, QuantumProgram, Register
 
-omega = 0.1 # much smaller than the interaction energy (1.0 at distance 1): blockade regime
+omega = 0.1  # much smaller than the interaction energy (1.0 at distance 1): blockade regime
 n_oscillations = 7
 # approximate duration of n_oscillations Rabi periods, valid in the blockade regime
 duration = n_oscillations * 2 * np.pi / (np.sqrt(2) * omega)
@@ -2991,8 +2990,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '11': 1})
-Noisy: Counter({'00': 51640, '10': 6617, '01': 5506, '11': 237})
+Ideal: Counter({'00': 1000})
+Noisy: Counter({'00': 49424, '01': 8049, '10': 6197, '11': 330})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3072,7 +3071,7 @@ We can check this directly with `register.interactions` which returns a dictiona
 N = 12
 register = Register.circle(N)
 
-print(register.interactions()[(0,1)]/register.interactions()[(0,2)])
+print(register.interactions()[(0, 1)] / register.interactions()[(0, 2)])
 ```
 
 ```
@@ -3103,16 +3102,13 @@ at the critical point \\(h=J=1\\). A global rescaling of the Hamiltonian does no
 h = 1.0
 
 # Mapping to Rydberg parameters
-J_nn = register.interactions()[(0, 1)]   # nearest-neighbor coupling, = 1 at unit spacing
-OMEGA_R = J_nn / 2                    # = 1/2 at the critical point
+J_nn = register.interactions()[(0, 1)]  # nearest-neighbor coupling, = 1 at unit spacing
+OMEGA_R = J_nn / 2  # = 1/2 at the critical point
 
 # Residual local detuning due to interactions with neighbors
 hz = np.zeros(N)
 for i in range(N):
-    hz[i] = 0.5 * sum(
-        register.interactions()[(min(i, j), max(i, j))]
-        for j in range(N) if j != i
-    )
+    hz[i] = 0.5 * sum(register.interactions()[(min(i, j), max(i, j))] for j in range(N) if j != i)
 print(f"Local detuning due to interactions: {hz}")
 
 DELTA = hz[0]
@@ -3172,6 +3168,7 @@ def tangent_sweep(start, target, alpha, n_points):
     profile[-1] = target  # avoid floating-point drift; land exactly on target
     return s, profile
 
+
 def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
     """Build the quasi-adiabatic pulse sequence.
 
@@ -3200,7 +3197,7 @@ def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
     """
     d0 = -5.0 * OMEGA_R  # initial detuning, deep in the far-detuned regime
 
-    # --- Phase 1: Rabi frequency ramp-up --- 
+    # --- Phase 1: Rabi frequency ramp-up ---
     # from t=0 to t=frac_ramp*T, ramp Omega from 0 to OMEGA_R
     # from t=frac_ramp*T to t=T, hold Omega at OMEGA_R
     omega_times = [0.0, frac_ramp, 1.0]
@@ -3221,10 +3218,13 @@ def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
     detuning_times += sweep_times[1:].tolist()
     detuning_values += detuning_sweep[1:].tolist()
 
-    return QuantumProgram(register, Drive(
-        amplitude=InterpolatedWaveform(T, values=omega_values, times=omega_times),
-        detuning=InterpolatedWaveform(T, values=detuning_values, times=detuning_times),
-    ))
+    return QuantumProgram(
+        register,
+        Drive(
+            amplitude=InterpolatedWaveform(T, values=omega_values, times=omega_times),
+            detuning=InterpolatedWaveform(T, values=detuning_values, times=detuning_times),
+        ),
+    )
 ```
 
 Before running anything, let's *see* the schedule. For a representative dimensionless time \\(t = 80\\), `program.draw()` shows the two dimensionless control fields:
@@ -3268,9 +3268,10 @@ from scipy.sparse import csr_matrix, identity, kron
 from scipy.sparse.linalg import eigsh
 
 I2 = identity(2, format="csr")
-SIGMA_X = csr_matrix(np.array([[0, 1.], [1., 0]]))
-SIGMA_Z = csr_matrix(np.array([[1., 0], [0, -1.]]))
-N_OP    = csr_matrix(np.diag([0.0, 1.0]))
+SIGMA_X = csr_matrix(np.array([[0, 1.0], [1.0, 0]]))
+SIGMA_Z = csr_matrix(np.array([[1.0, 0], [0, -1.0]]))
+N_OP = csr_matrix(np.diag([0.0, 1.0]))
+
 
 def local_operator(op, site, N):
     """Embed a single-site operator `op` acting on `site` into the full Hilbert space.
@@ -3289,6 +3290,7 @@ def local_operator(op, site, N):
     ops[site] = op
     return reduce(lambda a, b: kron(a, b, format="csr"), ops)  # kron(I2, ..., op, ..., I2)
 
+
 def build_target_hamiltonian(N, register, omega, delta):
     """Build the sparse 2^N x 2^N Rydberg Hamiltonian.
 
@@ -3305,7 +3307,7 @@ def build_target_hamiltonian(N, register, omega, delta):
     Returns:
         scipy.sparse.csr_matrix: The (2**N, 2**N) Hamiltonian.
     """
-    dim = 2 ** N
+    dim = 2**N
 
     n_ops = [local_operator(N_OP, j, N) for j in range(N)]
     x_ops = [local_operator(SIGMA_X, j, N) for j in range(N)]
@@ -3320,6 +3322,7 @@ def build_target_hamiltonian(N, register, omega, delta):
     for (i, j), val in register.interactions().items():
         H = H + val * (n_ops[i] @ n_ops[j])
     return H.tocsr()
+
 
 # Diagonalize the target Hamiltonian (only the two lowest eigenpairs are needed)
 # We use the value of DELTA and OMEGA_R that correspond to the critical point of the TFIM,
@@ -3343,9 +3346,9 @@ In the plot below we overlay the gap (left axis) and the detuning pulse \\(\\del
 ```
 # Track the gap along the tangent detuning sweep (same alpha as build_program),
 # and overlay the detuning pulse itself. Plotting both against the sweep progress s
-alpha = 1.4                                     
+alpha = 1.4
 d0 = -5.0 * OMEGA_R
-s, delta_pulse = tangent_sweep(d0, DELTA, alpha, 60)   # s in [0, 1] is proportional to time
+s, delta_pulse = tangent_sweep(d0, DELTA, alpha, 60)  # s in [0, 1] is proportional to time
 
 # Precompute the delta-independent part of H and the operator sum_j n_j once for speed.
 n_ops = [local_operator(N_OP, j, N) for j in range(N)]
@@ -3354,10 +3357,9 @@ for op in n_ops[1:]:
     sum_n = sum_n + op
 H_base = build_target_hamiltonian(N, register, OMEGA_R, 0.0)
 
-gaps = np.array([
-    np.diff(np.sort(eigsh(H_base - de * sum_n, k=2, which="SA")[0]))[0]
-    for de in delta_pulse
-])
+gaps = np.array(
+    [np.diff(np.sort(eigsh(H_base - de * sum_n, k=2, which="SA")[0]))[0] for de in delta_pulse]
+)
 
 fig, ax1 = plt.subplots(figsize=(8.5, 5))
 
@@ -3381,18 +3383,23 @@ ax2.set_ylabel(r"detuning pulse  $\delta$", size=13)
 i_tail = int(0.92 * (len(s) - 1))
 ax2.annotate(
     "The pulse flattens here:\nthe sweep is slowest exactly\nwhere the gap is smallest",
-    xy=(s[i_tail], delta_pulse[i_tail]), xycoords="data",
-    xytext=(0.30, -0.6), textcoords="data",
-    arrowprops=dict(arrowstyle="->", lw=1.4,
-                    connectionstyle="arc3,rad=-0.15"),
-    fontsize=11, ha="left", va="center",
+    xy=(s[i_tail], delta_pulse[i_tail]),
+    xycoords="data",
+    xytext=(0.30, -0.6),
+    textcoords="data",
+    arrowprops=dict(arrowstyle="->", lw=1.4, connectionstyle="arc3,rad=-0.15"),
+    fontsize=11,
+    ha="left",
+    va="center",
     bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="gray", alpha=0.9),
 )
 
 from matplotlib.lines import Line2D
 
-handles = [Line2D([0], [0], lw=2.2, color="tab:blue", label=r"gap  $E_1 - E_0$"),
-           Line2D([0], [0], lw=2.2, color="tab:green", ls="--", label=r"detuning pulse  $\delta$")]
+handles = [
+    Line2D([0], [0], lw=2.2, color="tab:blue", label=r"gap  $E_1 - E_0$"),
+    Line2D([0], [0], lw=2.2, color="tab:green", ls="--", label=r"detuning pulse  $\delta$"),
+]
 ax1.legend(handles=handles, loc="upper left", fontsize=11)
 
 fig.suptitle("Instantaneous gap and detuning pulse along the sweep", size=13)
@@ -3428,7 +3435,7 @@ def build_TFIM_hamiltonian(N, h):
     Returns:
         scipy.sparse.csr_matrix: The (2**N, 2**N) Hamiltonian.
     """
-    dim = 2 ** N
+    dim = 2**N
     z_ops = [local_operator(SIGMA_Z, j, N) for j in range(N)]
     x_ops = [local_operator(SIGMA_X, j, N) for j in range(N)]
 
@@ -3440,6 +3447,7 @@ def build_TFIM_hamiltonian(N, h):
     for j in range(N):
         H = H + h * x_ops[j]
     return H.tocsr()
+
 
 # Ground state of the ideal periodic TFIM, and its overlap with the Rydberg target.
 H_TFIM = build_TFIM_hamiltonian(N, h)
@@ -3505,7 +3513,7 @@ config = EmulationConfig(
         CorrelationMatrix(),
         Fidelity(state=target_state),
     ),
-    log_level=logging.WARN
+    log_level=logging.WARN,
 )
 
 # Sweep the dimensionless total evolution time. Larger t~ => slower, more adiabatic sweep.
@@ -3526,10 +3534,10 @@ for i, t in enumerate(t_sweep):
     fid_vs_t[i] = results.get_result("fidelity", time=1.0).cpu().numpy()
 
 # Occupation and correlations from the final (largest-t~, most adiabatic) run.
-occ_p  = results.get_result("occupation", time=1.0).numpy()
+occ_p = results.get_result("occupation", time=1.0).numpy()
 corr_p = results.get_result("correlation_matrix", time=1.0).numpy()
 conn_p = corr_p - np.outer(occ_p, occ_p)
-fid    = fid_vs_t[-1]
+fid = fid_vs_t[-1]
 ```
 
 ### Comparison plots
@@ -3555,8 +3563,8 @@ ax.set_title("Infidelity vs. evolution time", size=15)
 ax = axes[0, 1]
 x = np.arange(N)
 w = 0.35
-ax.bar(x - w/2, occ_t, w, label="target", color="tab:blue")
-ax.bar(x + w/2, occ_p, w, label="prepared", color="tab:green")
+ax.bar(x - w / 2, occ_t, w, label="target", color="tab:blue")
+ax.bar(x + w / 2, occ_p, w, label="prepared", color="tab:green")
 ax.axhline(0.5, ls=":", lw=1, label=r"$\langle n\rangle=1/2$")
 ax.set_xlabel("Site", size=16)
 ax.set_ylabel(r"$\langle n_i \rangle$", size=16)
@@ -3578,10 +3586,10 @@ cbar.set_label(r"$C_{\mathrm{conn}}(i,j)$", size=15)
 ax = axes[1, 1]
 max_d = N // 2
 dists = np.arange(1, max_d + 1)
-stag_t = np.array([(-1)**d * np.mean([conn_t[i, (i+d) % N] for i in range(N)]) for d in dists])
-stag_p = np.array([(-1)**d * np.mean([conn_p[i, (i+d) % N] for i in range(N)]) for d in dists])
+stag_t = np.array([(-1) ** d * np.mean([conn_t[i, (i + d) % N] for i in range(N)]) for d in dists])
+stag_p = np.array([(-1) ** d * np.mean([conn_p[i, (i + d) % N] for i in range(N)]) for d in dists])
 ax.plot(dists, stag_t, "s--", ms=8, label="target")
-ax.plot(dists, stag_p, "o-",  ms=8, label="prepared")
+ax.plot(dists, stag_p, "o-", ms=8, label="prepared")
 ax.set_xlabel("Distance $d$", size=16)
 ax.set_ylabel(r"$(-1)^d\,C_{\mathrm{conn}}(d)$", size=16)
 ax.set_xticks(dists)
@@ -3699,7 +3707,7 @@ It is convenient to pack them into a single symmetric matrix \\(Q\\) of size \\(
 For our graph the matrix \\(Q\\) reads:
 
 ```
-Q = np.diag([ graph.node_weights[n] for n in graph.nodes ])
+Q = np.diag([graph.node_weights[n] for n in graph.nodes])
 
 for i, j in graph.edges():
     Q[i, j] = 1
@@ -3744,7 +3752,7 @@ from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
 
 config = InteractionEmbedderConfig(seed=1)
 embedder = InteractionEmbedder(config)
-embedded_graph = embedder.embed(Q)          # DataGraph with optimized coordinates
+embedded_graph = embedder.embed(Q)  # DataGraph with optimized coordinates
 embedded_graph.draw(node_color=node_color, node_size=node_size, font_weight="bold")
 
 register = Register.from_graph(embedded_graph)
@@ -3830,10 +3838,10 @@ The **Quantum Adiabatic Algorithm** prepares the ground state of \\(H\\) by slow
 distances = np.array(list(register.distances().values()))
 max_interaction = 1.0 / distances.min() ** 6
 
-Omega = 10.0 * max_interaction   # drive amplitude, safely above the interaction scale
-delta_0 = -Omega                 # negative: trivial |gggg> ground state at t = 0
-delta_f = -delta_0               # positive: excitations rewarded at t = T
-T = 200.0                        # total (dimensionless) evolution time
+Omega = 10.0 * max_interaction  # drive amplitude, safely above the interaction scale
+delta_0 = -Omega  # negative: trivial |gggg> ground state at t = 0
+delta_f = -delta_0  # positive: excitations rewarded at t = T
+T = 200.0  # total (dimensionless) evolution time
 
 print(f"Omega = {Omega:.2f}   delta_0 = {delta_0:.2f}   delta_f = {delta_f:.2f}   T = {T:.0f}")
 ```
@@ -3945,7 +3953,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 78.10%
+P(0110) = 78.00%
 ```
 
 png
@@ -4179,7 +4187,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 173, '00111': 166, '00110': 89, '00101': 88, '01001': 84, '10000': 81, '01010': 76, '10010': 63, '00011': 47, '00100': 41, '10001': 40, '01000': 25, '10011': 15, '00001': 6, '00010': 5, '11000': 1})
+Counter({'00111': 172, '01011': 166, '00110': 98, '10000': 94, '00101': 88, '01001': 84, '01010': 72, '10001': 41, '10010': 40, '00100': 38, '00011': 37, '01000': 37, '10011': 16, '00010': 7, '00001': 7, '11000': 1, '01110': 1, '00000': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

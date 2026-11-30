@@ -180,13 +180,13 @@ As shown above, printing a waveform shows the duration interval over which it ap
 The first argument is always the `duration` of the waveform, and the remaining arguments depend on the information required by each waveform. The resulting object is a callable that can be evaluated at any time \\(t\\).
 
 ```
-wf1(t = 0.0)
-wf2(t = 0.5)
-wf3(t = 1.0)
+wf1(t=0.0)
+wf2(t=0.5)
+wf3(t=1.0)
 
-print("wf1(t = 0.0) =", wf1(t = 0.0))
-print("wf2(t = 0.5) =", wf2(t = 0.5))
-print("wf3(t = 1.0) =", wf3(t = 1.0))
+print("wf1(t = 0.0) =", wf1(t=0.0))
+print("wf2(t = 0.5) =", wf2(t=0.5))
+print("wf3(t = 1.0) =", wf3(t=1.0))
 ```
 
 ```
@@ -225,7 +225,7 @@ Special waveform to fit a set of given values with a smooth function. For the fu
 ```
 from qoolqit import InterpolatedWaveform
 
-values = np.sin(np.linspace(0,2*np.pi, 10))
+values = np.sin(np.linspace(0, 2 * np.pi, 10))
 wf_interpolated = InterpolatedWaveform(100, values)
 wf_interpolated.draw()
 ```
@@ -285,10 +285,7 @@ amplitude = ConstantWaveform(5.0, value=1.0) >> InterpolatedWaveform(10.0, [0.0,
 detuning = RampWaveform(8.0, -1.0, 1.0) >> ConstantWaveform(4.0, 1.0)
 
 # Defining the drive
-drive = Drive(
-    amplitude = amplitude,
-    detuning = detuning
-)
+drive = Drive(amplitude=amplitude, detuning=detuning)
 
 # Expanding the drive through composition
 drive = drive >> drive
@@ -332,7 +329,7 @@ The `DetuningMapModulator` class allows the user to create such a custom detunin
 from qoolqit.drive import DetuningMapModulator
 
 dmm_waveform = ConstantWaveform(10.0, -1.0)
-dmm_weights = {0:0.1, 1:0.3, 2:0.8}
+dmm_weights = {0: 0.1, 1: 0.3, 2: 0.8}
 dmm = DetuningMapModulator(dmm_waveform, dmm_weights)
 print(dmm)
 ```
@@ -344,7 +341,7 @@ DetuningMapModulator(waveform=0.00 ≤ t ≤ 10.00: ConstantWaveform(t, -1.00), 
 Drawing the drive will show now the additional DMM waveform:
 
 ```
-drive = Drive(amplitude=ConstantWaveform(10.0,1.0), dmm=dmm)
+drive = Drive(amplitude=ConstantWaveform(10.0, 1.0), dmm=dmm)
 print(drive)
 drive.draw()
 ```
@@ -372,7 +369,7 @@ from qoolqit import Drive, PiecewiseLinearWaveform, QuantumProgram, Register
 # Defining the Drive
 wf0 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [0.0, 0.5, 0.5, 0.0])
 wf1 = PiecewiseLinearWaveform([1.0, 2.0, 1.0], [-1.0, -1.0, 1.0, 1.0])
-drive = Drive(amplitude = wf0, detuning = wf1)
+drive = Drive(amplitude=wf0, detuning=wf1)
 
 # Defining the Register
 coords = [(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0)]

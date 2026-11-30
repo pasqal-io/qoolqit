@@ -104,12 +104,12 @@ print(A)
 ```
 
 ```
-[[1.77024009 0.98240471 0.88026849 0.31870043 1.56388284 0.8720407 ]
- [0.98240471 1.70493825 0.52003319 1.14312424 0.47229779 0.77781106]
- [0.88026849 0.52003319 0.86209919 0.70688394 0.72788809 1.70222095]
- [0.31870043 1.14312424 0.70688394 1.91969872 1.22408406 0.81022114]
- [1.56388284 0.47229779 0.72788809 1.22408406 0.47007522 1.33804739]
- [0.8720407  0.77781106 1.70222095 0.81022114 1.33804739 0.32905358]]
+[[0.61270874 0.75886447 1.31873869 1.61052862 0.3706332  1.41634618]
+ [0.75886447 1.29943582 1.66201474 0.95934084 0.97458959 0.26243831]
+ [1.31873869 1.66201474 1.76479179 1.33650992 0.29920479 0.74782166]
+ [1.61052862 0.95934084 1.33650992 1.16672657 1.18797812 1.46696821]
+ [0.3706332  0.97458959 0.29920479 1.18797812 1.86941841 0.67182819]
+ [1.41634618 0.26243831 0.74782166 1.46696821 0.67182819 0.37057363]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -138,7 +138,7 @@ To check how the embedding performed, we can inspect the interaction values in t
 ```
 interactions = list(register.interactions().values())
 
-triang_upper = np.triu(A, k = 1)
+triang_upper = np.triu(A, k=1)
 off_diagonal = triang_upper[triang_upper != 0].tolist()
 
 print([f"{f:.4f}" for f in sorted(interactions)])
@@ -146,8 +146,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0136', '0.0184', '0.0243', '0.0360', '0.0371', '0.0546', '0.5228', '0.7267', '0.7936', '0.8438', '0.9141', '0.9825', '1.2235', '1.3526', '1.7171']
-['0.3187', '0.4723', '0.5200', '0.7069', '0.7279', '0.7778', '0.8102', '0.8720', '0.8803', '0.9824', '1.1431', '1.2241', '1.3380', '1.5639', '1.7022']
+['0.0023', '0.0086', '0.0177', '0.0229', '0.0285', '0.0485', '0.3314', '0.3975', '0.6989', '0.7930', '0.9708', '1.4125', '1.4750', '1.6211', '1.6692']
+['0.2624', '0.2992', '0.3706', '0.6718', '0.7478', '0.7589', '0.9593', '0.9746', '1.1880', '1.3187', '1.3365', '1.4163', '1.4670', '1.6105', '1.6620']
 ```
 
 ### Spring-layout embedder
@@ -222,7 +222,7 @@ Finally, we can run the embedder with the `embed` method.
 ```
 from qoolqit.graphs import DataGraph
 
-graph_1 = DataGraph.random_er(n = 7, p = 0.3, seed = 3)
+graph_1 = DataGraph.random_er(n=7, p=0.3, seed=3)
 embedded_graph_1 = embedder.embed(graph_1)
 
 fig, axs = plt.subplots(1, 2)
@@ -245,7 +245,7 @@ True
 In this case, the embedding was successful and we obtained a unit-disk graph. For more densely connected graphs, the spring layout algorithm tends to struggle with finding a unit-disk graph embedding, if it even exists.
 
 ```
-graph_2 = DataGraph.random_er(n = 7, p = 0.8, seed = 3)
+graph_2 = DataGraph.random_er(n=7, p=0.8, seed=3)
 embedded_graph_2 = embedder.embed(graph_2)
 
 fig, axs = plt.subplots(1, 2)
@@ -276,10 +276,10 @@ png
 While defining a graph, weights can also be directly assigned to edges.
 
 ```
-n=6
+n = 6
 graph_2 = DataGraph.circle(n)
 for e in graph_2.edge_weights:
-    graph_2.edge_weights[e]= np.random.rand()
+    graph_2.edge_weights[e] = np.random.rand()
 
 embedded_graph_2 = embedder.embed(graph_2)
 

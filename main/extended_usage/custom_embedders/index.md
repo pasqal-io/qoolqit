@@ -47,11 +47,13 @@ def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
     """
     return graph
 
+
 @dataclass
 class MyEmbedderConfig(EmbedderConfig):
     """Configuration holding the parameters of `my_embedding_function`."""
 
     param1: float = 1.0
+
 
 embedder = GraphToGraphEmbedder(my_embedding_function, MyEmbedderConfig())
 print(embedder)
@@ -108,11 +110,13 @@ def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
     """Example embedding algorithm: here we return the same graph for simplicity."""
     return graph
 
+
 @dataclass
 class MyWrongConfig(EmbedderConfig):
     """Configuration whose parameters don't match the embedding function's signature."""
 
     some_other_param: float = 1.0
+
 
 try:
     wrong_embedder = GraphToGraphEmbedder(my_embedding_function, MyWrongConfig())
@@ -137,7 +141,7 @@ Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, 
 embedder = GraphToGraphEmbedder(my_embedding_function, MyEmbedderConfig())
 
 try:
-    data = 1.0 # Not a DataGraph
+    data = 1.0  # Not a DataGraph
     embedded_data = embedder.embed(data)
 except TypeError as error:
     print(error)
@@ -152,7 +156,8 @@ The output of the embedding function must also be a `DataGraph`:
 ```
 def my_wrong_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
     """Invalid embedding function: returns a float instead of a DataGraph."""
-    return param1 # Not a DataGraph
+    return param1  # Not a DataGraph
+
 
 embedder = GraphToGraphEmbedder(my_wrong_embedding_function, MyEmbedderConfig())
 

@@ -43,7 +43,7 @@ import numpy as np
 
 from qoolqit import ConstantWaveform, Drive, QuantumProgram, Register
 
-omega = 0.1 # much smaller than the interaction energy (1.0 at distance 1): blockade regime
+omega = 0.1  # much smaller than the interaction energy (1.0 at distance 1): blockade regime
 n_oscillations = 7
 # approximate duration of n_oscillations Rabi periods, valid in the blockade regime
 duration = n_oscillations * 2 * np.pi / (np.sqrt(2) * omega)
@@ -133,8 +133,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '11': 1})
-Noisy: Counter({'00': 51640, '10': 6617, '01': 5506, '11': 237})
+Ideal: Counter({'00': 1000})
+Noisy: Counter({'00': 49424, '01': 8049, '10': 6197, '11': 330})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```

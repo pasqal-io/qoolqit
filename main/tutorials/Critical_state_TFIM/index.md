@@ -71,7 +71,7 @@ We can check this directly with `register.interactions` which returns a dictiona
 N = 12
 register = Register.circle(N)
 
-print(register.interactions()[(0,1)]/register.interactions()[(0,2)])
+print(register.interactions()[(0, 1)] / register.interactions()[(0, 2)])
 ```
 
 ```
@@ -102,16 +102,13 @@ at the critical point \\(h=J=1\\). A global rescaling of the Hamiltonian does no
 h = 1.0
 
 # Mapping to Rydberg parameters
-J_nn = register.interactions()[(0, 1)]   # nearest-neighbor coupling, = 1 at unit spacing
-OMEGA_R = J_nn / 2                    # = 1/2 at the critical point
+J_nn = register.interactions()[(0, 1)]  # nearest-neighbor coupling, = 1 at unit spacing
+OMEGA_R = J_nn / 2  # = 1/2 at the critical point
 
 # Residual local detuning due to interactions with neighbors
 hz = np.zeros(N)
 for i in range(N):
-    hz[i] = 0.5 * sum(
-        register.interactions()[(min(i, j), max(i, j))]
-        for j in range(N) if j != i
-    )
+    hz[i] = 0.5 * sum(register.interactions()[(min(i, j), max(i, j))] for j in range(N) if j != i)
 print(f"Local detuning due to interactions: {hz}")
 
 DELTA = hz[0]
@@ -171,6 +168,7 @@ def tangent_sweep(start, target, alpha, n_points):
     profile[-1] = target  # avoid floating-point drift; land exactly on target
     return s, profile
 
+
 def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
     """Build the quasi-adiabatic pulse sequence.
 
@@ -199,7 +197,7 @@ def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
     """
     d0 = -5.0 * OMEGA_R  # initial detuning, deep in the far-detuned regime
 
-    # --- Phase 1: Rabi frequency ramp-up --- 
+    # --- Phase 1: Rabi frequency ramp-up ---
     # from t=0 to t=frac_ramp*T, ramp Omega from 0 to OMEGA_R
     # from t=frac_ramp*T to t=T, hold Omega at OMEGA_R
     omega_times = [0.0, frac_ramp, 1.0]
@@ -220,10 +218,13 @@ def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
     detuning_times += sweep_times[1:].tolist()
     detuning_values += detuning_sweep[1:].tolist()
 
-    return QuantumProgram(register, Drive(
-        amplitude=InterpolatedWaveform(T, values=omega_values, times=omega_times),
-        detuning=InterpolatedWaveform(T, values=detuning_values, times=detuning_times),
-    ))
+    return QuantumProgram(
+        register,
+        Drive(
+            amplitude=InterpolatedWaveform(T, values=omega_values, times=omega_times),
+            detuning=InterpolatedWaveform(T, values=detuning_values, times=detuning_times),
+        ),
+    )
 ```
 
 Before running anything, let's *see* the schedule. For a representative dimensionless time \\(t = 80\\), `program.draw()` shows the two dimensionless control fields:
@@ -267,9 +268,10 @@ from scipy.sparse import csr_matrix, identity, kron
 from scipy.sparse.linalg import eigsh
 
 I2 = identity(2, format="csr")
-SIGMA_X = csr_matrix(np.array([[0, 1.], [1., 0]]))
-SIGMA_Z = csr_matrix(np.array([[1., 0], [0, -1.]]))
-N_OP    = csr_matrix(np.diag([0.0, 1.0]))
+SIGMA_X = csr_matrix(np.array([[0, 1.0], [1.0, 0]]))
+SIGMA_Z = csr_matrix(np.array([[1.0, 0], [0, -1.0]]))
+N_OP = csr_matrix(np.diag([0.0, 1.0]))
+
 
 def local_operator(op, site, N):
     """Embed a single-site operator `op` acting on `site` into the full Hilbert space.
@@ -288,6 +290,7 @@ def local_operator(op, site, N):
     ops[site] = op
     return reduce(lambda a, b: kron(a, b, format="csr"), ops)  # kron(I2, ..., op, ..., I2)
 
+
 def build_target_hamiltonian(N, register, omega, delta):
     """Build the sparse 2^N x 2^N Rydberg Hamiltonian.
 
@@ -304,7 +307,7 @@ def build_target_hamiltonian(N, register, omega, delta):
     Returns:
         scipy.sparse.csr_matrix: The (2**N, 2**N) Hamiltonian.
     """
-    dim = 2 ** N
+    dim = 2**N
 
     n_ops = [local_operator(N_OP, j, N) for j in range(N)]
     x_ops = [local_operator(SIGMA_X, j, N) for j in range(N)]
@@ -319,6 +322,7 @@ def build_target_hamiltonian(N, register, omega, delta):
     for (i, j), val in register.interactions().items():
         H = H + val * (n_ops[i] @ n_ops[j])
     return H.tocsr()
+
 
 # Diagonalize the target Hamiltonian (only the two lowest eigenpairs are needed)
 # We use the value of DELTA and OMEGA_R that correspond to the critical point of the TFIM,
@@ -342,9 +346,9 @@ In the plot below we overlay the gap (left axis) and the detuning pulse \\(\\del
 ```
 # Track the gap along the tangent detuning sweep (same alpha as build_program),
 # and overlay the detuning pulse itself. Plotting both against the sweep progress s
-alpha = 1.4                                     
+alpha = 1.4
 d0 = -5.0 * OMEGA_R
-s, delta_pulse = tangent_sweep(d0, DELTA, alpha, 60)   # s in [0, 1] is proportional to time
+s, delta_pulse = tangent_sweep(d0, DELTA, alpha, 60)  # s in [0, 1] is proportional to time
 
 # Precompute the delta-independent part of H and the operator sum_j n_j once for speed.
 n_ops = [local_operator(N_OP, j, N) for j in range(N)]
@@ -353,10 +357,9 @@ for op in n_ops[1:]:
     sum_n = sum_n + op
 H_base = build_target_hamiltonian(N, register, OMEGA_R, 0.0)
 
-gaps = np.array([
-    np.diff(np.sort(eigsh(H_base - de * sum_n, k=2, which="SA")[0]))[0]
-    for de in delta_pulse
-])
+gaps = np.array(
+    [np.diff(np.sort(eigsh(H_base - de * sum_n, k=2, which="SA")[0]))[0] for de in delta_pulse]
+)
 
 fig, ax1 = plt.subplots(figsize=(8.5, 5))
 
@@ -380,18 +383,23 @@ ax2.set_ylabel(r"detuning pulse  $\delta$", size=13)
 i_tail = int(0.92 * (len(s) - 1))
 ax2.annotate(
     "The pulse flattens here:\nthe sweep is slowest exactly\nwhere the gap is smallest",
-    xy=(s[i_tail], delta_pulse[i_tail]), xycoords="data",
-    xytext=(0.30, -0.6), textcoords="data",
-    arrowprops=dict(arrowstyle="->", lw=1.4,
-                    connectionstyle="arc3,rad=-0.15"),
-    fontsize=11, ha="left", va="center",
+    xy=(s[i_tail], delta_pulse[i_tail]),
+    xycoords="data",
+    xytext=(0.30, -0.6),
+    textcoords="data",
+    arrowprops=dict(arrowstyle="->", lw=1.4, connectionstyle="arc3,rad=-0.15"),
+    fontsize=11,
+    ha="left",
+    va="center",
     bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="gray", alpha=0.9),
 )
 
 from matplotlib.lines import Line2D
 
-handles = [Line2D([0], [0], lw=2.2, color="tab:blue", label=r"gap  $E_1 - E_0$"),
-           Line2D([0], [0], lw=2.2, color="tab:green", ls="--", label=r"detuning pulse  $\delta$")]
+handles = [
+    Line2D([0], [0], lw=2.2, color="tab:blue", label=r"gap  $E_1 - E_0$"),
+    Line2D([0], [0], lw=2.2, color="tab:green", ls="--", label=r"detuning pulse  $\delta$"),
+]
 ax1.legend(handles=handles, loc="upper left", fontsize=11)
 
 fig.suptitle("Instantaneous gap and detuning pulse along the sweep", size=13)
@@ -427,7 +435,7 @@ def build_TFIM_hamiltonian(N, h):
     Returns:
         scipy.sparse.csr_matrix: The (2**N, 2**N) Hamiltonian.
     """
-    dim = 2 ** N
+    dim = 2**N
     z_ops = [local_operator(SIGMA_Z, j, N) for j in range(N)]
     x_ops = [local_operator(SIGMA_X, j, N) for j in range(N)]
 
@@ -439,6 +447,7 @@ def build_TFIM_hamiltonian(N, h):
     for j in range(N):
         H = H + h * x_ops[j]
     return H.tocsr()
+
 
 # Ground state of the ideal periodic TFIM, and its overlap with the Rydberg target.
 H_TFIM = build_TFIM_hamiltonian(N, h)
@@ -504,7 +513,7 @@ config = EmulationConfig(
         CorrelationMatrix(),
         Fidelity(state=target_state),
     ),
-    log_level=logging.WARN
+    log_level=logging.WARN,
 )
 
 # Sweep the dimensionless total evolution time. Larger t~ => slower, more adiabatic sweep.
@@ -525,10 +534,10 @@ for i, t in enumerate(t_sweep):
     fid_vs_t[i] = results.get_result("fidelity", time=1.0).cpu().numpy()
 
 # Occupation and correlations from the final (largest-t~, most adiabatic) run.
-occ_p  = results.get_result("occupation", time=1.0).numpy()
+occ_p = results.get_result("occupation", time=1.0).numpy()
 corr_p = results.get_result("correlation_matrix", time=1.0).numpy()
 conn_p = corr_p - np.outer(occ_p, occ_p)
-fid    = fid_vs_t[-1]
+fid = fid_vs_t[-1]
 ```
 
 ### Comparison plots
@@ -554,8 +563,8 @@ ax.set_title("Infidelity vs. evolution time", size=15)
 ax = axes[0, 1]
 x = np.arange(N)
 w = 0.35
-ax.bar(x - w/2, occ_t, w, label="target", color="tab:blue")
-ax.bar(x + w/2, occ_p, w, label="prepared", color="tab:green")
+ax.bar(x - w / 2, occ_t, w, label="target", color="tab:blue")
+ax.bar(x + w / 2, occ_p, w, label="prepared", color="tab:green")
 ax.axhline(0.5, ls=":", lw=1, label=r"$\langle n\rangle=1/2$")
 ax.set_xlabel("Site", size=16)
 ax.set_ylabel(r"$\langle n_i \rangle$", size=16)
@@ -577,10 +586,10 @@ cbar.set_label(r"$C_{\mathrm{conn}}(i,j)$", size=15)
 ax = axes[1, 1]
 max_d = N // 2
 dists = np.arange(1, max_d + 1)
-stag_t = np.array([(-1)**d * np.mean([conn_t[i, (i+d) % N] for i in range(N)]) for d in dists])
-stag_p = np.array([(-1)**d * np.mean([conn_p[i, (i+d) % N] for i in range(N)]) for d in dists])
+stag_t = np.array([(-1) ** d * np.mean([conn_t[i, (i + d) % N] for i in range(N)]) for d in dists])
+stag_p = np.array([(-1) ** d * np.mean([conn_p[i, (i + d) % N] for i in range(N)]) for d in dists])
 ax.plot(dists, stag_t, "s--", ms=8, label="target")
-ax.plot(dists, stag_p, "o-",  ms=8, label="prepared")
+ax.plot(dists, stag_p, "o-", ms=8, label="prepared")
 ax.set_xlabel("Distance $d$", size=16)
 ax.set_ylabel(r"$(-1)^d\,C_{\mathrm{conn}}(d)$", size=16)
 ax.set_xticks(dists)

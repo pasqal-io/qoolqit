@@ -2466,8 +2466,8 @@
 </code></pre></div>
 <h3 id="4-inspect-results">4. Inspect results</h3>
 <p><code>job.results()</code> returns a <code>Results</code> object. <code>get_result_tags()</code> lists what it contains, and <code>final_bitstrings</code> gives the sampled bitstrings:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">results</span><span class="o">.</span><span class="n">get_result_tags</span><span class="p">()</span>   <span class="c1"># ['bitstrings']</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">results</span><span class="o">.</span><span class="n">final_bitstrings</span>    <span class="c1"># Counter({'111': 807, '101': 68, '110': 60, ...})</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">results</span><span class="o">.</span><span class="n">get_result_tags</span><span class="p">()</span>  <span class="c1"># ['bitstrings']</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">results</span><span class="o">.</span><span class="n">final_bitstrings</span>  <span class="c1"># Counter({'111': 807, '101': 68, '110': 60, ...})</span>
 </code></pre></div>
 <h2 id="remote-execution">Remote Execution</h2>
 <h3 id="connection">Connection</h3>
@@ -2489,8 +2489,8 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pasqal_cloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasqalCloudConnection</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">connection</span> <span class="o">=</span> <span class="n">PasqalCloudConnection</span><span class="p">(</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">username</span><span class="o">=</span><span class="n">USERNAME</span><span class="p">,</span>      <span class="c1"># your user/email for the Pasqal Cloud Platform</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">password</span><span class="o">=</span><span class="n">PASSWORD</span><span class="p">,</span>      <span class="c1"># your Pasqal Cloud Platform password</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">username</span><span class="o">=</span><span class="n">USERNAME</span><span class="p">,</span>  <span class="c1"># your user/email for the Pasqal Cloud Platform</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">password</span><span class="o">=</span><span class="n">PASSWORD</span><span class="p">,</span>  <span class="c1"># your Pasqal Cloud Platform password</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">project_id</span><span class="o">=</span><span class="n">PROJECT_ID</span><span class="p">,</span>  <span class="c1"># the ID of the project associated with your account</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
 </code></pre></div>

@@ -96,7 +96,7 @@ It is convenient to pack them into a single symmetric matrix \\(Q\\) of size \\(
 For our graph the matrix \\(Q\\) reads:
 
 ```
-Q = np.diag([ graph.node_weights[n] for n in graph.nodes ])
+Q = np.diag([graph.node_weights[n] for n in graph.nodes])
 
 for i, j in graph.edges():
     Q[i, j] = 1
@@ -141,7 +141,7 @@ from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
 
 config = InteractionEmbedderConfig(seed=1)
 embedder = InteractionEmbedder(config)
-embedded_graph = embedder.embed(Q)          # DataGraph with optimized coordinates
+embedded_graph = embedder.embed(Q)  # DataGraph with optimized coordinates
 embedded_graph.draw(node_color=node_color, node_size=node_size, font_weight="bold")
 
 register = Register.from_graph(embedded_graph)
@@ -227,10 +227,10 @@ The **Quantum Adiabatic Algorithm** prepares the ground state of \\(H\\) by slow
 distances = np.array(list(register.distances().values()))
 max_interaction = 1.0 / distances.min() ** 6
 
-Omega = 10.0 * max_interaction   # drive amplitude, safely above the interaction scale
-delta_0 = -Omega                 # negative: trivial |gggg> ground state at t = 0
-delta_f = -delta_0               # positive: excitations rewarded at t = T
-T = 200.0                        # total (dimensionless) evolution time
+Omega = 10.0 * max_interaction  # drive amplitude, safely above the interaction scale
+delta_0 = -Omega  # negative: trivial |gggg> ground state at t = 0
+delta_f = -delta_0  # positive: excitations rewarded at t = T
+T = 200.0  # total (dimensionless) evolution time
 
 print(f"Omega = {Omega:.2f}   delta_0 = {delta_0:.2f}   delta_f = {delta_f:.2f}   T = {T:.0f}")
 ```
@@ -342,7 +342,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 78.10%
+P(0110) = 78.00%
 ```
 
 png

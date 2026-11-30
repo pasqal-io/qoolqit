@@ -18,7 +18,7 @@ Let us revisit the quantum program definition described before in the [Defining 
 from qoolqit import AnalogDevice, ConstantWaveform, Drive, QuantumProgram, RampWaveform, Register
 
 # Create the register
-register = Register.from_coordinates([(0,1), (0,-1), (2,0)])
+register = Register.from_coordinates([(0, 1), (0, -1), (2, 0)])
 
 # Defining the drive parameters
 omega = 0.8
@@ -29,7 +29,7 @@ T = 25.0
 # Defining the drive
 wf_amp = ConstantWaveform(T, omega)
 wf_det = RampWaveform(T, delta_i, delta_f)
-drive = Drive(amplitude = wf_amp, detuning = wf_det)
+drive = Drive(amplitude=wf_amp, detuning=wf_det)
 
 # Creating the program
 program = QuantumProgram(register, drive)
@@ -97,13 +97,13 @@ final_bitstrings
 
 ```
 Counter({'111': 805,
-         '101': 69,
-         '110': 57,
-         '011': 53,
-         '100': 8,
-         '000': 3,
-         '001': 3,
-         '010': 2})
+         '110': 65,
+         '011': 60,
+         '101': 57,
+         '100': 5,
+         '001': 4,
+         '010': 3,
+         '000': 1})
 ```
 
 ### Emulation configuration
@@ -115,10 +115,7 @@ from qoolqit.execution import BitStrings, EmulationConfig, LocalEmulator, Occupa
 
 # observables to compute, occupation of the Rydberg state and bitstrings sample
 observables = (Occupation(evaluation_times=[0.1, 0.5, 1.0]), BitStrings(num_shots=100))
-emulation_config = EmulationConfig(
-    observables=observables,
-    with_modulation=True
-    )
+emulation_config = EmulationConfig(observables=observables, with_modulation=True)
 
 # emulator with a custom configuration
 emulator = LocalEmulator(emulation_config=emulation_config)

@@ -116,10 +116,10 @@ Graph coordinates can be rescaled. The `rescale_coords` method only accepts a ke
 
 ```
 # Rescale coordinates by a constant factor
-graph.rescale_coords(scaling = 2.0)
+graph.rescale_coords(scaling=2.0)
 
 # Rescale coordinates by setting the minimum spacing
-graph.rescale_coords(spacing = 1.0)
+graph.rescale_coords(spacing=1.0)
 ```
 
 The minimum and maximum distance can be directly checked.
@@ -130,10 +130,10 @@ graph.min_distance()
 graph.max_distance()
 
 # Compute only for connected nodes
-graph.min_distance(connected = True)
+graph.min_distance(connected=True)
 
 # Compute only for disconnected nodes
-graph.min_distance(connected = False)
+graph.min_distance(connected=False)
 ```
 
 ```
@@ -176,7 +176,7 @@ graph = DataGraph.from_coordinates(coords)
 
 assert len(graph.edges) == 0
 
-graph.set_ud_edges(radius = 1.0)
+graph.set_ud_edges(radius=1.0)
 
 assert len(graph.edges) > 0
 
@@ -192,7 +192,7 @@ Some geometric graph constructors will already have coordinates by default.
 A line graph on n nodes.
 
 ```
-graph = DataGraph.line(n = 10, spacing = 1.0)
+graph = DataGraph.line(n=10, spacing=1.0)
 graph.draw()
 ```
 
@@ -203,7 +203,7 @@ png
 A circle graph on n nodes.
 
 ```
-graph = DataGraph.circle(n = 10, spacing = 1.0, center = (0.0, 0.0))
+graph = DataGraph.circle(n=10, spacing=1.0, center=(0.0, 0.0))
 graph.draw()
 ```
 
@@ -214,7 +214,7 @@ png
 A triangular lattice graph with m rows and n columns of triangles.
 
 ```
-graph = DataGraph.triangular(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.triangular(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -225,7 +225,7 @@ png
 A square lattice graph with m rows and n columns of squares.
 
 ```
-graph = DataGraph.square(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.square(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -236,7 +236,7 @@ png
 A Hexagonal lattice graph with m rows and n columns of hexagons.
 
 ```
-graph = DataGraph.hexagonal(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.hexagonal(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -247,7 +247,7 @@ png
 A heavy-hexagonal lattice graph with m rows and n columns of hexagons where each edge is decorated with an additional lattice site.
 
 ```
-graph = DataGraph.heavy_hexagonal(m = 2, n = 2, spacing = 1.0)
+graph = DataGraph.heavy_hexagonal(m=2, n=2, spacing=1.0)
 graph.draw()
 ```
 
@@ -258,7 +258,7 @@ png
 A random unit-disk graph by uniformly sampling points in an area of side L.
 
 ```
-graph = DataGraph.random_ud(n = 10, radius = 1.0, L = 2.0)
+graph = DataGraph.random_ud(n=10, radius=1.0, L=2.0)
 graph.draw()
 ```
 
@@ -271,7 +271,7 @@ Other generic constructors are also available which have no information on node 
 A random Erdős–Rényi graph of n nodes.
 
 ```
-graph = DataGraph.random_er(n = 10, p = 0.5, seed = 1)
+graph = DataGraph.random_er(n=10, p=0.5, seed=1)
 graph.draw()
 ```
 
