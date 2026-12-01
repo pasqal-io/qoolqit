@@ -137,11 +137,9 @@ def bootstrap_error(
 
     probabilities = np.array(list(counts.values())) / shots
     draws = np.random.default_rng(seed).multinomial(shots, probabilities, size=n_resamples)
-    resampled_observables = np.array(
-        [
-            observable({b: n for b, n in zip(counts, draw.tolist(), strict=True) if n})
-            for draw in draws
-        ]
-    )
-    error: npt.NDArray[np.float64] = np.std(resampled_observables, axis=0, ddof=1)
+    resampled_observables = []
+    for draw in draws:
+        resampled_counts = {b: n for b, n in zip(counts, draw.tolist(), strict=True) if n}
+        resampled_observables.append(observable(resampled_counts))
+    error: npt.NDArray[np.float64] = np.std(np.array(resampled_observables), axis=0, ddof=1)
     return error
