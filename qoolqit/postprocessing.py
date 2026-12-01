@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 import numpy as np
 import numpy.typing as npt
@@ -103,3 +103,45 @@ def correlation_matrix_from_bitstrings(
     ) / (1 - p_false_pos - p_false_neg) ** 2
     np.fill_diagonal(corrected_correlation, corrected_occupation)
     return corrected_correlation
+
+
+def bootstrap_error(
+    counts: Mapping[str, int],
+    observable: Callable[[dict[str, int]], npt.NDArray[np.float64] | float],
+    *,
+    n_resamples: int = 100,
+    seed: int | np.random.Generator | None = None,
+) -> npt.NDArray[np.float64]:
+    """Estimate the shot-noise error of an observable computed from measured bitstrings.
+
+    Resamples the shots with replacement and returns the standard deviation of the
+    observable over the resamplings. Only the shot noise is accounted for.
+
+    Args:
+        counts: measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+        observable: function of the counts, e.g. `occupation_from_bitstrings`.
+        n_resamples: number of resamplings.
+        seed: seed or generator of the resamplings, to reproduce the result.
+
+    Returns:
+        One standard deviation of the observable, with the shape of its output.
+
+    Raises:
+        ValueError: If `counts` is empty or `n_resamples` is below 2.
+    """
+    shots = sum(counts.values())
+    if shots == 0:
+        raise ValueError("counts cannot be empty")
+    if n_resamples < 2:
+        raise ValueError("n_resamples must be at least 2")
+
+    probabilities = np.array(list(counts.values())) / shots
+    draws = np.random.default_rng(seed).multinomial(shots, probabilities, size=n_resamples)
+    resampled_observables = np.array(
+        [
+            observable({b: n for b, n in zip(counts, draw.tolist(), strict=True) if n})
+            for draw in draws
+        ]
+    )
+    error: npt.NDArray[np.float64] = np.std(resampled_observables, axis=0, ddof=1)
+    return error
