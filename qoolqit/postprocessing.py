@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 import numpy as np
+import numpy.typing as npt
 
 
 def occupation_from_bitstrings(
-    counts: dict[str, int],
+    counts: Mapping[str, int],
+    *,
     p_false_pos: float = 0.0,
     p_false_neg: float = 0.0,
-) -> np.ndarray:
+) -> npt.NDArray[np.float64]:
     r"""Estimate the Rydberg occupation of each qubit from measured bitstrings.
 
     Corrects for detection errors by inverting
@@ -23,6 +27,11 @@ def occupation_from_bitstrings(
 
     Returns:
         The occupation of each qubit, in the order of the bitstrings, not clipped to [0, 1].
+
+    Raises:
+        ValueError: If the detection errors are not probabilities with a sum below 1, if
+            `counts` is empty, or if the bitstrings differ in length or contain characters
+            other than 0 and 1.
     """
     if min(p_false_pos, p_false_neg) < 0 or p_false_pos + p_false_neg >= 1:
         raise ValueError(
@@ -38,7 +47,7 @@ def occupation_from_bitstrings(
 
     ones = np.array([list(bitstring) for bitstring in counts], dtype=float)
     measured_occupation = np.average(ones, axis=0, weights=list(counts.values()))
-    corrected_occupation: np.ndarray = (measured_occupation - p_false_pos) / (
+    corrected_occupation: npt.NDArray[np.float64] = (measured_occupation - p_false_pos) / (
         1 - p_false_pos - p_false_neg
     )
     return corrected_occupation

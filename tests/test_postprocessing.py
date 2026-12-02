@@ -31,9 +31,9 @@ def test_occupation_is_corrected_for_detection_errors() -> None:
 
 
 def test_occupation_matches_the_emulated_one_despite_detection_errors() -> None:
-    p_false_pos, p_false_neg = 0.05, 0.2
-    # Two atoms far apart, each rotated to an occupation around 0.75.
-    register = Register.from_coordinates([(-10, -10), (10, 10)])
+    p_false_pos, p_false_neg = 0.05, 0.3
+    # Three atoms in a row at uneven distances, so that each ends at a different occupation.
+    register = Register.from_coordinates([(0, 0), (1, 0), (2.2, 0)])
     drive = Drive(amplitude=ConstantWaveform(5, 0.7 * np.pi / 5))
     program = QuantumProgram(register, drive)
     program.compile_to(device=MockDevice())
