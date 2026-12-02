@@ -7,13 +7,8 @@ import pytest
 from pulser import NoiseModel
 
 from qoolqit import ConstantWaveform, Drive, MockDevice, QuantumProgram, Register
-from qoolqit.execution import (
-    BackendType,
-    EmulationConfig,
-    LocalEmulator,
-    Occupation,
-    occupation_from_bitstrings,
-)
+from qoolqit.execution import BackendType, EmulationConfig, LocalEmulator, Occupation
+from qoolqit.postprocessing import occupation_from_bitstrings
 
 
 def test_occupation_is_the_fraction_of_ones_without_detection_errors() -> None:
