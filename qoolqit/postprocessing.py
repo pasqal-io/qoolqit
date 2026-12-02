@@ -124,7 +124,7 @@ def bootstrap_error(
         seed: seed or generator of the resamplings, to reproduce the result.
 
     Returns:
-        One standard deviation of the observable, with the shape of its output.
+        One standard deviation of the observable, as an array with the shape of its output.
 
     Raises:
         ValueError: If `counts` is empty or `n_resamples` is below 2.
@@ -141,5 +141,6 @@ def bootstrap_error(
     for draw in draws:
         resampled_counts = {b: n for b, n in zip(counts, draw.tolist(), strict=True) if n}
         resampled_observables.append(observable(resampled_counts))
-    error: npt.NDArray[np.float64] = np.std(np.array(resampled_observables), axis=0, ddof=1)
-    return error
+    error = np.std(np.array(resampled_observables), axis=0, ddof=1)
+    # np.std returns a scalar, not an array, when the observable is a float.
+    return np.asarray(error, dtype=np.float64)

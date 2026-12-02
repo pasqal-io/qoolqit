@@ -176,7 +176,8 @@ def test_bootstrap_error_is_reproducible_with_a_seed() -> None:
 def test_bootstrap_error_has_the_shape_of_the_observable() -> None:
     counts = {"100": 3, "110": 1, "001": 6}
     assert bootstrap_error(counts, correlation_matrix_from_bitstrings, seed=0).shape == (3, 3)
-    assert bootstrap_error(counts, lambda c: float(len(c)), seed=0).shape == ()
+    scalar_error = bootstrap_error(counts, lambda c: float(len(c)), seed=0)
+    assert isinstance(scalar_error, np.ndarray) and scalar_error.shape == ()
 
 
 def test_bootstrap_error_is_zero_when_all_the_shots_are_equal() -> None:
