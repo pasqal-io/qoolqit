@@ -115,8 +115,8 @@ def test_correlation_matrix_is_corrected_for_detection_errors() -> None:
 
 def test_correlation_matrix_matches_the_emulated_one_despite_detection_errors() -> None:
     p_false_pos, p_false_neg = 0.05, 0.2
-    # Two atoms far apart, each rotated to an occupation around 0.75.
-    register = Register.from_coordinates([(-10, -10), (10, 10)])
+    # Three atoms in a row at uneven distances, so that each ends at a different occupation.
+    register = Register.from_coordinates([(0, 0), (1, 0), (2.2, 0)])
     drive = Drive(amplitude=ConstantWaveform(5, 0.7 * np.pi / 5))
     program = QuantumProgram(register, drive)
     program.compile_to(device=MockDevice())
@@ -137,8 +137,8 @@ def test_correlation_matrix_matches_the_emulated_one_despite_detection_errors() 
         counts, p_false_pos=p_false_pos, p_false_neg=p_false_neg
     )
     expected = np.asarray(results.correlation_matrix[-1], dtype=float)
-    assert np.all(np.abs(raw - expected) > 0.1)
-    # The shot noise of the corrected values has a standard deviation of 0.005.
+    assert not np.allclose(raw, expected, atol=0.03)
+    # The shot noise of the corrected values has a standard deviation of at most 0.006.
     np.testing.assert_allclose(corrected, expected, atol=0.03)
 
 

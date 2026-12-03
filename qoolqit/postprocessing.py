@@ -61,7 +61,7 @@ def correlation_matrix_from_bitstrings(
 ) -> npt.NDArray[np.float64]:
     r"""Estimate the correlations $\langle n_i n_j \rangle$ from measured bitstrings.
 
-    Corrects for detection errors, assumed independent between qubits, with
+    For $i \neq j$, corrects for detection errors, assumed independent between qubits, with
 
     $$
     \langle n_i n_j \rangle = \frac{(1 - \varepsilon)^2 p^{11}_{ij} + \varepsilon^2 p^{00}_{ij}
@@ -78,7 +78,8 @@ def correlation_matrix_from_bitstrings(
 
     Returns:
         The matrix of correlations, in the order of the bitstrings, not clipped to [0, 1].
-        Its diagonal is the occupation given by `occupation_from_bitstrings`.
+        Its diagonal is the occupation given by
+        [`occupation_from_bitstrings`][qoolqit.postprocessing.occupation_from_bitstrings].
 
     Raises:
         ValueError: If the detection errors are not probabilities with a sum below 1, if
