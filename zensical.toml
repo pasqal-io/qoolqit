@@ -49,6 +49,7 @@ nav = [
     { "qoolqit.program" = "reference/program.md" },
     { "qoolqit.devices" = "reference/devices.md" },
     { "qoolqit.execution" = "reference/execution.md" },
+    { "qoolqit.postprocessing" = "reference/postprocessing.md" },
     { "qoolqit.exceptions" = "reference/exceptions.md" },
   ] },
   { "Contribute" = [

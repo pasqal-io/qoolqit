@@ -1,0 +1,53 @@
+"""Observables estimated from the measured bitstrings."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+import numpy as np
+import numpy.typing as npt
+
+
+def occupation_from_bitstrings(
+    counts: Mapping[str, int],
+    *,
+    p_false_pos: float = 0.0,
+    p_false_neg: float = 0.0,
+) -> npt.NDArray[np.float64]:
+    r"""Estimate the Rydberg occupation of each qubit from measured bitstrings.
+
+    Corrects for detection errors by inverting
+    $p_i = \varepsilon + (1 - \varepsilon - \varepsilon') \langle n_i \rangle$,
+    where $p_i$ is the fraction of bitstrings in which qubit $i$ reads 1.
+
+    Args:
+        counts: measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+        p_false_pos: probability $\varepsilon$ of reading a ground-state qubit as 1.
+        p_false_neg: probability $\varepsilon'$ of reading a Rydberg-state qubit as 0.
+
+    Returns:
+        The occupation of each qubit, in the order of the bitstrings, not clipped to [0, 1].
+
+    Raises:
+        ValueError: If the detection errors are not probabilities with a sum below 1, if
+            `counts` is empty, or if the bitstrings differ in length or contain characters
+            other than 0 and 1.
+    """
+    if min(p_false_pos, p_false_neg) < 0 or p_false_pos + p_false_neg >= 1:
+        raise ValueError(
+            "p_false_pos and p_false_neg must be probabilities with a sum below 1, "
+            f"got {p_false_pos} and {p_false_neg}"
+        )
+    if sum(counts.values()) == 0:
+        raise ValueError("counts cannot be empty")
+    if len({len(bitstring) for bitstring in counts}) > 1:
+        raise ValueError("all bitstrings must have the same length")
+    if not set().union(*counts) <= {"0", "1"}:
+        raise ValueError("bitstrings must only contain 0 and 1")
+
+    ones = np.array([list(bitstring) for bitstring in counts], dtype=float)
+    measured_occupation = np.average(ones, axis=0, weights=list(counts.values()))
+    corrected_occupation: npt.NDArray[np.float64] = (measured_occupation - p_false_pos) / (
+        1 - p_false_pos - p_false_neg
+    )
+    return corrected_occupation
