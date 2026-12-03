@@ -1811,6 +1811,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;correlation_matrix_from_bitstrings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#qoolqit.postprocessing.occupation_from_bitstrings" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2067,6 +2078,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;correlation_matrix_from_bitstrings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#qoolqit.postprocessing.occupation_from_bitstrings" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2133,6 +2155,13 @@
 <p><span class="doc-section-title">Functions:</span></p>
     <ul>
           <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;correlation_matrix_from_bitstrings&lt;/span&gt; (&lt;code&gt;qoolqit.postprocessing.correlation_matrix_from_bitstrings&lt;/code&gt;)" href="./#qoolqit.postprocessing.correlation_matrix_from_bitstrings">correlation_matrix_from_bitstrings</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Estimate the correlations <span class="arithmatex">\(\langle n_i n_j \rangle\)</span> from measured bitstrings.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;occupation_from_bitstrings&lt;/span&gt; (&lt;code&gt;qoolqit.postprocessing.occupation_from_bitstrings&lt;/code&gt;)" href="./#qoolqit.postprocessing.occupation_from_bitstrings">occupation_from_bitstrings</a></code></b>
             –
             <div class="doc-md-description">
@@ -2155,6 +2184,215 @@
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="qoolqit.postprocessing.correlation_matrix_from_bitstrings" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">correlation_matrix_from_bitstrings</span>
+
+
+</h3>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">correlation_matrix_from_bitstrings</span><span class="p">(</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">counts</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">],</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">p_false_pos</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">p_false_neg</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="numpy.typing.NDArray">NDArray</span></span><span class="p">[</span><span class="n"><span title="numpy.float64">float64</span></span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Estimate the correlations <span class="arithmatex">\(\langle n_i n_j \rangle\)</span> from measured bitstrings.</p>
+<p>For <span class="arithmatex">\(i \neq j\)</span>, corrects for detection errors, assumed independent between qubits, with</p>
+<div class="arithmatex">\[
+\langle n_i n_j \rangle = \frac{(1 - \varepsilon)^2 p^{11}_{ij} + \varepsilon^2 p^{00}_{ij}
+- \varepsilon (1 - \varepsilon) p^{01}_{ij}}{(1 - \varepsilon - \varepsilon')^2},
+\]</div>
+<p>where <span class="arithmatex">\(p^{11}_{ij}\)</span>, <span class="arithmatex">\(p^{00}_{ij}\)</span> and <span class="arithmatex">\(p^{01}_{ij}\)</span> are the fractions of bitstrings in
+which qubits <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span> both read 1, both read 0, and read differently.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>counts</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="int">int</span>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>measured bitstrings and their counts, e.g. <code>results.final_bitstrings</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>p_false_pos</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>probability <span class="arithmatex">\(\varepsilon\)</span> of reading a ground-state qubit as 1.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>p_false_neg</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>probability <span class="arithmatex">\(\varepsilon'\)</span> of reading a Rydberg-state qubit as 0.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p>The matrix of correlations, in the order of the bitstrings, not clipped to [0, 1].</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p>Its diagonal is the occupation given by</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.typing.NDArray">NDArray</span>[<span title="numpy.float64">float64</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;occupation_from_bitstrings&lt;/span&gt;" href="./#qoolqit.postprocessing.occupation_from_bitstrings"><code>occupation_from_bitstrings</code></a>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the detection errors are not probabilities with a sum below 1, if
+<code>counts</code> is empty, or if the bitstrings differ in length or contain characters
+other than 0 and 1.</p>
+          </div>
+        </li>
+    </ul>
+
+          
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qoolqit/postprocessing.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-56"> 56</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-57"> 57</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-58"> 58</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-59"> 59</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-60"> 60</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-61"> 61</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-62"> 62</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-63"> 63</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-64"> 64</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-65"> 65</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-66"> 66</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-67"> 67</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-68"> 68</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-69"> 69</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-70"> 70</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-71"> 71</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-72"> 72</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-73"> 73</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-74"> 74</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-75"> 75</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-76"> 76</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-77"> 77</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-78"> 78</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-79"> 79</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-80"> 80</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-81"> 81</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-82"> 82</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-83"> 83</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-84"> 84</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-85"> 85</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-86"> 86</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-87"> 87</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-88"> 88</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-89"> 89</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-90"> 90</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-91"> 91</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-92"> 92</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-105">105</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-56" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-56"></a><span class="k">def</span><span class="w"> </span><span class="nf">correlation_matrix_from_bitstrings</span><span class="p">(</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-57" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-57"></a>    <span class="n">counts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-58" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-58"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-59" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-59"></a>    <span class="n">p_false_pos</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-60" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-60"></a>    <span class="n">p_false_neg</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-61" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-61"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-62" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-62"></a><span class="w">    </span><span class="sa">r</span><span class="sd">"""Estimate the correlations $\langle n_i n_j \rangle$ from measured bitstrings.</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-63" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-63"></a>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-64" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-64"></a><span class="sd">    For $i \neq j$, corrects for detection errors, assumed independent between qubits, with</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-65" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-65"></a>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-66" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-66"></a><span class="sd">    $$</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-67" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-67"></a><span class="sd">    \langle n_i n_j \rangle = \frac{(1 - \varepsilon)^2 p^{11}_{ij} + \varepsilon^2 p^{00}_{ij}</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-68" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-68"></a><span class="sd">    - \varepsilon (1 - \varepsilon) p^{01}_{ij}}{(1 - \varepsilon - \varepsilon')^2},</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-69" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-69"></a><span class="sd">    $$</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-70" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-70"></a>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-71" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-71"></a><span class="sd">    where $p^{11}_{ij}$, $p^{00}_{ij}$ and $p^{01}_{ij}$ are the fractions of bitstrings in</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-72" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-72"></a><span class="sd">    which qubits $i$ and $j$ both read 1, both read 0, and read differently.</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-73" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-73"></a>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-74" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-74"></a><span class="sd">    Args:</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-75" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-75"></a><span class="sd">        counts: measured bitstrings and their counts, e.g. `results.final_bitstrings`.</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-76" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-76"></a><span class="sd">        p_false_pos: probability $\varepsilon$ of reading a ground-state qubit as 1.</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-77" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-77"></a><span class="sd">        p_false_neg: probability $\varepsilon'$ of reading a Rydberg-state qubit as 0.</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-78" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-78"></a>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-79" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-79"></a><span class="sd">    Returns:</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-80" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-80"></a><span class="sd">        The matrix of correlations, in the order of the bitstrings, not clipped to [0, 1].</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-81" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-81"></a><span class="sd">        Its diagonal is the occupation given by</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-82" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-82"></a><span class="sd">        [`occupation_from_bitstrings`][qoolqit.postprocessing.occupation_from_bitstrings].</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-83" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-83"></a>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-84" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-84"></a><span class="sd">    Raises:</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-85" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-85"></a><span class="sd">        ValueError: If the detection errors are not probabilities with a sum below 1, if</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-86" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-86"></a><span class="sd">            `counts` is empty, or if the bitstrings differ in length or contain characters</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-87" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-87"></a><span class="sd">            other than 0 and 1.</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-88" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-88"></a><span class="sd">    """</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-89" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-89"></a>    <span class="c1"># Also validates the inputs.</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-90" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-90"></a>    <span class="n">corrected_occupation</span> <span class="o">=</span> <span class="n">occupation_from_bitstrings</span><span class="p">(</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-91" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-91"></a>        <span class="n">counts</span><span class="p">,</span> <span class="n">p_false_pos</span><span class="o">=</span><span class="n">p_false_pos</span><span class="p">,</span> <span class="n">p_false_neg</span><span class="o">=</span><span class="n">p_false_neg</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-92" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-92"></a>    <span class="p">)</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-93" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-93"></a>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-94" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-94"></a>    <span class="n">ones</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">list</span><span class="p">(</span><span class="n">bitstring</span><span class="p">)</span> <span class="k">for</span> <span class="n">bitstring</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-95" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-95"></a>    <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">()))[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-96" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-96"></a>    <span class="n">both_one</span> <span class="o">=</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">ones</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">ones</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-97" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-97"></a>    <span class="n">both_zero</span> <span class="o">=</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">ones</span><span class="p">))</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">ones</span><span class="p">)</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-98" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-98"></a>    <span class="n">different</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">both_one</span> <span class="o">-</span> <span class="n">both_zero</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-99" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-99"></a>    <span class="n">corrected_correlation</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-100" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-100"></a>        <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_false_pos</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">both_one</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-101" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-101"></a>        <span class="o">+</span> <span class="n">p_false_pos</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">both_zero</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-102" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-102"></a>        <span class="o">-</span> <span class="n">p_false_pos</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_false_pos</span><span class="p">)</span> <span class="o">*</span> <span class="n">different</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-103" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-103"></a>    <span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_false_pos</span> <span class="o">-</span> <span class="n">p_false_neg</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-104" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-104"></a>    <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="n">corrected_correlation</span><span class="p">,</span> <span class="n">corrected_occupation</span><span class="p">)</span>
+<a id="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-105" name="qoolqit.postprocessing.correlation_matrix_from_bitstrings--source--__codelineno-0-105"></a>    <span class="k">return</span> <span class="n">corrected_correlation</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 
@@ -2239,6 +2477,33 @@ other than 0 and 1.</p>
     </ul>
 
           
+
+
+  <div class="doc doc-backlinks">
+        <b class="doc doc-backlink-type">Referenced by:</b>
+          <ul class="doc doc-backlink-list">
+      <li class="doc doc-backlink">
+            <span class="doc doc-backlink-crumb">
+      <span>API reference</span>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./">qoolqit.postprocessing</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb">
+      <a href="./#qoolqit.postprocessing"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;postprocessing</a>
+  </span>
+
+            <span class="doc doc-backlink-crumb last">
+      <a href="./#qoolqit.postprocessing.correlation_matrix_from_bitstrings"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;correlation_matrix_from_bitstrings</a>
+  </span>
+
+      </li>
+  </ul>
+
+  </div>
+
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>qoolqit/postprocessing.py</code></summary>

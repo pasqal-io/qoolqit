@@ -790,6 +790,9 @@ print(fresnel_device)
 ```
 
 ```
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+
+
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
 
 
@@ -802,7 +805,6 @@ FRESNEL:
 
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1246,12 +1248,12 @@ print(A)
 ```
 
 ```
-[[0.19706077 1.55853088 0.4394602  0.81921024 0.43622793 1.65573073]
- [1.55853088 1.87138052 1.31445343 0.78861522 0.56381457 0.92453779]
- [0.4394602  1.31445343 0.82049289 1.02673909 1.1195169  1.16379495]
- [0.81921024 0.78861522 1.02673909 0.98521238 1.27416008 1.04679411]
- [0.43622793 0.56381457 1.1195169  1.27416008 1.11239681 1.71519878]
- [1.65573073 0.92453779 1.16379495 1.04679411 1.71519878 1.11867232]]
+[[1.9531757  0.95563767 1.26618214 1.61255358 1.23966273 0.46631291]
+ [0.95563767 0.3379652  1.73839383 1.29734655 1.44577428 1.62005049]
+ [1.26618214 1.73839383 1.66283344 1.2484351  0.38132533 1.14389068]
+ [1.61255358 1.29734655 1.2484351  1.98396458 1.09990017 0.68494327]
+ [1.23966273 1.44577428 0.38132533 1.09990017 0.02365553 1.49975695]
+ [0.46631291 1.62005049 1.14389068 0.68494327 1.49975695 0.20471362]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1288,8 +1290,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0158', '0.0266', '0.0383', '0.0466', '0.0471', '0.0610', '0.9439', '1.0873', '1.1273', '1.1839', '1.2743', '1.3180', '1.5567', '1.6766', '1.7226']
-['0.4362', '0.4395', '0.5638', '0.7886', '0.8192', '0.9245', '1.0267', '1.0468', '1.1195', '1.1638', '1.2742', '1.3145', '1.5585', '1.6557', '1.7152']
+['0.0152', '0.0262', '0.0311', '0.0312', '0.0433', '0.0652', '0.4316', '0.7168', '1.0059', '1.1194', '1.1647', '1.5245', '1.6411', '1.6416', '1.7458']
+['0.3813', '0.4663', '0.6849', '0.9556', '1.0999', '1.1439', '1.2397', '1.2484', '1.2662', '1.2973', '1.4458', '1.4998', '1.6126', '1.6201', '1.7384']
 ```
 
 ### Spring-layout embedder
@@ -1554,14 +1556,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 794,
-         '110': 73,
-         '101': 70,
-         '011': 49,
-         '100': 7,
-         '001': 3,
-         '010': 2,
-         '000': 2})
+Counter({'111': 817,
+         '011': 63,
+         '110': 60,
+         '101': 49,
+         '001': 5,
+         '010': 4,
+         '100': 2})
 ```
 
 ### Emulation configuration
@@ -2812,8 +2813,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - param1
     - graph
+    - param1
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -2988,8 +2989,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 998, '10': 1, '01': 1})
-Noisy: Counter({'00': 52224, '01': 5940, '10': 5651, '11': 185})
+Ideal: Counter({'00': 999, '11': 1})
+Noisy: Counter({'00': 51297, '01': 6271, '10': 6045, '11': 387})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3951,7 +3952,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 81.10%
+P(0110) = 77.80%
 ```
 
 png
@@ -4185,7 +4186,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 162, '00111': 158, '01001': 103, '00101': 98, '00110': 84, '10000': 73, '01010': 73, '10010': 61, '00011': 52, '10001': 50, '01000': 32, '00100': 17, '10011': 16, '00001': 14, '00010': 5, '11001': 1, '11000': 1})
+Counter({'01011': 188, '00111': 178, '10000': 87, '00110': 86, '01010': 84, '01001': 79, '00101': 74, '10001': 48, '01000': 42, '10010': 42, '00011': 41, '00100': 26, '10011': 14, '00001': 6, '00010': 3, '01111': 1, '00000': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -10302,9 +10303,61 @@ Observables estimated from the measured bitstrings.
 
 Functions:
 
+- **`correlation_matrix_from_bitstrings`** –
+
+  Estimate the correlations \\(\\langle n\_i n\_j \\rangle\\) from measured bitstrings.
 - **`occupation_from_bitstrings`** –
 
   Estimate the Rydberg occupation of each qubit from measured bitstrings.
+
+### correlation\_matrix\_from\_bitstrings
+
+```
+correlation_matrix_from_bitstrings(
+    counts: Mapping[str, int],
+    *,
+    p_false_pos: float = 0.0,
+    p_false_neg: float = 0.0,
+) -> NDArray[float64]
+```
+
+Estimate the correlations \\(\\langle n\_i n\_j \\rangle\\) from measured bitstrings.
+
+For \\(i \\neq j\\), corrects for detection errors, assumed independent between qubits, with
+
+\\\[ \\langle n\_i n\_j \\rangle = \\frac{(1 - \\varepsilon)^2 p^{11}\_{ij} + \\varepsilon^2 p^{00}\_{ij} - \\varepsilon (1 - \\varepsilon) p^{01}\_{ij}}{(1 - \\varepsilon - \\varepsilon')^2}, \\\]
+
+where \\(p^{11}\_{ij}\\), \\(p^{00}\_{ij}\\) and \\(p^{01}\_{ij}\\) are the fractions of bitstrings in which qubits \\(i\\) and \\(j\\) both read 1, both read 0, and read differently.
+
+Parameters:
+
+- **`counts`** (`Mapping[str, int]`) –
+
+  measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+- **`p_false_pos`** (`float`, default: `0.0` ) –
+
+  probability \\(\\varepsilon\\) of reading a ground-state qubit as 1.
+- **`p_false_neg`** (`float`, default: `0.0` ) –
+
+  probability \\(\\varepsilon'\\) of reading a Rydberg-state qubit as 0.
+
+Returns:
+
+- `NDArray[float64]` –
+
+  The matrix of correlations, in the order of the bitstrings, not clipped to \[0, 1\].
+- `NDArray[float64]` –
+
+  Its diagonal is the occupation given by
+- `NDArray[float64]` –
+
+  [`occupation_from_bitstrings`](<https://pasqal-io.github.io/qoolqit/main/reference/postprocessing/index.md#qoolqit.postprocessing.occupation_from_bitstrings> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-function\"></code>            <span class=\"doc doc-object-name doc-function-name\">occupation_from_bitstrings</span>").
+
+Raises:
+
+- `ValueError` –
+
+  If the detection errors are not probabilities with a sum below 1, if `counts` is empty, or if the bitstrings differ in length or contain characters other than 0 and 1.
 
 ### occupation\_from\_bitstrings
 
