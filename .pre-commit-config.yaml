@@ -12,7 +12,7 @@ repos:
 # Regenerate uv.lock when pyproject.toml changes; in CI, fail if the committed lock is stale.
 # Keep the rev in sync with the uv version in .github/workflows.
 -   repo: https://github.com/astral-sh/uv-pre-commit
-    rev: "0.13.8"
+    rev: "0.13.9"
     hooks:
       - id: uv-lock
 
