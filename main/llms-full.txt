@@ -1248,12 +1248,12 @@ print(A)
 ```
 
 ```
-[[0.61270874 0.75886447 1.31873869 1.61052862 0.3706332  1.41634618]
- [0.75886447 1.29943582 1.66201474 0.95934084 0.97458959 0.26243831]
- [1.31873869 1.66201474 1.76479179 1.33650992 0.29920479 0.74782166]
- [1.61052862 0.95934084 1.33650992 1.16672657 1.18797812 1.46696821]
- [0.3706332  0.97458959 0.29920479 1.18797812 1.86941841 0.67182819]
- [1.41634618 0.26243831 0.74782166 1.46696821 0.67182819 0.37057363]]
+[[1.07345248 1.2778722  0.83590609 0.41755964 1.04049425 1.51198613]
+ [1.2778722  1.2580364  0.39347595 0.881229   1.35844528 0.75313001]
+ [0.83590609 0.39347595 0.25531974 0.86847432 0.87653422 1.80292483]
+ [0.41755964 0.881229   0.86847432 1.61859343 1.08511389 0.20745505]
+ [1.04049425 1.35844528 0.87653422 1.08511389 0.75361049 1.06251428]
+ [1.51198613 0.75313001 1.80292483 0.20745505 1.06251428 0.13138086]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1290,8 +1290,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0023', '0.0086', '0.0177', '0.0229', '0.0285', '0.0485', '0.3314', '0.3975', '0.6989', '0.7930', '0.9708', '1.4125', '1.4750', '1.6211', '1.6692']
-['0.2624', '0.2992', '0.3706', '0.6718', '0.7478', '0.7589', '0.9593', '0.9746', '1.1880', '1.3187', '1.3365', '1.4163', '1.4670', '1.6105', '1.6620']
+['0.0035', '0.0097', '0.0210', '0.0220', '0.0475', '0.0484', '0.4483', '0.7497', '0.8768', '0.8796', '1.0853', '1.0876', '1.2848', '1.5296', '1.8090']
+['0.2075', '0.3935', '0.4176', '0.7531', '0.8359', '0.8685', '0.8765', '0.8812', '1.0405', '1.0625', '1.0851', '1.2779', '1.3584', '1.5120', '1.8029']
 ```
 
 ### Spring-layout embedder
@@ -1556,14 +1556,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 805,
-         '110': 65,
-         '011': 60,
-         '101': 57,
+Counter({'111': 822,
+         '011': 63,
+         '110': 52,
+         '101': 50,
          '100': 5,
-         '001': 4,
-         '010': 3,
-         '000': 1})
+         '001': 5,
+         '010': 3})
 ```
 
 ### Emulation configuration
@@ -2991,7 +2990,7 @@ print(
 
 ```
 Ideal: Counter({'00': 1000})
-Noisy: Counter({'00': 49424, '01': 8049, '10': 6197, '11': 330})
+Noisy: Counter({'00': 52288, '01': 5840, '10': 5660, '11': 212})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3953,7 +3952,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 78.00%
+P(0110) = 80.30%
 ```
 
 png
@@ -4187,7 +4186,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 172, '01011': 166, '00110': 98, '10000': 94, '00101': 88, '01001': 84, '01010': 72, '10001': 41, '10010': 40, '00100': 38, '00011': 37, '01000': 37, '10011': 16, '00010': 7, '00001': 7, '11000': 1, '01110': 1, '00000': 1})
+Counter({'01011': 166, '00111': 143, '01001': 98, '00101': 96, '01010': 94, '10000': 86, '00110': 80, '10001': 56, '10010': 40, '01000': 33, '10011': 30, '00011': 29, '00100': 29, '00001': 13, '00010': 7})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -10298,6 +10297,55 @@ Parameters:
 
   value to set as minimum distance.
 
+## postprocessing
+
+Observables estimated from the measured bitstrings.
+
+Functions:
+
+- **`occupation_from_bitstrings`** –
+
+  Estimate the Rydberg occupation of each qubit from measured bitstrings.
+
+### occupation\_from\_bitstrings
+
+```
+occupation_from_bitstrings(
+    counts: Mapping[str, int],
+    *,
+    p_false_pos: float = 0.0,
+    p_false_neg: float = 0.0,
+) -> NDArray[float64]
+```
+
+Estimate the Rydberg occupation of each qubit from measured bitstrings.
+
+Corrects for detection errors by inverting \\(p\_i = \\varepsilon + (1 - \\varepsilon - \\varepsilon') \\langle n\_i \\rangle\\), where \\(p\_i\\) is the fraction of bitstrings in which qubit \\(i\\) reads 1.
+
+Parameters:
+
+- **`counts`** (`Mapping[str, int]`) –
+
+  measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+- **`p_false_pos`** (`float`, default: `0.0` ) –
+
+  probability \\(\\varepsilon\\) of reading a ground-state qubit as 1.
+- **`p_false_neg`** (`float`, default: `0.0` ) –
+
+  probability \\(\\varepsilon'\\) of reading a Rydberg-state qubit as 0.
+
+Returns:
+
+- `NDArray[float64]` –
+
+  The occupation of each qubit, in the order of the bitstrings, not clipped to \[0, 1\].
+
+Raises:
+
+- `ValueError` –
+
+  If the detection errors are not probabilities with a sum below 1, if `counts` is empty, or if the bitstrings differ in length or contain characters other than 0 and 1.
+
 ## program
 
 QuantumProgram: a register and a drive, compilable to a Pulser sequence.
@@ -10486,6 +10534,9 @@ Modules:
 - **`graphs`** –
 
   Graph creation and manipulation in QoolQit.
+- **`postprocessing`** –
+
+  Observables estimated from the measured bitstrings.
 - **`program`** –
 
   QuantumProgram: a register and a drive, compilable to a Pulser sequence.

@@ -22,6 +22,9 @@ Modules:
 - **`graphs`** –
 
   Graph creation and manipulation in QoolQit.
+- **`postprocessing`** –
+
+  Observables estimated from the measured bitstrings.
 - **`program`** –
 
   QuantumProgram: a register and a drive, compilable to a Pulser sequence.

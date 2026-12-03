@@ -45,6 +45,7 @@ QoolQit is a Python library for programming neutral-atom quantum computers.
 - [qoolqit.exceptions](<https://pasqal-io.github.io/qoolqit/main/reference/exceptions/index.md>)
 - [qoolqit.execution](<https://pasqal-io.github.io/qoolqit/main/reference/execution/index.md>)
 - [qoolqit.graphs](<https://pasqal-io.github.io/qoolqit/main/reference/graphs/index.md>)
+- [qoolqit.postprocessing](<https://pasqal-io.github.io/qoolqit/main/reference/postprocessing/index.md>)
 - [qoolqit.program](<https://pasqal-io.github.io/qoolqit/main/reference/program/index.md>)
 - [qoolqit](<https://pasqal-io.github.io/qoolqit/main/reference/qoolqit/index.md>)
 - [qoolqit.register](<https://pasqal-io.github.io/qoolqit/main/reference/register/index.md>)
