@@ -166,10 +166,7 @@ class Device:
 
     @property
     def has_dmm(self) -> bool:
-        """Whether the device has a DMM channel, needed to compile a drive with a DMM.
-
-        On a device with several DMM channels, programs use the first one.
-        """
+        """Whether the device has a DMM channel, needed to compile a drive with a DMM."""
         return bool(self._pulser_device.dmm_channels)
 
     @property
