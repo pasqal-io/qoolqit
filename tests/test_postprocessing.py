@@ -14,7 +14,11 @@ from qoolqit.execution import (
     LocalEmulator,
     Occupation,
 )
-from qoolqit.postprocessing import correlation_matrix_from_bitstrings, occupation_from_bitstrings
+from qoolqit.postprocessing import (
+    bootstrap_error,
+    correlation_matrix_from_bitstrings,
+    occupation_from_bitstrings,
+)
 
 
 def test_occupation_is_the_fraction_of_ones_without_detection_errors() -> None:
@@ -147,3 +151,43 @@ def test_correlation_matrix_rejects_invalid_inputs() -> None:
         correlation_matrix_from_bitstrings({"00": 1, "011": 2})
     with pytest.raises(ValueError, match="p_false_pos and p_false_neg"):
         correlation_matrix_from_bitstrings({"01": 1}, p_false_pos=0.5, p_false_neg=0.5)
+
+
+def test_bootstrap_error_matches_the_shot_noise_of_an_occupation() -> None:
+    counts = {"1": 300, "0": 700}
+
+    error = bootstrap_error(counts, occupation_from_bitstrings, n_resamples=2000, seed=0)
+
+    # Standard deviation of the fraction of ones over 1000 shots.
+    np.testing.assert_allclose(error, [np.sqrt(0.3 * 0.7 / 1000)], rtol=0.1)
+
+
+def test_bootstrap_error_is_reproducible_with_a_seed() -> None:
+    counts = {"10": 3, "11": 1, "00": 6}
+
+    first = bootstrap_error(counts, occupation_from_bitstrings, seed=1)
+    second = bootstrap_error(counts, occupation_from_bitstrings, seed=1)
+    other = bootstrap_error(counts, occupation_from_bitstrings, seed=np.random.default_rng(2))
+
+    np.testing.assert_array_equal(first, second)
+    assert not np.array_equal(first, other)
+
+
+def test_bootstrap_error_has_the_shape_of_the_observable() -> None:
+    counts = {"100": 3, "110": 1, "001": 6}
+    assert bootstrap_error(counts, correlation_matrix_from_bitstrings, seed=0).shape == (3, 3)
+    scalar_error = bootstrap_error(counts, lambda c: float(len(c)), seed=0)
+    assert isinstance(scalar_error, np.ndarray) and scalar_error.shape == ()
+
+
+def test_bootstrap_error_is_zero_when_all_the_shots_are_equal() -> None:
+    np.testing.assert_array_equal(
+        bootstrap_error({"101": 50}, occupation_from_bitstrings, seed=0), [0.0, 0.0, 0.0]
+    )
+
+
+def test_bootstrap_error_rejects_invalid_inputs() -> None:
+    with pytest.raises(ValueError, match="counts cannot be empty"):
+        bootstrap_error({}, occupation_from_bitstrings)
+    with pytest.raises(ValueError, match="n_resamples must be at least 2"):
+        bootstrap_error({"01": 1}, occupation_from_bitstrings, n_resamples=1)

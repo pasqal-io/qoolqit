@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 import numpy as np
 import numpy.typing as npt
@@ -103,3 +103,77 @@ def correlation_matrix_from_bitstrings(
     ) / (1 - p_false_pos - p_false_neg) ** 2
     np.fill_diagonal(corrected_correlation, corrected_occupation)
     return corrected_correlation
+
+
+def bootstrap_error(
+    counts: Mapping[str, int],
+    observable: Callable[[dict[str, int]], npt.NDArray[np.float64] | float],
+    *,
+    n_resamples: int = 100,
+    seed: int | np.random.Generator | None = None,
+) -> npt.NDArray[np.float64]:
+    """Estimate the shot-noise error of an observable computed from measured bitstrings.
+
+    Resamples the shots with replacement and returns the standard deviation of the
+    observable over the resamplings. Only the shot noise is accounted for.
+
+    Args:
+        counts: measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+        observable: function of the counts, e.g. `occupation_from_bitstrings`.
+        n_resamples: number of resamplings.
+        seed: seed or generator of the resamplings, to reproduce the result.
+
+    Returns:
+        One standard deviation of the observable, as an array with the shape of its output.
+
+    Raises:
+        ValueError: If `counts` is empty or `n_resamples` is below 2.
+
+    Note:
+        The returned error is itself uncertain, because it is estimated from a finite number
+        of resamplings: its relative uncertainty is about `1 / sqrt(2 * n_resamples)`. The
+        default of 100 gives 7%, enough for an error bar quoted with one or two significant
+        digits. For a relative uncertainty `p`, use about `1 / (2 * p**2)` resamplings, e.g.
+        200 for 5% or 1250 for 2%; the run time grows linearly with `n_resamples`.
+
+    Examples:
+        Shot-noise error of the connected correlations, corrected for detection errors:
+        ```python
+        import numpy as np
+
+        from qoolqit.postprocessing import (
+            bootstrap_error,
+            correlation_matrix_from_bitstrings,
+            occupation_from_bitstrings,
+        )
+
+
+        def connected_correlations(counts):
+            occupation = occupation_from_bitstrings(counts, p_false_pos=0.01, p_false_neg=0.05)
+            correlations = correlation_matrix_from_bitstrings(
+                counts, p_false_pos=0.01, p_false_neg=0.05
+            )
+            return correlations - np.outer(occupation, occupation)
+
+
+        counts = results.final_bitstrings
+        value = connected_correlations(counts)
+        error = bootstrap_error(counts, connected_correlations, seed=0)
+        ```
+    """
+    shots = sum(counts.values())
+    if shots == 0:
+        raise ValueError("counts cannot be empty")
+    if n_resamples < 2:
+        raise ValueError("n_resamples must be at least 2")
+
+    probabilities = np.array(list(counts.values())) / shots
+    rng = np.random.default_rng(seed)
+    resampled_observables = []
+    for _ in range(n_resamples):
+        draw = rng.multinomial(shots, probabilities)
+        resampled_counts = {b: n for b, n in zip(counts, draw.tolist(), strict=True) if n}
+        resampled_observables.append(observable(resampled_counts))
+    error = np.std(np.array(resampled_observables), axis=0, ddof=1)
+    # np.std returns a scalar, not an array, when the observable is a float.
+    return np.asarray(error, dtype=np.float64)
