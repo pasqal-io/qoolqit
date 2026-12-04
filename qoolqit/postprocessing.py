@@ -128,6 +128,38 @@ def bootstrap_error(
 
     Raises:
         ValueError: If `counts` is empty or `n_resamples` is below 2.
+
+    Note:
+        The returned error is itself uncertain, because it is estimated from a finite number
+        of resamplings: its relative uncertainty is about `1 / sqrt(2 * n_resamples)`. The
+        default of 100 gives 7%, enough for an error bar quoted with one or two significant
+        digits. For a relative uncertainty `p`, use about `1 / (2 * p**2)` resamplings, e.g.
+        200 for 5% or 1250 for 2%; the run time grows linearly with `n_resamples`.
+
+    Examples:
+        Shot-noise error of the connected correlations, corrected for detection errors:
+        ```python
+        import numpy as np
+
+        from qoolqit.postprocessing import (
+            bootstrap_error,
+            correlation_matrix_from_bitstrings,
+            occupation_from_bitstrings,
+        )
+
+
+        def connected_correlations(counts):
+            occupation = occupation_from_bitstrings(counts, p_false_pos=0.01, p_false_neg=0.05)
+            correlations = correlation_matrix_from_bitstrings(
+                counts, p_false_pos=0.01, p_false_neg=0.05
+            )
+            return correlations - np.outer(occupation, occupation)
+
+
+        counts = results.final_bitstrings
+        value = connected_correlations(counts)
+        error = bootstrap_error(counts, connected_correlations, seed=0)
+        ```
     """
     shots = sum(counts.values())
     if shots == 0:
@@ -136,9 +168,10 @@ def bootstrap_error(
         raise ValueError("n_resamples must be at least 2")
 
     probabilities = np.array(list(counts.values())) / shots
-    draws = np.random.default_rng(seed).multinomial(shots, probabilities, size=n_resamples)
+    rng = np.random.default_rng(seed)
     resampled_observables = []
-    for draw in draws:
+    for _ in range(n_resamples):
+        draw = rng.multinomial(shots, probabilities)
         resampled_counts = {b: n for b, n in zip(counts, draw.tolist(), strict=True) if n}
         resampled_observables.append(observable(resampled_counts))
     error = np.std(np.array(resampled_observables), axis=0, ddof=1)
