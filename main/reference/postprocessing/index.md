@@ -4,12 +4,91 @@ Observables estimated from the measured bitstrings.
 
 Functions:
 
+- **`bootstrap_error`** –
+
+  Estimate the shot-noise error of an observable computed from measured bitstrings.
 - **`correlation_matrix_from_bitstrings`** –
 
   Estimate the correlations \\(\\langle n\_i n\_j \\rangle\\) from measured bitstrings.
 - **`occupation_from_bitstrings`** –
 
   Estimate the Rydberg occupation of each qubit from measured bitstrings.
+
+### bootstrap\_error
+
+```
+bootstrap_error(
+    counts: Mapping[str, int],
+    observable: Callable[
+        [dict[str, int]], NDArray[float64] | float
+    ],
+    *,
+    n_resamples: int = 100,
+    seed: int | Generator | None = None,
+) -> NDArray[float64]
+```
+
+Estimate the shot-noise error of an observable computed from measured bitstrings.
+
+Resamples the shots with replacement and returns the standard deviation of the observable over the resamplings. Only the shot noise is accounted for.
+
+Parameters:
+
+- **`counts`** (`Mapping[str, int]`) –
+
+  measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+- **`observable`** (`Callable[[dict[str, int]], NDArray[float64] | float]`) –
+
+  function of the counts, e.g. `occupation_from_bitstrings`.
+- **`n_resamples`** (`int`, default: `100` ) –
+
+  number of resamplings.
+- **`seed`** (`int | Generator | None`, default: `None` ) –
+
+  seed or generator of the resamplings, to reproduce the result.
+
+Returns:
+
+- `NDArray[float64]` –
+
+  One standard deviation of the observable, as an array with the shape of its output.
+
+Raises:
+
+- `ValueError` –
+
+  If `counts` is empty or `n_resamples` is below 2.
+
+> [!NOTE]
+>
+> The returned error is itself uncertain, because it is estimated from a finite number of resamplings: its relative uncertainty is about `1 / sqrt(2 * n_resamples)`. The default of 100 gives 7%, enough for an error bar quoted with one or two significant digits. For a relative uncertainty `p`, use about `1 / (2 * p**2)` resamplings, e.g. 200 for 5% or 1250 for 2%; the run time grows linearly with `n_resamples`.
+
+Examples:
+
+Shot-noise error of the connected correlations, corrected for detection errors:
+
+```
+import numpy as np
+
+from qoolqit.postprocessing import (
+    bootstrap_error,
+    correlation_matrix_from_bitstrings,
+    occupation_from_bitstrings,
+)
+
+
+def connected_correlations(counts):
+    occupation = occupation_from_bitstrings(counts, p_false_pos=0.01, p_false_neg=0.05)
+    correlations = correlation_matrix_from_bitstrings(
+        counts, p_false_pos=0.01, p_false_neg=0.05
+    )
+    return correlations - np.outer(occupation, occupation)
+
+
+counts = results.final_bitstrings
+value = connected_correlations(counts)
+error = bootstrap_error(counts, connected_correlations, seed=0)
+```
 
 ### correlation\_matrix\_from\_bitstrings
 

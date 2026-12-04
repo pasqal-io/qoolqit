@@ -1248,12 +1248,12 @@ print(A)
 ```
 
 ```
-[[1.9531757  0.95563767 1.26618214 1.61255358 1.23966273 0.46631291]
- [0.95563767 0.3379652  1.73839383 1.29734655 1.44577428 1.62005049]
- [1.26618214 1.73839383 1.66283344 1.2484351  0.38132533 1.14389068]
- [1.61255358 1.29734655 1.2484351  1.98396458 1.09990017 0.68494327]
- [1.23966273 1.44577428 0.38132533 1.09990017 0.02365553 1.49975695]
- [0.46631291 1.62005049 1.14389068 0.68494327 1.49975695 0.20471362]]
+[[1.82552507 0.46546712 0.5984502  1.6501897  0.28950095 0.59588213]
+ [0.46546712 1.80702277 1.36898002 1.48424385 0.74090068 1.46048302]
+ [0.5984502  1.36898002 0.18143472 0.17836135 1.16755921 1.15591266]
+ [1.6501897  1.48424385 0.17836135 1.57116635 0.94055423 1.14609022]
+ [0.28950095 0.74090068 1.16755921 0.94055423 0.97974654 0.58271515]
+ [0.59588213 1.46048302 1.15591266 1.14609022 0.58271515 1.60891498]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1290,8 +1290,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0152', '0.0262', '0.0311', '0.0312', '0.0433', '0.0652', '0.4316', '0.7168', '1.0059', '1.1194', '1.1647', '1.5245', '1.6411', '1.6416', '1.7458']
-['0.3813', '0.4663', '0.6849', '0.9556', '1.0999', '1.1439', '1.2397', '1.2484', '1.2662', '1.2973', '1.4458', '1.4998', '1.6126', '1.6201', '1.7384']
+['0.0014', '0.0085', '0.0096', '0.0188', '0.0254', '0.0398', '0.2400', '0.4762', '0.6070', '0.6147', '0.9478', '1.1562', '1.1708', '1.3831', '1.4633']
+['0.1784', '0.2895', '0.4655', '0.5827', '0.5959', '0.5985', '0.7409', '0.9406', '1.1461', '1.1559', '1.1676', '1.3690', '1.4605', '1.4842', '1.6502']
 ```
 
 ### Spring-layout embedder
@@ -1556,13 +1556,14 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 817,
-         '011': 63,
-         '110': 60,
-         '101': 49,
-         '001': 5,
-         '010': 4,
-         '100': 2})
+Counter({'111': 801,
+         '011': 66,
+         '101': 60,
+         '110': 58,
+         '010': 6,
+         '100': 5,
+         '001': 3,
+         '000': 1})
 ```
 
 ### Emulation configuration
@@ -2813,8 +2814,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - graph
     - param1
+    - graph
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -2989,8 +2990,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '11': 1})
-Noisy: Counter({'00': 51297, '01': 6271, '10': 6045, '11': 387})
+Ideal: Counter({'00': 996, '01': 2, '11': 2})
+Noisy: Counter({'00': 53772, '10': 5651, '01': 4382, '11': 195})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3952,7 +3953,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 77.80%
+P(0110) = 79.50%
 ```
 
 png
@@ -4186,7 +4187,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 188, '00111': 178, '10000': 87, '00110': 86, '01010': 84, '01001': 79, '00101': 74, '10001': 48, '01000': 42, '10010': 42, '00011': 41, '00100': 26, '10011': 14, '00001': 6, '00010': 3, '01111': 1, '00000': 1})
+Counter({'00111': 173, '01011': 162, '00110': 97, '00101': 90, '01010': 83, '10000': 72, '01001': 72, '01000': 57, '10010': 50, '10001': 44, '00011': 34, '00100': 27, '10011': 19, '00010': 10, '00001': 7, '00000': 2, '01111': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -10303,12 +10304,91 @@ Observables estimated from the measured bitstrings.
 
 Functions:
 
+- **`bootstrap_error`** –
+
+  Estimate the shot-noise error of an observable computed from measured bitstrings.
 - **`correlation_matrix_from_bitstrings`** –
 
   Estimate the correlations \\(\\langle n\_i n\_j \\rangle\\) from measured bitstrings.
 - **`occupation_from_bitstrings`** –
 
   Estimate the Rydberg occupation of each qubit from measured bitstrings.
+
+### bootstrap\_error
+
+```
+bootstrap_error(
+    counts: Mapping[str, int],
+    observable: Callable[
+        [dict[str, int]], NDArray[float64] | float
+    ],
+    *,
+    n_resamples: int = 100,
+    seed: int | Generator | None = None,
+) -> NDArray[float64]
+```
+
+Estimate the shot-noise error of an observable computed from measured bitstrings.
+
+Resamples the shots with replacement and returns the standard deviation of the observable over the resamplings. Only the shot noise is accounted for.
+
+Parameters:
+
+- **`counts`** (`Mapping[str, int]`) –
+
+  measured bitstrings and their counts, e.g. `results.final_bitstrings`.
+- **`observable`** (`Callable[[dict[str, int]], NDArray[float64] | float]`) –
+
+  function of the counts, e.g. `occupation_from_bitstrings`.
+- **`n_resamples`** (`int`, default: `100` ) –
+
+  number of resamplings.
+- **`seed`** (`int | Generator | None`, default: `None` ) –
+
+  seed or generator of the resamplings, to reproduce the result.
+
+Returns:
+
+- `NDArray[float64]` –
+
+  One standard deviation of the observable, as an array with the shape of its output.
+
+Raises:
+
+- `ValueError` –
+
+  If `counts` is empty or `n_resamples` is below 2.
+
+> [!NOTE]
+>
+> The returned error is itself uncertain, because it is estimated from a finite number of resamplings: its relative uncertainty is about `1 / sqrt(2 * n_resamples)`. The default of 100 gives 7%, enough for an error bar quoted with one or two significant digits. For a relative uncertainty `p`, use about `1 / (2 * p**2)` resamplings, e.g. 200 for 5% or 1250 for 2%; the run time grows linearly with `n_resamples`.
+
+Examples:
+
+Shot-noise error of the connected correlations, corrected for detection errors:
+
+```
+import numpy as np
+
+from qoolqit.postprocessing import (
+    bootstrap_error,
+    correlation_matrix_from_bitstrings,
+    occupation_from_bitstrings,
+)
+
+
+def connected_correlations(counts):
+    occupation = occupation_from_bitstrings(counts, p_false_pos=0.01, p_false_neg=0.05)
+    correlations = correlation_matrix_from_bitstrings(
+        counts, p_false_pos=0.01, p_false_neg=0.05
+    )
+    return correlations - np.outer(occupation, occupation)
+
+
+counts = results.final_bitstrings
+value = connected_correlations(counts)
+error = bootstrap_error(counts, connected_correlations, seed=0)
+```
 
 ### correlation\_matrix\_from\_bitstrings
 
