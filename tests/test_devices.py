@@ -125,6 +125,19 @@ def test_devices_with_dmm(device: Device) -> None:
     assert dmm_channel_ids == ("dmm_0",)
 
 
+@pytest.mark.parametrize(
+    "device, has_dmm",
+    [
+        (AnalogDevice(), False),
+        (AnalogDeviceWithDMM(), True),
+        (DigitalAnalogDevice(), True),
+        (MockDevice(), True),
+    ],
+)
+def test_has_dmm(device: Device, has_dmm: bool) -> None:
+    assert device.has_dmm is has_dmm
+
+
 def test_device_properties() -> None:
     mock_device = MockDevice()
     assert mock_device.name == "MockDevice"
