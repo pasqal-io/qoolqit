@@ -133,8 +133,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 996, '01': 2, '11': 2})
-Noisy: Counter({'00': 53772, '10': 5651, '01': 4382, '11': 195})
+Ideal: Counter({'00': 999, '10': 1})
+Noisy: Counter({'00': 53577, '10': 6347, '01': 3806, '11': 270})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
