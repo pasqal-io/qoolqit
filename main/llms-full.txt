@@ -795,21 +795,16 @@ print(fresnel_device)
 
 
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
  └── max_abs_detuning: 1.134020560348286
  └── min_distance: 1.0
  └── max_radial_distance: 9.2
-
-
-
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
 On a QRMI-enabled cluster, you can pass `PulserQRMIConnection()` as the connection and submit the same script with `sbatch --qpu=<backend> ...` (for example `FRESNEL` or `EMU_FREE`).
@@ -1252,12 +1247,12 @@ print(A)
 ```
 
 ```
-[[0.66362778 0.87146033 0.79878648 1.33089332 1.46395256 0.64529502]
- [0.87146033 0.03235309 0.72154521 0.36218164 0.52432691 1.60163914]
- [0.79878648 0.72154521 0.91655153 1.17816437 0.86780357 0.20238529]
- [1.33089332 0.36218164 1.17816437 1.62464765 0.36841585 1.41516439]
- [1.46395256 0.52432691 0.86780357 0.36841585 1.06405715 0.1916014 ]
- [0.64529502 1.60163914 0.20238529 1.41516439 0.1916014  0.01738161]]
+[[0.00494938 1.26742991 1.6643193  0.25314462 0.55770451 0.28723452]
+ [1.26742991 0.92966591 1.39778634 1.63031901 1.51428609 1.2747938 ]
+ [1.6643193  1.39778634 1.08247606 0.86645211 1.51189761 1.34920384]
+ [0.25314462 1.63031901 0.86645211 0.93206824 0.95748035 0.8959377 ]
+ [0.55770451 1.51428609 1.51189761 0.95748035 1.51761988 0.76501782]
+ [0.28723452 1.2747938  1.34920384 0.8959377  0.76501782 1.82080573]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1294,8 +1289,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0084', '0.0145', '0.0153', '0.0227', '0.0294', '0.0325', '0.4066', '0.5590', '0.6627', '0.7129', '0.8173', '0.8821', '0.8936', '1.4206', '1.5998']
-['0.1916', '0.2024', '0.3622', '0.3684', '0.5243', '0.6453', '0.7215', '0.7988', '0.8678', '0.8715', '1.1782', '1.3309', '1.4152', '1.4640', '1.6016']
+['0.0084', '0.0138', '0.0172', '0.0327', '0.0436', '0.0503', '0.3484', '0.7727', '0.9284', '0.9731', '1.2816', '1.2880', '1.3534', '1.4288', '1.5356']
+['0.2531', '0.2872', '0.5577', '0.7650', '0.8665', '0.8959', '0.9575', '1.2674', '1.2748', '1.3492', '1.3978', '1.5119', '1.5143', '1.6303', '1.6643']
 ```
 
 ### Spring-layout embedder
@@ -1560,13 +1555,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 801,
-         '101': 64,
-         '110': 63,
-         '011': 60,
-         '001': 5,
-         '100': 4,
-         '010': 3})
+Counter({'111': 814,
+         '101': 69,
+         '110': 53,
+         '011': 52,
+         '001': 8,
+         '010': 2,
+         '100': 2})
 ```
 
 ### Emulation configuration
@@ -2821,8 +2816,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - param1
     - graph
+    - param1
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -3002,7 +2997,7 @@ print(
 
 ```
 Ideal: Counter({'00': 1000})
-Noisy: Counter({'00': 50661, '01': 7294, '10': 5653, '11': 392})
+Noisy: Counter({'00': 49602, '10': 8110, '01': 6120, '11': 168})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3964,7 +3959,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 79.80%
+P(0110) = 79.90%
 ```
 
 png
@@ -4202,7 +4197,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 171, '00111': 165, '01001': 95, '10000': 95, '00101': 89, '01010': 85, '00110': 75, '00100': 43, '10010': 41, '10001': 39, '00011': 34, '01000': 33, '10011': 17, '00001': 7, '00010': 6, '11000': 2, '01100': 1, '01101': 1, '10100': 1})
+Counter({'01011': 195, '00111': 143, '00101': 93, '01001': 84, '10000': 83, '00110': 81, '01010': 74, '01000': 48, '10010': 47, '00011': 45, '10001': 43, '00100': 27, '10011': 24, '00001': 7, '00010': 5, '01111': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -4320,6 +4315,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -4337,6 +4335,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -4489,6 +4495,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -4506,6 +4515,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -4712,6 +4729,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -4729,6 +4749,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -4881,6 +4909,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -4898,6 +4929,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -5050,6 +5089,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -5067,6 +5109,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -10788,6 +10838,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -10805,6 +10858,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -10957,6 +11018,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -10974,6 +11038,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -11741,6 +11813,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -11758,6 +11833,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -11910,6 +11993,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -11927,6 +12013,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -12461,6 +12555,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -12478,6 +12575,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 

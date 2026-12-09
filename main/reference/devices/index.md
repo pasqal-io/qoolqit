@@ -72,6 +72,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -89,6 +92,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -241,6 +252,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -258,6 +272,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -464,6 +486,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -481,6 +506,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -633,6 +666,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -650,6 +686,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
@@ -802,6 +846,9 @@ Attributes:
 - **`converter`** (`UnitConverter`) –
 
   The unit converter currently used by the device.
+- **`has_dmm`** (`bool`) –
+
+  Whether the device has a DMM channel, needed to compile a drive with a DMM.
 - **`name`** (`str`) –
 
   The device name.
@@ -819,6 +866,14 @@ converter: UnitConverter
 ```
 
 The unit converter currently used by the device.
+
+#### has\_dmm
+
+```
+has_dmm: bool
+```
+
+Whether the device has a DMM channel, needed to compile a drive with a DMM.
 
 #### name
 
