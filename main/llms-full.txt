@@ -790,7 +790,12 @@ print(fresnel_device)
 ```
 
 ```
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+
+
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
+
+
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -800,7 +805,6 @@ FRESNEL:
 
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1244,12 +1248,12 @@ print(A)
 ```
 
 ```
-[[1.29190575 1.34622263 1.01677925 0.69601964 1.22513471 0.89667854]
- [1.34622263 0.40786589 1.67801403 1.74536179 0.96393287 1.44961708]
- [1.01677925 1.67801403 0.66977674 0.86234913 0.84945544 1.07293276]
- [0.69601964 1.74536179 0.86234913 0.4209308  1.19705533 1.28603669]
- [1.22513471 0.96393287 0.84945544 1.19705533 0.80198492 0.41368534]
- [0.89667854 1.44961708 1.07293276 1.28603669 0.41368534 0.87023588]]
+[[1.86323538 0.65792274 1.81033884 0.02048559 0.85790627 0.66519812]
+ [0.65792274 0.87115631 1.37154556 0.7242964  0.75983736 0.87041375]
+ [1.81033884 1.37154556 0.84226293 0.8574633  1.4021588  0.99319227]
+ [0.02048559 0.7242964  0.8574633  1.23796999 0.49146476 0.89962525]
+ [0.85790627 0.75983736 1.4021588  0.49146476 0.12154255 1.10685319]
+ [0.66519812 0.87041375 0.99319227 0.89962525 1.10685319 1.41208178]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1286,8 +1290,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0192', '0.0256', '0.0403', '0.0456', '0.0536', '0.1020', '0.8064', '0.8499', '1.0193', '1.1728', '1.2592', '1.4131', '1.4887', '1.7329', '1.7812']
-['0.4137', '0.6960', '0.8495', '0.8623', '0.8967', '0.9639', '1.0168', '1.0729', '1.1971', '1.2251', '1.2860', '1.3462', '1.4496', '1.6780', '1.7454']
+['0.0139', '0.0139', '0.0308', '0.0316', '0.0340', '0.0461', '0.5092', '0.6904', '0.7014', '0.8643', '0.9137', '1.0097', '1.1139', '1.3942', '1.4159']
+['0.0205', '0.4915', '0.6579', '0.6652', '0.7243', '0.7598', '0.8575', '0.8579', '0.8704', '0.8996', '0.9932', '1.1069', '1.3715', '1.4022', '1.8103']
 ```
 
 ### Spring-layout embedder
@@ -1552,10 +1556,10 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 801,
-         '110': 72,
-         '011': 62,
-         '101': 49,
+Counter({'111': 790,
+         '110': 68,
+         '101': 67,
+         '011': 59,
          '010': 6,
          '100': 5,
          '001': 5})
@@ -1598,7 +1602,7 @@ results.get_result("occupation", time=1.0)
 
 
 
-[0.9475510886445652, 0.9475510886445652, 0.9473207271173]
+[0.9475510886446437, 0.9475510886446437, 0.9473207271173786]
 ```
 
 The key parameters of `EmulationConfig` are:
@@ -2985,8 +2989,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '01': 1})
-Noisy: Counter({'00': 51133, '10': 7263, '01': 5445, '11': 159})
+Ideal: Counter({'00': 997, '01': 2, '10': 1})
+Noisy: Counter({'00': 52441, '10': 5955, '01': 5438, '11': 166})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3948,7 +3952,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 82.10%
+P(0110) = 79.00%
 ```
 
 png
@@ -4182,7 +4186,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 178, '01011': 160, '10000': 98, '00110': 90, '00101': 82, '01010': 81, '01001': 72, '10010': 53, '10001': 48, '00011': 44, '01000': 39, '00100': 30, '10011': 15, '00010': 5, '00001': 4, '10100': 1})
+Counter({'01011': 164, '00111': 154, '00101': 98, '10000': 92, '01001': 88, '01010': 82, '00110': 76, '10001': 52, '10010': 47, '01000': 44, '00011': 41, '00100': 28, '10011': 22, '00010': 7, '00001': 5})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
