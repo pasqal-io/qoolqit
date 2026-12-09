@@ -153,10 +153,11 @@ class QuantumProgram:
                     f"got {device_max_duration_ratio} instead."
                 )
 
-        # Check if device supports DMM and has a DMM channel
-        if self.drive.dmm is not None and not device._device.dmm_channels:
+        if self.drive.dmm is not None and not device.has_dmm:
             raise CompilationError(
-                "The device does not support DMM. Please use a device that supports DMM."
+                f"The drive has a DMM, but the device {device.name!r} has no DMM channel "
+                "(`device.has_dmm` is False). Remove the DMM from the drive or compile to a "
+                "device with a DMM channel, such as `AnalogDeviceWithDMM`."
             )
 
         profile = CompilerProfile(profile)

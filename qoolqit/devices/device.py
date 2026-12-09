@@ -165,6 +165,11 @@ class Device:
         return self._phase_jump_time / TIME
 
     @property
+    def has_dmm(self) -> bool:
+        """Whether the device has a DMM channel, needed to compile a drive with a DMM."""
+        return bool(self._pulser_device.dmm_channels)
+
+    @property
     def _target_amp(self) -> float:
         """Return the target maximum amplitude in Pulser units."""
         # avoid round-off errors

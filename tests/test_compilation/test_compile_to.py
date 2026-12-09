@@ -67,7 +67,7 @@ def test_dmm_not_supported() -> None:
     mock_dmm = MagicMock(spec=DetuningMapModulator, weights={})
     mock_drive = MagicMock(spec=Drive, dmm=mock_dmm)
     program = QuantumProgram(register=mock_register, drive=mock_drive)
-    with pytest.raises(CompilationError, match="The device does not support DMM"):
+    with pytest.raises(CompilationError, match="has no DMM channel"):
         # AnalogDevice does not support DMM
         program.compile_to(device=AnalogDevice())
 

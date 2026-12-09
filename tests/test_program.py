@@ -48,7 +48,7 @@ def test_compiler_dmm(
     dmm_program: Callable[[], QuantumProgram],
 ) -> None:
     program = dmm_program()
-    if device._device.dmm_channels:
+    if device.has_dmm:
         program.compile_to(device, profile=CompilerProfile.MAX_ENERGY)
         assert program.is_compiled
         assert isinstance(program.compiled_sequence, PulserSequence)
