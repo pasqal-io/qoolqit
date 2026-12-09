@@ -19,6 +19,10 @@ device = Device.from_connection(connection=PasqalCloudConnection(), name="FRESNE
 ```
 
 ```
+/home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
+  return self._client.get_device_specs_dict()
+
+
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -133,8 +137,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 997, '01': 2, '10': 1})
-Noisy: Counter({'00': 52441, '10': 5955, '01': 5438, '11': 166})
+Ideal: Counter({'00': 1000})
+Noisy: Counter({'00': 50661, '01': 7294, '10': 5653, '11': 392})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```

@@ -170,6 +170,10 @@ fresnel_device = Device.from_connection(connection=PasqalCloudConnection(), name
 ```
 
 ```
+/home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
+  return self._client.get_device_specs_dict()
+
+
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -207,7 +211,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 164, '00111': 154, '00101': 98, '10000': 92, '01001': 88, '01010': 82, '00110': 76, '10001': 52, '10010': 47, '01000': 44, '00011': 41, '00100': 28, '10011': 22, '00010': 7, '00001': 5})
+Counter({'01011': 171, '00111': 165, '01001': 95, '10000': 95, '00101': 89, '01010': 85, '00110': 75, '00100': 43, '10010': 41, '10001': 39, '00011': 34, '01000': 33, '10011': 17, '00001': 7, '00010': 6, '11000': 2, '01100': 1, '01101': 1, '10100': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
