@@ -17,7 +17,12 @@ from pulser.backend import (
     StateResult,
 )
 
-from qoolqit.execution.backends import QPU, LocalEmulator, RemoteEmulator
+from qoolqit.execution.backends import (
+    QPU,
+    EmulatorName,
+    LocalEmulator,
+    RemoteEmulator,
+)
 from qoolqit.execution.job import Job, JobStatus, get_batch_id, retrieve_remote_job
 
 __all__ = [
@@ -26,6 +31,7 @@ __all__ = [
     "BitStrings",
     "CorrelationMatrix",
     "EmulationConfig",
+    "EmulatorName",
     "Energy",
     "EnergySecondMoment",
     "EnergyVariance",
