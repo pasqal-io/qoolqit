@@ -69,7 +69,7 @@ class Drive:
         in the Rydberg model
         (see https://docs.pasqal.com/qoolqit/get_started/qoolqit_model/ for details),
 
-        H_drive(t) = Σᵢ [Ω(t)/2 (cos φ(t) σˣᵢ - sin φ(t) σʸᵢ)] - Σᵢ [δ(t) + εᵢ Δ(t)] nᵢ
+        H_drive(t) = Σᵢ [Ω(t)/2 (cos φ σˣᵢ + sin φ σʸᵢ)] - Σᵢ [δ(t) + εᵢ Δ(t)] nᵢ
 
         representing:
         - Amplitude Ω(t): Controls the Rabi frequency that drives qubits.
