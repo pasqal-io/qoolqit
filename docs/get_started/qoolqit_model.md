@@ -39,7 +39,7 @@ The detuning has a global part $\tilde{\delta}$ and an optional local part $\eps
 The local part has a time dependence $\tilde{\Delta}(\tilde{t}) \leq 0$ common to all atoms and a spatial pattern fixed by the weights $\epsilon_i \in [0, 1]$, so it can only lower the detuning.
 
 The evolution starts from $|0\rangle^{\otimes N}$, with all $N$ atoms in the ground state.
-At the end, all atoms are measured in the computational basis, and each run returns a bitstring $x = x_0 x_1 \dots x_{N-1}$, with $x_i \in \{0, 1\}$ the outcome of atom $i$.
+At the end, all atoms are measured in the computational basis, and each run returns a bitstring $x = x_0 x_1 \dots x_{N-1}$, with $x_i \in \{0, 1\}$ the outcome of the $i$-th atom of the register.
 
 The following table summarizes the dimensionless parameters defining the Hamiltonian and their allowed ranges. Collectively, these parameters define a **quantum program**, which fully specifies the time-dependent Hamiltonian introduced above.
 
@@ -67,7 +67,7 @@ $$
 
 where $\tilde{\delta}_i = \tilde{\delta} + \epsilon_i \tilde{\Delta}$ is the total detuning of atom $i$.
 The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field.
-The interactions reduce this longitudinal field by a site-dependent amount $\frac{1}{2}\sum_{j \neq i} \tilde{J}_{ij}$, so atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform.
+The interactions reduce this longitudinal field by a site-dependent amount $\frac{1}{2}\sum_{j \neq i} \tilde{J}_{ij}$, so atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform.
 The [TFIM tutorial](../tutorials/Critical_state_TFIM.md) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
 ### Interaction reference
@@ -105,7 +105,7 @@ Since the drive's amplitude $\tilde{\Omega}$ is expressed relative to the maximu
 | Balanced     | $\tilde{\Omega} \sim \tilde J_{\text{max}}$ | Controls and interactions compete                                  |
 | Weak drive   | $\tilde{\Omega} \ll \tilde J_{\text{max}}$  | Interactions dominate; blockade and correlation effects are strong |
 
-The same comparison holds for each pair of atoms: a pair $(i, j)$ is blockaded when $\tilde{\Omega} \ll \tilde{J}_{ij}$, that is, when it is closer than the [blockade radius](atoms_as_qubits.md#blockaded-or-not-distance-against-drive) $\tilde{r}_b = \tilde{\Omega}^{-1/6}$.
+The same comparison holds for each pair of atoms: a pair $(i, j)$ is blockaded when $\tilde{\Omega} \ll \tilde{J}_{ij}$, that is, when it is well inside the [blockade radius](atoms_as_qubits.md#blockaded-or-not-distance-against-drive) $\tilde{r}_b = \tilde{\Omega}^{-1/6}$.
 In a generic register, different pairs can be in different regimes at the same time.
 
 ### Time regimes
@@ -118,7 +118,7 @@ In an interacting many-body system, time can be naturally measured relative to t
 | Intermediate time | $\tilde{t} \sim 1/\tilde J_{\text{max}}$ | Interactions begin to visibly affect the dynamics; nearest-neighbor correlations can emerge |
 | Long time         | $\tilde{t} \gg 1/\tilde J_{\text{max}}$  | Correlations and many-body interaction effects have had time to spread across the system    |
 
-Similarly, a pair $(i, j)$ becomes correlated once $\tilde{t} \gtrsim 1/\tilde{J}_{ij}$.
+Similarly, a pair $(i, j)$ becomes correlated once $\tilde{t} \gtrsim 1/\tilde{J}_{ij}$ and the drive has had time to excite it, $\tilde{t} \gtrsim 1/\tilde{\Omega}$.
 The closest pairs are correlated first, and distant atoms later, mostly through chains of close neighbors rather than through their weak direct interaction.
 
 Next we will discuss the compilation, the crucial step to translate a QoolQit dimensionless program to a sequence of operations that can be realized on a real neutral-atom-based QPU.
