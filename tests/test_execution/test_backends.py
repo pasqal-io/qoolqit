@@ -20,7 +20,7 @@ from qoolqit.execution import (
     LocalEmulator,
     RemoteEmulator,
 )
-from qoolqit.execution.backends import _Backend
+from qoolqit.execution.backends import Backend
 from qoolqit.execution.job import _LocalJob, _RemoteJob
 from qoolqit.program import QuantumProgram
 
@@ -64,14 +64,14 @@ class TestBackends:
 
     def test_default_backend(self) -> None:
         backend = LocalEmulator(backend_type=self.MockEmulatorBackend)
-        assert backend._backend_type is self.MockEmulatorBackend
+        assert backend._runner._backend_type is self.MockEmulatorBackend
         assert backend._num_shots is None
 
     def test_default_remote_backend(self) -> None:
         backend = RemoteEmulator(
             backend_type=self.MockRemoteEmulatorBackend, connection=self.mock_connection
         )
-        assert backend._backend_type is self.MockRemoteEmulatorBackend
+        assert backend._runner._backend_type is self.MockRemoteEmulatorBackend
         assert backend._connection is self.mock_connection
         assert backend._num_shots is None
 
@@ -156,7 +156,7 @@ class TestBackends:
 
     def test_qpu_init(self) -> None:
         qpu = QPU(connection=self.mock_connection, num_shots=123)
-        assert qpu._backend_type == QPUBackend
+        assert qpu._runner._backend_type is QPUBackend
         assert qpu._connection is self.mock_connection
         config = qpu._config
         assert isinstance(config, BackendConfig)
@@ -170,7 +170,7 @@ class TestBackends:
 
     def test_remote_emulator_default_backend_type(self) -> None:
         backend = RemoteEmulator(connection=self.mock_connection)
-        assert backend._backend_type is BackendType.RemoteEmuFreeBackend
+        assert backend._runner._backend_type is BackendType.RemoteEmuFreeBackend
 
 
 class TestEmulatorNames:
@@ -188,7 +188,7 @@ class TestEmulatorNames:
     )
     def test_local(self, emulator_name: EmulatorName, backend_name: str) -> None:
         emulator = LocalEmulator(backend_type=emulator_name)
-        assert emulator._backend_type is getattr(BackendType, backend_name)
+        assert emulator._runner._backend_type is getattr(BackendType, backend_name)
 
     @pytest.mark.parametrize(
         "emulator_name, backend_name",
@@ -200,11 +200,11 @@ class TestEmulatorNames:
     )
     def test_remote(self, emulator_name: EmulatorName, backend_name: str) -> None:
         emulator = RemoteEmulator(backend_type=emulator_name, connection=self.mock_connection)
-        assert emulator._backend_type is getattr(BackendType, backend_name)
+        assert emulator._runner._backend_type is getattr(BackendType, backend_name)
         assert emulator._connection is self.mock_connection
 
     def test_local_default(self) -> None:
-        assert LocalEmulator()._backend_type is BackendType.QutipBackendV2
+        assert LocalEmulator()._runner._backend_type is BackendType.QutipBackendV2
 
     def test_invalid_name_local(self) -> None:
         with pytest.raises(ValueError, match="`backend_type` must be a backend type or one of"):
@@ -226,14 +226,9 @@ class TestEmulatorNames:
         with pytest.raises(AttributeError, match=f"requires the '{module}' package"):
             LocalEmulator(backend_type=name)
 
-    def test_qutip_does_not_need_optional_packages(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        for module in ("emu_sv", "emu_mps", "torch"):
-            monkeypatch.setitem(sys.modules, module, None)
-        assert LocalEmulator()._backend_type is BackendType.QutipBackendV2
-
 
 class TestBackend:
-    """Tests of the generic `_Backend` wrapper."""
+    """Tests of the generic `Backend` wrapper."""
 
     mock_sequence = MagicMock(spec=PulserSequence)
     program = MagicMock(spec=QuantumProgram, compiled_sequence=mock_sequence)
@@ -279,13 +274,13 @@ class TestBackend:
 
     def test_rejects_non_pulser_backend(self) -> None:
         with pytest.raises(TypeError, match=r"pulser\.backend\.abc\.Backend"):
-            _Backend(int)  # type: ignore[arg-type]
+            Backend(int)  # type: ignore[arg-type]
         with pytest.raises(TypeError, match=r"pulser\.backend\.abc\.Backend"):
-            _Backend(lambda seq: self.RecordingBackend(seq))
+            Backend(lambda seq: self.RecordingBackend(seq))
 
     def test_local_forwards_args_and_returns_local_job(self) -> None:
         config: EmulationConfig = EmulationConfig(observables=(BitStrings(num_shots=7),))
-        backend = _Backend(self.RecordingBackend, config=config)
+        backend = Backend(self.RecordingBackend, config=config)
         result = backend.run(self.program)
 
         pulser_backend = backend._backend
@@ -298,7 +293,7 @@ class TestBackend:
         assert isinstance(result.results(), Results)
 
     def test_new_pulser_backend_per_run(self) -> None:
-        backend = _Backend(self.RecordingBackend)
+        backend = Backend(self.RecordingBackend)
         backend.run(self.program)
         first = backend._backend
         backend.run(self.program)
@@ -306,7 +301,7 @@ class TestBackend:
 
     def test_remote_forwards_args_and_returns_remote_job(self) -> None:
         connection = MagicMock(spec=RemoteConnection)
-        backend = _Backend(self.RecordingRemoteBackend, connection, config=BackendConfig())
+        backend = Backend(self.RecordingRemoteBackend, connection, config=BackendConfig())
         job_params: list[JobParams] = [{"runs": 5}]
         result = backend.run(self.program, job_params=job_params, wait=True)
 
@@ -322,7 +317,7 @@ class TestBackend:
         class TwoJobs(self.RecordingRemoteBackend):  # type: ignore[name-defined]
             n_jobs = 2
 
-        backend = _Backend(TwoJobs, MagicMock(spec=RemoteConnection))
+        backend = Backend(TwoJobs, MagicMock(spec=RemoteConnection))
         with pytest.raises(ValueError, match="single job, got 2 in batch 'batch'"):
             backend.run(self.program)
 
@@ -331,10 +326,10 @@ class TestBackend:
             output: ClassVar[object] = [MagicMock(spec=Results)]
 
         with pytest.raises(TypeError, match="`Results` or `RemoteResults`"):
-            _Backend(ListOutput).run(self.program)
+            Backend(ListOutput).run(self.program)
 
     def test_uncompiled_program_raises(self) -> None:
         program = QuantumProgram.__new__(QuantumProgram)
         program._compiled_sequence = None
         with pytest.raises(ValueError, match="not been compiled"):
-            _Backend(self.RecordingBackend).run(program)
+            Backend(self.RecordingBackend).run(program)

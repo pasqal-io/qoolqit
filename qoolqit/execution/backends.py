@@ -195,9 +195,8 @@ class LocalEmulator(PulserEmulatorBackend):
             raise TypeError(
                 "Error in `LocalEmulator`: `backend_type` must be a EmulatorBackend type."
             )
-        self._backend_type = resolved_type
         self._emulation_config = self.validate_emulation_config(emulation_config)
-        self._runner: _Backend[..., ...] = _Backend(resolved_type, config=self._emulation_config)
+        self._runner = Backend(resolved_type, config=self._emulation_config)
 
     def run(self, program: QuantumProgram) -> job.Job[Results]:
         """Run a compiled QuantumProgram and return a job handler.
@@ -275,11 +274,11 @@ class RemoteEmulator(PulserEmulatorBackend, PulserRemoteBackend):
                 "Error in `RemoteEmulator`: `backend_type` must be a subtype of both "
                 "`RemoteBackend` and `EmulatorBackend`."
             )
-        # Annotated: mypy can't infer these attributes here ("Cannot determine type").
-        self._backend_type: type[EmulatorBackend] = resolved_type
+        # Annotated: mypy can't infer these after narrowing `resolved_type` to both
+        # RemoteBackend and EmulatorBackend ("Cannot determine type").
         self._connection: RemoteConnection = self.validate_connection(connection)
-        self._emulation_config: EmulationConfig = self.validate_emulation_config(emulation_config)
-        self._runner: _Backend[..., ...] = _Backend(
+        self._emulation_config = self.validate_emulation_config(emulation_config)
+        self._runner: Backend[..., ...] = Backend(
             resolved_type, connection=self._connection, config=self._emulation_config
         )
 
@@ -371,7 +370,6 @@ class QPU(PulserRemoteBackend):
         num_shots: int | None = None,
     ) -> None:
         """Instantiate a QPU backend."""
-        self._backend_type = QPUBackend
         self._connection = self.validate_connection(connection)
         if num_shots is None:
             raise ValueError(
@@ -380,7 +378,7 @@ class QPU(PulserRemoteBackend):
                 For example: QPU(connection=..., num_shots=100)""",
             )
         self._config = BackendConfig(default_num_shots=num_shots)
-        self._runner = _Backend(QPUBackend, self._connection, config=self._config)
+        self._runner = Backend(QPUBackend, self._connection, config=self._config)
 
     def run(self, program: QuantumProgram) -> job.Job[Results]:
         """Submit a compiled QuantumProgram and return a job handler.
@@ -442,12 +440,19 @@ _PulserBackendType: TypeAlias = Callable[Concatenate[pulser.Sequence[Any], P], _
 takes the parameters `Q`."""
 
 
-class _Backend(Generic[P, Q]):
+class Backend(Generic[P, Q]):
     """Run QoolQit `QuantumProgram`s on any Pulser backend.
+
+    Building block for applications, such as qubo-solver, that design their own
+    backend solution on top of QoolQit.
 
     Thin wrapper around a Pulser backend: it takes the same arguments as the Pulser
     backend, except `sequence`, which comes from the program given to `run`.
-    Type checkers and IDEs infer the arguments of `__init__` and `run` from `backend_type`.
+    Type checkers and IDEs infer these arguments from `backend_type` when Pulser
+    types it precisely (e.g. `QutipBackendV2`, `QPUBackend`). Pulser types
+    `BackendType.SVBackend`, `BackendType.MPSBackend` and the remote backends as
+    `type[Backend]`, so their arguments are only checked when `run` creates the
+    Pulser backend.
 
     Args:
         backend_type: the Pulser backend type, subtype of `pulser.backend.abc.Backend`.
@@ -462,15 +467,16 @@ class _Backend(Generic[P, Q]):
         from pulser.backend import BackendConfig
         from pulser.backend.qpu import QPUBackend
         from qoolqit.execution import BackendType, EmulationConfig
+        from qoolqit.execution.backends import Backend
 
-        local = _Backend(BackendType.QutipBackendV2, config=EmulationConfig(...))
+        local = Backend(BackendType.QutipBackendV2, config=EmulationConfig(...))
         results = local.run(program).results()
 
-        remote = _Backend(BackendType.RemoteMPSBackend, connection=connection)
+        remote = Backend(BackendType.RemoteMPSBackend, connection=connection)
         job = remote.run(program, wait=False)
 
         config = BackendConfig(default_num_shots=100)
-        qpu = _Backend(QPUBackend, connection=connection, config=config)
+        qpu = Backend(QPUBackend, connection=connection, config=config)
         job = qpu.run(program, job_params=[{"runs": 500}])
         ```
     """
@@ -481,13 +487,12 @@ class _Backend(Generic[P, Q]):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> None:
-        """Instantiate a _Backend."""
+        """Instantiate a Backend."""
         # Stored before the check below narrows `backend_type` and loses `P` and `Q`.
         self._backend_type = backend_type
         if not (isinstance(backend_type, type) and issubclass(backend_type, PulserBackend)):
             raise TypeError(
-                "Error in `_Backend`: `backend_type` must be a `pulser.backend.abc.Backend` "
-                "subtype."
+                "Error in `Backend`: `backend_type` must be a `pulser.backend.abc.Backend` subtype."
             )
         self._args = args
         self._kwargs = kwargs
@@ -514,15 +519,17 @@ class _Backend(Generic[P, Q]):
         self._backend = backend
         out = backend.run(*args, **kwargs)
         if isinstance(out, RemoteResults):
-            if len(out.job_ids) != 1:
+            # Read once: without stored job ids, each read queries the connection.
+            job_ids = out.job_ids
+            if len(job_ids) != 1:
                 raise ValueError(
-                    f"Error in `_Backend.run`: expected a single job, got {len(out.job_ids)} "
+                    f"Error in `Backend.run`: expected a single job, got {len(job_ids)} "
                     f"in batch {out.batch_id!r}."
                 )
-            return job._RemoteJob._from_remote_results(out)
+            return job._RemoteJob(out._connection, job_ids[0], batch_id=out.batch_id)
         if isinstance(out, Results):
             return job._LocalJob(out)
         raise TypeError(
-            "Error in `_Backend.run`: expected the Pulser backend to return `Results` or "
+            "Error in `Backend.run`: expected the Pulser backend to return `Results` or "
             f"`RemoteResults`, got {type(out)}."
         )

@@ -44,6 +44,7 @@ dependencies = [
 
 [project.optional-dependencies]
 extras = [
+  "torch",
   "emu_sv",
   "emu_mps",
   "torch_geometric",
@@ -182,7 +183,7 @@ pydocstyle.convention = "google"
 "emu_mps".msg = "Emulators are optional dependencies: go through pulser.backends"
 "pulser_simulation".msg = "Go through pulser.backends"
 "pasqal_cloud".msg = "Stay cloud-agnostic: go through pulser.backends"
-"torch".msg = "torch is an optional dependency: guard the import with try/except ImportError"
+"torch".msg = "torch is an optional dependency: guard the import with try/except ImportError and add `# noqa: TID251`"
 "torch_geometric".msg = "torch_geometric is an optional dependency (qoolqit[extras])"
 
 [tool.mypy]

@@ -625,7 +625,7 @@ def _blade(
         dimensions = (dimensions[0], dimensions[0])
 
     assert len(dimensions) >= 2
-    assert not np.all(matrix == 0)
+    assert not np.all(np.asarray(matrix) == 0)
 
     matrix = _symmetric_interaction_matrix(
         matrix, count_symmetric_terms_twice=count_symmetric_terms_twice

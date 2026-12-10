@@ -4134,6 +4134,9 @@ extras = [
     { name = "emu-sv" },
     { name = "pandas" },
     { name = "seaborn" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'group-7-qoolqit-cpu') or (extra == 'group-7-qoolqit-cpu' and extra == 'group-7-qoolqit-cuda')" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "extra != 'group-7-qoolqit-cpu' or extra == 'group-7-qoolqit-cuda'" },
+    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'group-7-qoolqit-cpu') or (extra == 'group-7-qoolqit-cpu' and extra == 'group-7-qoolqit-cuda')" },
     { name = "torch-geometric" },
 ]
 
@@ -4190,6 +4193,7 @@ requires-dist = [
     { name = "pandas", marker = "extra == 'extras'" },
     { name = "pulser", specifier = ">=1.9.0" },
     { name = "seaborn", marker = "extra == 'extras'" },
+    { name = "torch", marker = "extra == 'extras'" },
     { name = "torch-geometric", marker = "extra == 'extras'" },
     { name = "typing-extensions", specifier = ">=4.10" },
 ]

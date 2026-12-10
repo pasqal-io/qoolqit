@@ -292,7 +292,7 @@ class DataGraph(BaseGraph):
             populated where applicable.
 
         Raises:
-            ImportError: if ``torch_geometric`` is not installed.
+            ImportError: if ``torch`` or ``torch_geometric`` is not installed.
             TypeError: if ``data`` is not a ``torch_geometric.data.Data``
                 instance, or if a weight attribute is not a ``torch.Tensor``.
             AttributeError: if a specified weight attribute is missing.
@@ -302,7 +302,9 @@ class DataGraph(BaseGraph):
             from torch_geometric.data import Data  # noqa: TID251
             from torch_geometric.utils import to_networkx  # noqa: TID251
         except ImportError as e:
-            raise ImportError("Please, install the `torch_geometric` package.") from e
+            raise ImportError(
+                '`torch` and `torch_geometric` are required: pip install "qoolqit[extras]"'
+            ) from e
 
         if not isinstance(data, Data):
             raise TypeError(
@@ -409,13 +411,15 @@ class DataGraph(BaseGraph):
             PyTorch Geometric Data object.
 
         Raises:
-            ImportError: if ``torch_geometric`` is not installed.
+            ImportError: if ``torch`` or ``torch_geometric`` is not installed.
         """
         try:
             import torch  # noqa: TID251
             from torch_geometric.utils import from_networkx  # noqa: TID251
         except ImportError as e:
-            raise ImportError("Please, install the `torch_geometric` package.") from e
+            raise ImportError(
+                '`torch` and `torch_geometric` are required: pip install "qoolqit[extras]"'
+            ) from e
 
         node_attrs_set = set(node_attrs) if node_attrs else set()
         edge_attrs_set = set(edge_attrs) if edge_attrs else set()
