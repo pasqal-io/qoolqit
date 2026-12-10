@@ -35,7 +35,7 @@ Methods:
   Compiles the quantum program for execution on a specific device.
 - **`draw`** –
 
-  Draw the drive of the program, or its compiled sequence.
+  Draw the program (register and drive side by side), or its compiled sequence.
 
 Attributes:
 
@@ -147,17 +147,23 @@ Raises:
 
 ```
 draw(
-    compiled: bool = False, fig: FigureBase | None = None
+    *,
+    compiled: bool = False,
+    draw_blockade_radius: bool = False,
+    fig: FigureBase | None = None,
 ) -> None
 ```
 
-Draw the drive of the program, or its compiled sequence.
+Draw the program (register and drive side by side), or its compiled sequence.
 
 Parameters:
 
 - **`compiled`** (`bool`, default: `False` ) –
 
-  Whether to draw the compiled pulser sequence instead of the drive.
+  Whether to draw the compiled pulser sequence instead of the program.
+- **`draw_blockade_radius`** (`bool`, default: `False` ) –
+
+  Whether to draw the blockade disks on the register, for the blockade radius at the maximum drive amplitude Ω, that is Ω^(-1/6). See [`Register.draw`](<https://pasqal-io.github.io/qoolqit/main/reference/register/index.md#qoolqit.register.Register.draw> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-method\"></code>            <span class=\"doc doc-object-name doc-function-name\">draw</span>"). Ignored when `compiled=True`.
 - **`fig`** (`FigureBase | None`, default: `None` ) –
 
-  The figure or subfigure to draw the drive into. If None, a new pyplot figure is created. Ignored when `compiled=True`.
+  The figure or subfigure to draw the register and drive into. If None, a new pyplot figure is created. Ignored when `compiled=True`.

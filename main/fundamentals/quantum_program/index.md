@@ -397,4 +397,12 @@ program.is_compiled
 False
 ```
 
+`draw()` shows the register next to the drive. With `draw_blockade_radius=True`, the register is drawn with a disk of radius \\(\\tilde{r}\_b / 2\\) around each qubit, for the blockade radius \\(\\tilde{r}\_b = \\tilde{\\Omega}^{-1/6}\\) at the maximum drive amplitude.
+
+```
+program.draw(draw_blockade_radius=True)
+```
+
+png
+
 Next, we have to choose a device and compile the program for it. In QoolQit, compilation refers to converting the dimensionless time, energy, and distance values used in the Rydberg analog model into concrete values. More detailed information on this conversion is provided in the [Rydberg analog model page](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md>) and in [Compilation](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/rationale/index.md>).

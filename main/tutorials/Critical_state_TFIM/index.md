@@ -227,7 +227,7 @@ def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
     )
 ```
 
-Before running anything, let's *see* the schedule. For a representative dimensionless time \\(t = 80\\), `program.draw()` shows the two dimensionless control fields:
+Before running anything, let's *see* the schedule. For a representative dimensionless time \\(t = 80\\), `program.draw()` shows the register, with its blockade disks, next to the two dimensionless control fields:
 
 - the Rabi amplitude \\(\\Omega(t)\\) — a quick ramp, then held at \\(\\Omega\_R\\);
 - the detuning \\(\\delta(t)\\) — held at \\(\\delta\_0\\) during the ramp, then swept up to \\(\\Delta\\).
@@ -236,7 +236,7 @@ Notice how the detuning **flattens as it approaches the target**: that is the ta
 
 ```
 demo = build_program(80.0)
-demo.draw()
+demo.draw(draw_blockade_radius=True)
 ```
 
 png
