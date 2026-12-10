@@ -89,7 +89,7 @@ png
 The mapping from TFIM parameters to Rydberg drive parameters is then:
 
 - **Rabi frequency:** \\(\\Omega(t)\\equiv\\Omega\_R=J\_{nn}/2=1/2\\), which sets the transverse field.
-- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\Delta\\).
+- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\delta\_f\\).
 
 The derived Hamiltonian becomes
 
@@ -132,7 +132,7 @@ The adiabatic theorem says that if we tune a Hamiltonian slowly enough, a system
 
 Near a quantum critical point this gap closes, so a simple **linear** sweep is either wastefully slow everywhere, or not slow enough exactly where the gap is smallest. In our setting, it is right where we care about it: at the critical point at the end of the sweep.
 
-To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
+To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\_f\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
 
 We start at \\(\\delta\_0 \\ll 0\\) which is the ground state of the drive Hamiltonian, the product state \\(|00\\dots0\\rangle\\) (all atoms in the ground state \\(|gg\\dots g\\rangle\\)). This is easy to prepare exactly, giving us a clean, known starting point for the adiabatic sweep.
 

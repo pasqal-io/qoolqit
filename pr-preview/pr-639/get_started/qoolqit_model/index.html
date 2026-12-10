@@ -2270,7 +2270,7 @@ The drive couples <span class="arithmatex">\(|g\rangle\)</span> to <span class="
 The detuning has a global part <span class="arithmatex">\(\tilde{\delta}\)</span> and an optional local part <span class="arithmatex">\(\epsilon_i\tilde{\Delta}\)</span>.
 The local part has a time dependence <span class="arithmatex">\(\tilde{\Delta}(\tilde{t}) \leq 0\)</span> common to all atoms and a spatial pattern fixed by the weights <span class="arithmatex">\(\epsilon_i \in [0, 1]\)</span>, so it can only lower the detuning.</p>
 <p>The evolution starts from <span class="arithmatex">\(|0\rangle^{\otimes N}\)</span>, with all <span class="arithmatex">\(N\)</span> atoms in the ground state.
-At the end, all atoms are measured in the computational basis, and each run returns a bitstring <span class="arithmatex">\(x = x_0 x_1 \dots x_{N-1}\)</span>, with <span class="arithmatex">\(x_i \in \{0, 1\}\)</span> the outcome of atom <span class="arithmatex">\(i\)</span>.</p>
+At the end, all atoms are measured in the computational basis, and each run returns a bitstring <span class="arithmatex">\(x = x_0 x_1 \dots x_{N-1}\)</span>, with <span class="arithmatex">\(x_i \in \{0, 1\}\)</span> the outcome of the <span class="arithmatex">\(i\)</span>-th atom of the register.</p>
 <p>The following table summarizes the dimensionless parameters defining the Hamiltonian and their allowed ranges. Collectively, these parameters define a <strong>quantum program</strong>, which fully specifies the time-dependent Hamiltonian introduced above.</p>
 <table>
 <thead>
@@ -2333,7 +2333,7 @@ At the end, all atoms are measured in the computational basis, and each run retu
 \]</div>
 <p>where <span class="arithmatex">\(\tilde{\delta}_i = \tilde{\delta} + \epsilon_i \tilde{\Delta}\)</span> is the total detuning of atom <span class="arithmatex">\(i\)</span>.
 The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field.
-The interactions reduce this longitudinal field by a site-dependent amount <span class="arithmatex">\(\frac{1}{2}\sum_{j \neq i} \tilde{J}_{ij}\)</span>, so atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform.
+The interactions reduce this longitudinal field by a site-dependent amount <span class="arithmatex">\(\frac{1}{2}\sum_{j \neq i} \tilde{J}_{ij}\)</span>, so atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform.
 The <a href="../../tutorials/Critical_state_TFIM/">TFIM tutorial</a> uses this mapping to prepare the critical state of a transverse-field Ising chain.</p>
 <h3 id="interaction-reference">Interaction reference</h3>
 <p>In QoolQit, the dimensionless Hamiltonian is obtained from the physical Hamiltonian (see <a href="#derivation-the-maximum-interaction-energy-reference">Derivation</a>) by rescaling the interaction and the drive terms such that, equivalently:</p>
@@ -2385,7 +2385,7 @@ The <a href="../../tutorials/Critical_state_TFIM/">TFIM tutorial</a> uses this m
 </tr>
 </tbody>
 </table>
-<p>The same comparison holds for each pair of atoms: a pair <span class="arithmatex">\((i, j)\)</span> is blockaded when <span class="arithmatex">\(\tilde{\Omega} \ll \tilde{J}_{ij}\)</span>, that is, when it is closer than the <a href="../atoms_as_qubits/#blockaded-or-not-distance-against-drive">blockade radius</a> <span class="arithmatex">\(\tilde{r}_b = \tilde{\Omega}^{-1/6}\)</span>.
+<p>The same comparison holds for each pair of atoms: a pair <span class="arithmatex">\((i, j)\)</span> is blockaded when <span class="arithmatex">\(\tilde{\Omega} \ll \tilde{J}_{ij}\)</span>, that is, when it is well inside the <a href="../atoms_as_qubits/#blockaded-or-not-distance-against-drive">blockade radius</a> <span class="arithmatex">\(\tilde{r}_b = \tilde{\Omega}^{-1/6}\)</span>.
 In a generic register, different pairs can be in different regimes at the same time.</p>
 <h3 id="time-regimes">Time regimes</h3>
 <p>In an interacting many-body system, time can be naturally measured relative to the timescale on which interactions generate correlations. Roughly speaking, a time <span class="arithmatex">\(\tilde{t} \sim 1/\tilde J_{\text{max}}\)</span> is enough for nearest-neighbor sites to begin developing correlations. More generally, <span class="arithmatex">\(\tilde{t} \sim n/\tilde J_{\text{max}}\)</span> can be interpreted as the timescale on which correlations may have propagated over a distance of order <span class="arithmatex">\(n\)</span> lattice spacings.</p>
@@ -2415,7 +2415,7 @@ In a generic register, different pairs can be in different regimes at the same t
 </tr>
 </tbody>
 </table>
-<p>Similarly, a pair <span class="arithmatex">\((i, j)\)</span> becomes correlated once <span class="arithmatex">\(\tilde{t} \gtrsim 1/\tilde{J}_{ij}\)</span>.
+<p>Similarly, a pair <span class="arithmatex">\((i, j)\)</span> becomes correlated once <span class="arithmatex">\(\tilde{t} \gtrsim 1/\tilde{J}_{ij}\)</span> and the drive has had time to excite it, <span class="arithmatex">\(\tilde{t} \gtrsim 1/\tilde{\Omega}\)</span>.
 The closest pairs are correlated first, and distant atoms later, mostly through chains of close neighbors rather than through their weak direct interaction.</p>
 <p>Next we will discuss the compilation, the crucial step to translate a QoolQit dimensionless program to a sequence of operations that can be realized on a real neutral-atom-based QPU.</p>
 <h2 id="compilation">Compilation</h2>

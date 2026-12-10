@@ -401,7 +401,7 @@ Here, the \\(\\hat{\\sigma}^{x,y,z}\_i\\) are the Pauli operators of atom \\(i\\
 
 and \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i) = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation operator of atom \\(i\\). With this convention, the drive term of one atom is \\(\\frac{\\tilde{\\Omega}}{2}\\left(e^{i\\phi}|r\\rangle\\langle g| + e^{-i\\phi}|g\\rangle\\langle r|\\right)\\). The drive couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms, and its phase \\(\\phi\\) sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which it rotates each atom. The detuning has a global part \\(\\tilde{\\delta}\\) and an optional local part \\(\\epsilon\_i\\tilde{\\Delta}\\). The local part has a time dependence \\(\\tilde{\\Delta}(\\tilde{t}) \\leq 0\\) common to all atoms and a spatial pattern fixed by the weights \\(\\epsilon\_i \\in \[0, 1\]\\), so it can only lower the detuning.
 
-The evolution starts from \\(|0\\rangle^{\\otimes N}\\), with all \\(N\\) atoms in the ground state. At the end, all atoms are measured in the computational basis, and each run returns a bitstring \\(x = x\_0 x\_1 \\dots x\_{N-1}\\), with \\(x\_i \\in \\{0, 1\\}\\) the outcome of atom \\(i\\).
+The evolution starts from \\(|0\\rangle^{\\otimes N}\\), with all \\(N\\) atoms in the ground state. At the end, all atoms are measured in the computational basis, and each run returns a bitstring \\(x = x\_0 x\_1 \\dots x\_{N-1}\\), with \\(x\_i \\in \\{0, 1\\}\\) the outcome of the \\(i\\)-th atom of the register.
 
 The following table summarizes the dimensionless parameters defining the Hamiltonian and their allowed ranges. Collectively, these parameters define a **quantum program**, which fully specifies the time-dependent Hamiltonian introduced above.
 
@@ -422,7 +422,7 @@ With \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i)\\) and \\(\\phi = 0\
 
 \\\[ \\tilde{H} = \\sum\_{i\<j} \\frac{\\tilde{J}\_{ij}}{4}\\, \\hat{\\sigma}^z\_i \\hat{\\sigma}^z\_j + \\frac{\\tilde{\\Omega}}{2} \\sum\_i \\hat{\\sigma}^x\_i + \\frac{1}{2} \\sum\_i \\Big\[ \\tilde{\\delta}\_i - \\frac{1}{2} \\sum\_{j \\neq i} \\tilde{J}\_{ij} \\Big\] \\hat{\\sigma}^z\_i + \\text{const}, \\\]
 
-where \\(\\tilde{\\delta}\_i = \\tilde{\\delta} + \\epsilon\_i \\tilde{\\Delta}\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} \\tilde{J}\_{ij}\\), so atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
+where \\(\\tilde{\\delta}\_i = \\tilde{\\delta} + \\epsilon\_i \\tilde{\\Delta}\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} \\tilde{J}\_{ij}\\), so atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
 ### Interaction reference
 
@@ -461,7 +461,7 @@ Since the drive's amplitude \\(\\tilde{\\Omega}\\) is expressed relative to the 
 | Balanced | \\(\\tilde{\\Omega} \\sim \\tilde J\_{\\text{max}}\\) | Controls and interactions compete |
 | Weak drive | \\(\\tilde{\\Omega} \\ll \\tilde J\_{\\text{max}}\\) | Interactions dominate; blockade and correlation effects are strong |
 
-The same comparison holds for each pair of atoms: a pair \\((i, j)\\) is blockaded when \\(\\tilde{\\Omega} \\ll \\tilde{J}\_{ij}\\), that is, when it is closer than the [blockade radius](<https://pasqal-io.github.io/qoolqit/get_started/atoms_as_qubits/index.md#blockaded-or-not-distance-against-drive>) \\(\\tilde{r}\_b = \\tilde{\\Omega}^{-1/6}\\). In a generic register, different pairs can be in different regimes at the same time.
+The same comparison holds for each pair of atoms: a pair \\((i, j)\\) is blockaded when \\(\\tilde{\\Omega} \\ll \\tilde{J}\_{ij}\\), that is, when it is well inside the [blockade radius](<https://pasqal-io.github.io/qoolqit/get_started/atoms_as_qubits/index.md#blockaded-or-not-distance-against-drive>) \\(\\tilde{r}\_b = \\tilde{\\Omega}^{-1/6}\\). In a generic register, different pairs can be in different regimes at the same time.
 
 ### Time regimes
 
@@ -473,7 +473,7 @@ In an interacting many-body system, time can be naturally measured relative to t
 | Intermediate time | \\(\\tilde{t} \\sim 1/\\tilde J\_{\\text{max}}\\) | Interactions begin to visibly affect the dynamics; nearest-neighbor correlations can emerge |
 | Long time | \\(\\tilde{t} \\gg 1/\\tilde J\_{\\text{max}}\\) | Correlations and many-body interaction effects have had time to spread across the system |
 
-Similarly, a pair \\((i, j)\\) becomes correlated once \\(\\tilde{t} \\gtrsim 1/\\tilde{J}\_{ij}\\). The closest pairs are correlated first, and distant atoms later, mostly through chains of close neighbors rather than through their weak direct interaction.
+Similarly, a pair \\((i, j)\\) becomes correlated once \\(\\tilde{t} \\gtrsim 1/\\tilde{J}\_{ij}\\) and the drive has had time to excite it, \\(\\tilde{t} \\gtrsim 1/\\tilde{\\Omega}\\). The closest pairs are correlated first, and distant atoms later, mostly through chains of close neighbors rather than through their weak direct interaction.
 
 Next we will discuss the compilation, the crucial step to translate a QoolQit dimensionless program to a sequence of operations that can be realized on a real neutral-atom-based QPU.
 
@@ -806,12 +806,14 @@ print(fresnel_device)
 ```
 
 ```
-{'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 /home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
   return self._client.get_device_specs_dict()
+
+
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+
+
+{'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
 
 
 FRESNEL: 
@@ -1266,12 +1268,12 @@ print(A)
 ```
 
 ```
-[[1.64955048 1.07096689 1.24211227 0.95173507 1.13730817 0.60882638]
- [1.07096689 0.21252265 0.36530202 1.07700599 0.97754735 0.39673085]
- [1.24211227 0.36530202 1.56415382 1.07021678 1.46633471 1.34588449]
- [0.95173507 1.07700599 1.07021678 1.58203617 0.92213887 1.32399559]
- [1.13730817 0.97754735 1.46633471 0.92213887 0.57799264 1.14653039]
- [0.60882638 0.39673085 1.34588449 1.32399559 1.14653039 0.12184496]]
+[[1.82073174 0.97954916 0.73528955 0.9413417  1.60398795 0.87854641]
+ [0.97954916 0.54650495 1.2769125  0.83611806 0.64080359 0.1374958 ]
+ [0.73528955 1.2769125  0.37081357 0.75152841 0.51947956 1.03166579]
+ [0.9413417  0.83611806 0.75152841 0.46315596 1.33065015 0.61275924]
+ [1.60398795 0.64080359 0.51947956 1.33065015 1.08196747 1.35162681]
+ [0.87854641 0.1374958  1.03166579 0.61275924 1.35162681 1.18260305]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1308,8 +1310,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0029', '0.0156', '0.0170', '0.0293', '0.0409', '0.0466', '0.7963', '0.8075', '0.9282', '1.0109', '1.2236', '1.2419', '1.2467', '1.2739', '1.3177']
-['0.3653', '0.3967', '0.6088', '0.9221', '0.9517', '0.9775', '1.0702', '1.0710', '1.0770', '1.1373', '1.1465', '1.2421', '1.3240', '1.3459', '1.4663']
+['0.0026', '0.0120', '0.0133', '0.0261', '0.0300', '0.0434', '0.5646', '0.6335', '0.7489', '0.9066', '0.9816', '1.0252', '1.2814', '1.3346', '1.3599']
+['0.1375', '0.5195', '0.6128', '0.6408', '0.7353', '0.7515', '0.8361', '0.8785', '0.9413', '0.9795', '1.0317', '1.2769', '1.3307', '1.3516', '1.6040']
 ```
 
 ### Spring-layout embedder
@@ -1574,13 +1576,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 793,
-         '011': 68,
-         '110': 68,
-         '101': 58,
-         '100': 7,
-         '001': 5,
-         '010': 1})
+Counter({'111': 815,
+         '011': 66,
+         '101': 57,
+         '110': 50,
+         '100': 5,
+         '010': 5,
+         '001': 2})
 ```
 
 ### Emulation configuration
@@ -2843,8 +2845,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - graph
     - param1
+    - graph
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -3023,8 +3025,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 996, '01': 2, '10': 2})
-Noisy: Counter({'00': 51412, '01': 6990, '10': 5380, '11': 218})
+Ideal: Counter({'00': 997, '10': 3})
+Noisy: Counter({'00': 55010, '01': 4810, '10': 4001, '11': 179})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3122,7 +3124,7 @@ png
 The mapping from TFIM parameters to Rydberg drive parameters is then:
 
 - **Rabi frequency:** \\(\\Omega(t)\\equiv\\Omega\_R=J\_{nn}/2=1/2\\), which sets the transverse field.
-- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\Delta\\).
+- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\delta\_f\\).
 
 The derived Hamiltonian becomes
 
@@ -3165,7 +3167,7 @@ The adiabatic theorem says that if we tune a Hamiltonian slowly enough, a system
 
 Near a quantum critical point this gap closes, so a simple **linear** sweep is either wastefully slow everywhere, or not slow enough exactly where the gap is smallest. In our setting, it is right where we care about it: at the critical point at the end of the sweep.
 
-To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
+To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\_f\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
 
 We start at \\(\\delta\_0 \\ll 0\\) which is the ground state of the drive Hamiltonian, the product state \\(|00\\dots0\\rangle\\) (all atoms in the ground state \\(|gg\\dots g\\rangle\\)). This is easy to prepare exactly, giving us a clean, known starting point for the adiabatic sweep.
 
@@ -3986,7 +3988,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 80.70%
+P(0110) = 80.40%
 ```
 
 png
@@ -4224,7 +4226,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 170, '00111': 167, '10000': 96, '01010': 84, '00101': 81, '01001': 80, '00110': 71, '10001': 59, '10010': 55, '00100': 40, '01000': 33, '00011': 31, '10011': 18, '00001': 8, '00010': 6, '01111': 1})
+Counter({'00111': 169, '01011': 150, '00110': 96, '01001': 95, '01010': 94, '00101': 78, '10000': 71, '10010': 48, '10001': 46, '00100': 41, '01000': 37, '00011': 35, '10011': 23, '00001': 9, '00010': 6, '01111': 1, '10100': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
