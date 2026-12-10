@@ -521,7 +521,7 @@ default_ratio_rerun: Final[int] = 2
 
 
 def _blade(
-    matrix: np.ndarray,
+    matrix: npt.ArrayLike,
     *,
     max_min_dist_ratio: float | None = None,
     dimensions: tuple[int, ...] = default_dimensions,
@@ -625,7 +625,8 @@ def _blade(
         dimensions = (dimensions[0], dimensions[0])
 
     assert len(dimensions) >= 2
-    assert not np.all(np.asarray(matrix) == 0)
+    matrix = np.asarray(matrix)
+    assert not np.all(matrix == 0)
 
     matrix = _symmetric_interaction_matrix(
         matrix, count_symmetric_terms_twice=count_symmetric_terms_twice
