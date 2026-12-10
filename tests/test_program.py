@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+import matplotlib.pyplot as plt
 import pytest
 from pulser.sequence import Sequence as PulserSequence
 
@@ -26,6 +27,31 @@ def test_program_init() -> None:
 
     with pytest.raises(ValueError, match="Program has not been compiled"):
         _ = program.compiled_sequence
+
+
+def test_program_draw_register_and_drive() -> None:
+    register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
+    drive = Drive(amplitude=ConstantWaveform(1.0, 1.0), detuning=ConstantWaveform(1.005, 1.0))
+    program = QuantumProgram(register=register, drive=drive)
+
+    fig = plt.figure()
+    program.draw(fig=fig)
+    register_fig, drive_fig = fig.subfigs
+    assert len(register_fig.axes) == 1
+    assert len(drive_fig.axes) == 2  # amplitude and detuning
+    plt.close(fig)
+
+
+def test_program_draw_blockade_radius() -> None:
+    register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
+    drive = Drive(amplitude=ConstantWaveform(1.0, 1.0), detuning=ConstantWaveform(1.005, 1.0))
+    program = QuantumProgram(register=register, drive=drive)
+
+    fig = plt.figure()
+    program.draw(fig=fig, draw_blockade_radius=True)
+    (register_ax,) = fig.subfigs[0].axes
+    assert len(register_ax.patches) == register.n_qubits
+    plt.close(fig)
 
 
 def test_program_init_wrong_type() -> None:
