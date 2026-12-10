@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+import matplotlib.pyplot as plt
 from matplotlib.figure import FigureBase
 from pulser.sequence.sequence import Sequence as PulserSequence
 
@@ -170,18 +171,31 @@ class QuantumProgram:
 
     def draw(
         self,
+        *,
         compiled: bool = False,
+        draw_blockade_radius: bool = False,
         fig: FigureBase | None = None,
     ) -> None:
-        """Draw the drive of the program, or its compiled sequence.
+        """Draw the program (register and drive side by side), or its compiled sequence.
 
         Args:
-            compiled: Whether to draw the compiled pulser sequence instead of the drive.
-            fig: The figure or subfigure to draw the drive into. If None, a new pyplot
-                figure is created. Ignored when `compiled=True`.
+            compiled: Whether to draw the compiled pulser sequence instead of the program.
+            draw_blockade_radius: Whether to draw the blockade disks on the register, for
+                the blockade radius at the maximum drive amplitude Ω, that is Ω^(-1/6).
+                See [`Register.draw`][qoolqit.register.Register.draw]. Ignored when
+                `compiled=True`.
+            fig: The figure or subfigure to draw the register and drive into. If None, a
+                new pyplot figure is created. Ignored when `compiled=True`.
         """
         if not compiled:
-            self.drive.draw(fig=fig)
+            if fig is None:
+                fig = plt.figure(layout="constrained")
+            subfigs = fig.subfigures(1, 2, squeeze=False)
+            blockade_radius = (
+                self.drive.amplitude.max() ** (-1 / 6) if draw_blockade_radius else None
+            )
+            self.register.draw(blockade_radius=blockade_radius, ax=subfigs[0, 0].subplots())
+            self.drive.draw(fig=subfigs[0, 1])
         else:
             if not self.is_compiled:
                 raise ValueError(

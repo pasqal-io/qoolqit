@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+import matplotlib.pyplot as plt
+import numpy as np
 import pytest
+from matplotlib.patches import Circle
 from pulser.sequence import Sequence as PulserSequence
 
 from qoolqit import AnalogDevice, DigitalAnalogDevice, MockDevice
@@ -26,6 +29,34 @@ def test_program_init() -> None:
 
     with pytest.raises(ValueError, match="Program has not been compiled"):
         _ = program.compiled_sequence
+
+
+def test_program_draw_register_and_drive() -> None:
+    register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
+    drive = Drive(amplitude=ConstantWaveform(1.0, 1.0), detuning=ConstantWaveform(1.005, 1.0))
+    program = QuantumProgram(register=register, drive=drive)
+
+    fig = plt.figure()
+    program.draw(fig=fig)
+    register_fig, drive_fig = fig.subfigs
+    assert len(register_fig.axes) == 1
+    assert len(drive_fig.axes) == 2  # amplitude and detuning
+    plt.close(fig)
+
+
+def test_program_draw_blockade_radius() -> None:
+    register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
+    omega = 0.3
+    drive = Drive(amplitude=ConstantWaveform(1.0, omega))
+    program = QuantumProgram(register=register, drive=drive)
+
+    fig = plt.figure()
+    program.draw(fig=fig, draw_blockade_radius=True)
+    (register_ax,) = fig.subfigs[0].axes
+    circles = [p for p in register_ax.patches if isinstance(p, Circle)]
+    assert len(circles) == register.n_qubits
+    np.testing.assert_allclose([c.radius for c in circles], omega ** (-1 / 6) / 2)
+    plt.close(fig)
 
 
 def test_program_init_wrong_type() -> None:
