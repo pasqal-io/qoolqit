@@ -189,7 +189,7 @@ class QuantumProgram:
         """
         if not compiled:
             if fig is None:
-                fig = plt.figure()
+                fig = plt.figure(layout="constrained")
             subfigs = fig.subfigures(1, 2, squeeze=False)
             blockade_radius = (
                 self.drive.amplitude.max() ** (-1 / 6) if draw_blockade_radius else None
