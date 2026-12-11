@@ -7,6 +7,7 @@ from typing import Any
 import numpy as np
 import pytest
 import scipy
+import torch
 from pulser.register.special_layouts import TriangularLatticeLayout
 
 from qoolqit import AnalogDevice, DigitalAnalogDevice, MockDevice
@@ -491,14 +492,17 @@ def test_drawing() -> None:
     plt.close("all")
 
 
-def test_simple_positions() -> None:
+@pytest.mark.parametrize("use_torch", [False, True], ids=["numpy", "torch"])
+def test_simple_positions(use_torch: bool) -> None:
     qubo = np.array(
         [
             [0, 2],
             [0, 0],
         ]
     )
-    positions = _blade(qubo, dimensions=(2, 2), steps_per_round=100)
+    matrix = torch.from_numpy(qubo) if use_torch else qubo
+    positions = _blade(matrix, dimensions=(2, 2), steps_per_round=100)
+    assert isinstance(positions, np.ndarray)
     distances = np.triu(
         np.linalg.norm(positions[np.newaxis, :, :] - positions[:, np.newaxis, :], axis=-1), k=1
     )

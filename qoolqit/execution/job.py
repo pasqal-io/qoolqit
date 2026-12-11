@@ -385,35 +385,52 @@ class _RemoteJob(Job[Results]):
         cls,
         remote_results: remote.RemoteResults,
         position: int = -1,
+        expected_job_count: int | None = None,
     ) -> Job[Results]:
         """Construct a :class:`_RemoteJob` from a RemoteResults object.
 
         Extracts the connection, job ID, and batch ID from an existing
-        :class:`~pulser.backend.remote.RemoteResults` instance.
+        :class:`~pulser.backend.remote.RemoteResults` instance. Only the
+        selected job is tracked; the other jobs of the batch are ignored.
 
         Args:
             remote_results (remote.RemoteResults): The RemoteResults
                 object returned by a Pulser backend submission.
             position (int): Index into ``remote_results.job_ids`` to
                 select the job. Defaults to ``-1`` (last job).
+            expected_job_count (int | None): If given, a warning is logged
+                when the batch holds a different number of jobs.
+                This is checked first, so the warning is also logged when
+                one of the errors below is then raised.
 
         Returns:
             Job[Results]: A :class:`_RemoteJob` connected to the
             selected job.
 
         Raises:
+            ValueError: If ``remote_results`` holds no job.
             IndexError: If *position* is out of range for
                 ``remote_results.job_ids``.
         """
-        connection = remote_results._connection
-        try:
-            job_id = remote_results.job_ids[position]
-        except IndexError as err:
-            raise IndexError(
-                f"No job found at index {position} in the provided remote results."
-            ) from err
         batch_id = remote_results.batch_id
-        return cls(connection, job_id, batch_id=batch_id)
+        # Read once: without stored job ids, each read queries the connection.
+        job_ids = remote_results.job_ids
+        if expected_job_count is not None and len(job_ids) != expected_job_count:
+            logger.warning(
+                "Expected %d job(s), got %d in batch %r.",
+                expected_job_count,
+                len(job_ids),
+                batch_id,
+            )
+        if not job_ids:
+            msg = f"No job in batch {batch_id!r}."
+            raise ValueError(msg)
+        try:
+            job_id = job_ids[position]
+        except IndexError as err:
+            msg = f"No job at index {position} in batch {batch_id!r}."
+            raise IndexError(msg) from err
+        return cls(remote_results._connection, job_id, batch_id=batch_id)
 
 
 def retrieve_remote_job(

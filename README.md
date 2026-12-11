@@ -20,6 +20,12 @@ On `pip`, for example:
 pip install qoolqit
 ```
 
+The `emu-sv` and `emu-mps` emulators, PyTorch and PyTorch Geometric support are optional:
+
+```sh
+pip install "qoolqit[extras]"
+```
+
 ## Install from source
 If you wish to install directly from the source, for example, if you are developing code for QoolQit, you can:
 

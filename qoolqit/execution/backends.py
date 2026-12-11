@@ -7,16 +7,64 @@ from the `QuantumProgram` being executed, so the same backend can run many progr
 
 from __future__ import annotations
 
-from pasqal_cloud.backends import RemoteEmuFreeBackend, RemoteEmulatorBackend
+from collections.abc import Callable
+from typing import (
+    Any,
+    Concatenate,
+    Generic,
+    Literal,
+    ParamSpec,
+    Protocol,
+    TypeAlias,
+    TypeVar,
+)
+
+import pulser
+import pulser.backends as BackendType
 from pulser.backend import BackendConfig, BitStrings, Results
+from pulser.backend.abc import Backend as PulserBackend
 from pulser.backend.abc import EmulatorBackend
 from pulser.backend.config import EmulationConfig
 from pulser.backend.qpu import QPUBackend
-from pulser.backend.remote import RemoteConnection
-from pulser_simulation import QutipBackendV2
+from pulser.backend.remote import RemoteBackend, RemoteConnection, RemoteResults
 
 from qoolqit.execution import job
 from qoolqit.program import QuantumProgram
+
+EmulatorName = Literal["qutip", "emu_sv", "emu_mps"]
+"""Names of the emulators, accepted as `backend_type` by
+[`LocalEmulator`][qoolqit.execution.LocalEmulator] and
+[`RemoteEmulator`][qoolqit.execution.RemoteEmulator]."""
+
+# Emulator name to backend name in `pulser.backends`, resolved lazily so that
+# optional packages (`emu_sv`, `emu_mps`) are only imported when used.
+_LOCAL_BACKENDS: dict[EmulatorName, str] = {
+    "qutip": "QutipBackendV2",
+    "emu_sv": "SVBackend",
+    "emu_mps": "MPSBackend",
+}
+_REMOTE_BACKENDS: dict[EmulatorName, str] = {
+    "qutip": "RemoteEmuFreeBackend",
+    "emu_sv": "RemoteSVBackend",
+    "emu_mps": "RemoteMPSBackend",
+}
+
+
+def _from_name(name: EmulatorName, *, remote: bool) -> type[PulserBackend]:
+    """Return the Pulser backend type for an emulator name.
+
+    Raises:
+        ValueError: if `name` is not a valid emulator name.
+        AttributeError: if the package providing the backend is not installed
+            (`emu-sv` for `"emu_sv"`, `emu-mps` for `"emu_mps"`).
+    """
+    names = _REMOTE_BACKENDS if remote else _LOCAL_BACKENDS
+    if name not in names:
+        raise ValueError(
+            f"`backend_type` must be a backend type or one of {list(names)}, got {name!r}."
+        )
+    backend_type: type[PulserBackend] = getattr(BackendType, names[name])
+    return backend_type
 
 
 class PulserEmulatorBackend:
@@ -104,7 +152,15 @@ class LocalEmulator(PulserEmulatorBackend):
     """Run QoolQit `QuantumProgram`s on Pasqal local emulator backends.
 
     Args:
-        backend_type: backend type. Must be a subtype of `pulser.backend.EmulatorBackend`.
+        backend_type: emulator name, or backend type, subtype of
+            `pulser.backend.EmulatorBackend`. `"emu_sv"` and `"emu_mps"` require
+            `pip install "qoolqit[extras]"`.
+
+            | `backend_type` | Pulser backend   |
+            |----------------|------------------|
+            | `"qutip"`      | `QutipBackendV2` |
+            | `"emu_sv"`     | `SVBackend`      |
+            | `"emu_mps"`    | `MPSBackend`     |
         emulation_config: optional emulation config. If None,
             [`default_emulation_config`][qoolqit.execution.LocalEmulator.default_emulation_config]
             is used.
@@ -114,8 +170,8 @@ class LocalEmulator(PulserEmulatorBackend):
 
     Examples:
         ```python
-        from qoolqit.execution import LocalEmulator, BackendType
-        backend = LocalEmulator(backend_type=BackendType.QutipBackendV2)
+        from qoolqit.execution import LocalEmulator
+        backend = LocalEmulator(backend_type="qutip")
         job = backend.run(program)
         results = job.results()
         ```
@@ -124,18 +180,23 @@ class LocalEmulator(PulserEmulatorBackend):
     def __init__(
         self,
         *,
-        backend_type: type[EmulatorBackend] = QutipBackendV2,
+        backend_type: type[EmulatorBackend] | EmulatorName = "qutip",
         emulation_config: EmulationConfig | None = None,
         num_shots: int | None = None,
     ) -> None:
         """Instantiate a LocalEmulator."""
         super().__init__(num_shots=num_shots)
-        if not issubclass(backend_type, EmulatorBackend):
+        resolved_type = (
+            _from_name(backend_type, remote=False)
+            if isinstance(backend_type, str)
+            else backend_type
+        )
+        if not (isinstance(resolved_type, type) and issubclass(resolved_type, EmulatorBackend)):
             raise TypeError(
                 "Error in `LocalEmulator`: `backend_type` must be a EmulatorBackend type."
             )
-        self._backend_type = backend_type
         self._emulation_config = self.validate_emulation_config(emulation_config)
+        self._runner = Backend(resolved_type, config=self._emulation_config)
 
     def run(self, program: QuantumProgram) -> job.Job[Results]:
         """Run a compiled QuantumProgram and return a job handler.
@@ -151,10 +212,7 @@ class LocalEmulator(PulserEmulatorBackend):
             returning, so `job.results()` can be called directly, without checking the status.
             This may become asynchronous in a future version.
         """
-        self._backend = self._backend_type(program.compiled_sequence, config=self._emulation_config)
-        results = self._backend.run()
-        assert isinstance(results, Results)
-        return job._LocalJob(results)
+        return self._runner.run(program)
 
 
 class RemoteEmulator(PulserEmulatorBackend, PulserRemoteBackend):
@@ -166,8 +224,15 @@ class RemoteEmulator(PulserEmulatorBackend, PulserRemoteBackend):
     [third-party cloud providers](https://docs.pasqal.com/third-party-cloud-providers/#create-a-connection).
 
     Args:
-        backend_type: backend type. Must be a subtype of
-            `pasqal_cloud.backends.RemoteEmulatorBackend`.
+        backend_type: emulator name, or backend type, subtype of both
+            `pulser.backend.remote.RemoteBackend` and `pulser.backend.EmulatorBackend`.
+            Names resolve to the Pasqal Cloud backends:
+
+            | `backend_type` | Pulser backend         |
+            |----------------|------------------------|
+            | `"qutip"`      | `RemoteEmuFreeBackend` |
+            | `"emu_sv"`     | `RemoteSVBackend`      |
+            | `"emu_mps"`    | `RemoteMPSBackend`     |
         connection: connection to execute the program on remote backends.
         emulation_config: optional emulation config. If None,
             [`default_emulation_config`][qoolqit.execution.RemoteEmulator.default_emulation_config]
@@ -179,11 +244,9 @@ class RemoteEmulator(PulserEmulatorBackend, PulserRemoteBackend):
     Examples:
         ```python
         from pasqal_cloud import PasqalCloudConnection
-        from qoolqit.execution import RemoteEmulator, BackendType
+        from qoolqit.execution import RemoteEmulator
         connection = PasqalCloudConnection(username=..., password=..., project_id=...)
-        backend = RemoteEmulator(
-            backend_type=BackendType.RemoteEmuFreeBackend, connection=connection
-        )
+        backend = RemoteEmulator(backend_type="qutip", connection=connection)
         job = backend.run(program)
         ```
         See [`run`][qoolqit.execution.RemoteEmulator.run] to retrieve the results.
@@ -192,20 +255,32 @@ class RemoteEmulator(PulserEmulatorBackend, PulserRemoteBackend):
     def __init__(
         self,
         *,
-        backend_type: type[RemoteEmulatorBackend] = RemoteEmuFreeBackend,
+        backend_type: type[RemoteBackend] | EmulatorName = "qutip",
         connection: RemoteConnection,
         emulation_config: EmulationConfig | None = None,
         num_shots: int | None = None,
     ) -> None:
         """Instantiate a RemoteEmulator."""
         super().__init__(num_shots=num_shots)
-        if not issubclass(backend_type, RemoteEmulatorBackend):
+        resolved_type = (
+            _from_name(backend_type, remote=True) if isinstance(backend_type, str) else backend_type
+        )
+        if not (
+            isinstance(resolved_type, type)
+            and issubclass(resolved_type, RemoteBackend)
+            and issubclass(resolved_type, EmulatorBackend)
+        ):
             raise TypeError(
-                "Error in `RemoteEmulator`: `backend_type` must be a RemoteEmulatorBackend type."
+                "Error in `RemoteEmulator`: `backend_type` must be a subtype of both "
+                "`RemoteBackend` and `EmulatorBackend`."
             )
-        self._backend_type = backend_type
-        self._connection = self.validate_connection(connection)
+        # Annotated: mypy can't infer these after narrowing `resolved_type` to both
+        # RemoteBackend and EmulatorBackend ("Cannot determine type").
+        self._connection: RemoteConnection = self.validate_connection(connection)
         self._emulation_config = self.validate_emulation_config(emulation_config)
+        self._runner: Backend[..., ...] = Backend(
+            resolved_type, connection=self._connection, config=self._emulation_config
+        )
 
     def run(self, program: QuantumProgram) -> job.Job[Results]:
         """Submit a compiled QuantumProgram and return a job handler.
@@ -247,14 +322,8 @@ class RemoteEmulator(PulserEmulatorBackend, PulserRemoteBackend):
             results = job.results()
             ```
         """
-        self._backend = self._backend_type(
-            program.compiled_sequence,
-            connection=self._connection,
-            config=self._emulation_config,
-        )
-        remote_results = self._backend.run(wait=False)
         # Each run submits a single job, in a new batch.
-        return job._RemoteJob._from_remote_results(remote_results)
+        return self._runner.run(program, wait=False)
 
 
 class QPU(PulserRemoteBackend):
@@ -301,7 +370,6 @@ class QPU(PulserRemoteBackend):
         num_shots: int | None = None,
     ) -> None:
         """Instantiate a QPU backend."""
-        self._backend_type = QPUBackend
         self._connection = self.validate_connection(connection)
         if num_shots is None:
             raise ValueError(
@@ -310,6 +378,7 @@ class QPU(PulserRemoteBackend):
                 For example: QPU(connection=..., num_shots=100)""",
             )
         self._config = BackendConfig(default_num_shots=num_shots)
+        self._runner = Backend(QPUBackend, self._connection, config=self._config)
 
     def run(self, program: QuantumProgram) -> job.Job[Results]:
         """Submit a compiled QuantumProgram and return a job handler.
@@ -351,9 +420,110 @@ class QPU(PulserRemoteBackend):
             results = job.results()
             ```
         """
-        self._backend = self._backend_type(
-            program.compiled_sequence, connection=self._connection, config=self._config
-        )
-        remote_results = self._backend.run(wait=False)
         # Each run submits a single job, in a new batch.
-        return job._RemoteJob._from_remote_results(remote_results)
+        return self._runner.run(program, wait=False)
+
+
+P = ParamSpec("P")
+Q = ParamSpec("Q")
+R_co = TypeVar("R_co", covariant=True)
+
+
+class _HasRun(Protocol[Q, R_co]):
+    """Anything with a `run` method. Only used to infer the `run` parameters of a backend."""
+
+    def run(self, *args: Q.args, **kwargs: Q.kwargs) -> R_co: ...
+
+
+_PulserBackendType: TypeAlias = Callable[Concatenate[pulser.Sequence[Any], P], _HasRun[Q, Any]]
+"""A Pulser backend type, built from a sequence plus the init parameters `P`, whose `run`
+takes the parameters `Q`."""
+
+
+class Backend(Generic[P, Q]):
+    """Run QoolQit `QuantumProgram`s on any Pulser backend.
+
+    Building block for applications, such as qubo-solver, that design their own
+    backend solution on top of QoolQit.
+
+    Thin wrapper around a Pulser backend: it takes the same arguments as the Pulser
+    backend, except `sequence`, which comes from the program given to `run`.
+    Type checkers and IDEs infer these arguments from `backend_type` when Pulser
+    types it precisely (e.g. `QutipBackendV2`, `QPUBackend`). Pulser types
+    `BackendType.SVBackend`, `BackendType.MPSBackend` and the remote backends as
+    `type[pulser.backend.abc.Backend]`, so their arguments are only checked when `run`
+    creates the Pulser backend.
+
+    Args:
+        backend_type: the Pulser backend type, subtype of `pulser.backend.abc.Backend`.
+        *args: positional arguments of `backend_type`, after `sequence`.
+        **kwargs: keyword arguments of `backend_type`.
+
+    Raises:
+        TypeError: if `backend_type` is not a Pulser backend type.
+
+    Examples:
+        ```python
+        from pulser.backend import BackendConfig
+        from pulser.backend.qpu import QPUBackend
+        from qoolqit.execution import BackendType, EmulationConfig
+        from qoolqit.execution.backends import Backend
+
+        local = Backend(BackendType.QutipBackendV2, config=EmulationConfig(...))
+        results = local.run(program).results()
+
+        remote = Backend(BackendType.RemoteMPSBackend, connection=connection)
+        job = remote.run(program, wait=False)
+
+        config = BackendConfig(default_num_shots=100)
+        qpu = Backend(QPUBackend, connection=connection, config=config)
+        job = qpu.run(program, job_params=[{"runs": 500}])
+        ```
+    """
+
+    def __init__(
+        self,
+        backend_type: _PulserBackendType[P, Q],
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> None:
+        """Instantiate a Backend."""
+        # Stored before the check below narrows `backend_type` and loses `P` and `Q`.
+        self._backend_type = backend_type
+        if not (isinstance(backend_type, type) and issubclass(backend_type, PulserBackend)):
+            raise TypeError(
+                "Error in `Backend`: `backend_type` must be a `pulser.backend.abc.Backend` subtype."
+            )
+        self._args = args
+        self._kwargs = kwargs
+        self._backend: PulserBackend | None = None
+
+    def run(self, program: QuantumProgram, *args: Q.args, **kwargs: Q.kwargs) -> job.Job[Results]:
+        """Run a compiled QuantumProgram and return a job handler.
+
+        Args:
+            program: the compiled quantum program to run.
+            *args: positional arguments of the Pulser backend's `run`.
+            **kwargs: keyword arguments of the Pulser backend's `run`.
+
+        Returns:
+            A `Job` handler, to check the status and retrieve the results.
+
+        Raises:
+            ValueError: if the Pulser backend submitted no job. If it submitted several,
+                a warning is logged and only the last one is tracked.
+            TypeError: if the Pulser backend returned neither `Results` nor `RemoteResults`
+                (e.g. a sequence of results).
+        """
+        backend = self._backend_type(program.compiled_sequence, *self._args, **self._kwargs)
+        assert isinstance(backend, PulserBackend)
+        self._backend = backend
+        out = backend.run(*args, **kwargs)
+        if isinstance(out, RemoteResults):
+            return job._RemoteJob._from_remote_results(out, expected_job_count=1)
+        if isinstance(out, Results):
+            return job._LocalJob(out)
+        raise TypeError(
+            "Error in `Backend.run`: expected the Pulser backend to return `Results` or "
+            f"`RemoteResults`, got {type(out)}."
+        )

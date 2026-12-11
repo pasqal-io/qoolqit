@@ -19,11 +19,11 @@ from qoolqit.graphs import DataGraph, all_node_pairs, distances
 from qoolqit.visualization import COLORS
 
 if TYPE_CHECKING:
-    import torch
+    import torch  # noqa: TID251
 
 
 try:
-    import torch
+    import torch  # noqa: TID251
 
     _has_torch = True
 except ImportError:
@@ -96,7 +96,7 @@ class Register:
         >>> import numpy as np
         >>> reg = Register({"a": np.array([0.0, 0.0]), "b": np.array([1.0, 0.0])})
 
-        Using torch tensors as coordinates:
+        Using torch tensors as coordinates (requires torch, e.g. `pip install "qoolqit[extras]"`):
 
         >>> import torch
         >>> reg = Register({"a": torch.tensor([0.0, 0.0]), "b": torch.tensor([1.0, 0.0])})
