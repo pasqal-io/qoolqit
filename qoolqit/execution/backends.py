@@ -451,8 +451,8 @@ class Backend(Generic[P, Q]):
     Type checkers and IDEs infer these arguments from `backend_type` when Pulser
     types it precisely (e.g. `QutipBackendV2`, `QPUBackend`). Pulser types
     `BackendType.SVBackend`, `BackendType.MPSBackend` and the remote backends as
-    `type[Backend]`, so their arguments are only checked when `run` creates the
-    Pulser backend.
+    `type[pulser.backend.abc.Backend]`, so their arguments are only checked when `run`
+    creates the Pulser backend.
 
     Args:
         backend_type: the Pulser backend type, subtype of `pulser.backend.abc.Backend`.
@@ -510,7 +510,8 @@ class Backend(Generic[P, Q]):
             A `Job` handler, to check the status and retrieve the results.
 
         Raises:
-            ValueError: if the Pulser backend submitted more than one job.
+            ValueError: if the Pulser backend submitted no job. If it submitted several,
+                a warning is logged and only the last one is tracked.
             TypeError: if the Pulser backend returned neither `Results` nor `RemoteResults`
                 (e.g. a sequence of results).
         """
@@ -519,14 +520,7 @@ class Backend(Generic[P, Q]):
         self._backend = backend
         out = backend.run(*args, **kwargs)
         if isinstance(out, RemoteResults):
-            # Read once: without stored job ids, each read queries the connection.
-            job_ids = out.job_ids
-            if len(job_ids) != 1:
-                raise ValueError(
-                    f"Error in `Backend.run`: expected a single job, got {len(job_ids)} "
-                    f"in batch {out.batch_id!r}."
-                )
-            return job._RemoteJob(out._connection, job_ids[0], batch_id=out.batch_id)
+            return job._RemoteJob._from_remote_results(out, expected_job_count=1)
         if isinstance(out, Results):
             return job._LocalJob(out)
         raise TypeError(

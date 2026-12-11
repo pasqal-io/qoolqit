@@ -284,30 +284,57 @@ class TestRemoteJob:
         connection = MagicMock(spec=remote.RemoteConnection)
         _RemoteJob(connection, "j", batch_id="b").cancel()  # must not raise
 
-    def test_from_remote_results_selects_by_position(self) -> None:
+    @staticmethod
+    def _remote_results(job_ids: list[str]) -> MagicMock:
         connection = MagicMock(spec=remote.RemoteConnection)
         rr = MagicMock(spec=remote.RemoteResults, _connection=connection)
-        rr.job_ids = ["job-0", "job-1", "job-2"]
-        rr.batch_id = "batch-xyz"
-        job = _RemoteJob._from_remote_results(rr, position=1)
+        rr.job_ids = job_ids
+        rr.batch_id = "b"
+        return rr
+
+    def test_from_remote_results_defaults_to_last_without_warning(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        rr = self._remote_results(["job-0", "job-1"])
+        with caplog.at_level(logging.WARNING, logger="qoolqit.execution.job"):
+            job = _RemoteJob._from_remote_results(rr)
+        assert caplog.text == ""
         assert isinstance(job, _RemoteJob)
         assert job.job_id() == "job-1"
-        assert job._batch_id == "batch-xyz"
+        assert job._batch_id == "b"
 
-    def test_from_remote_results_defaults_to_last(self) -> None:
-        connection = MagicMock(spec=remote.RemoteConnection)
-        rr = MagicMock(spec=remote.RemoteResults, _connection=connection)
-        rr.job_ids = ["job-0", "job-1"]
-        rr.batch_id = "b"
-        assert _RemoteJob._from_remote_results(rr).job_id() == "job-1"
+    def test_from_remote_results_selects_by_position(self) -> None:
+        rr = self._remote_results(["job-0", "job-1", "job-2"])
+        assert _RemoteJob._from_remote_results(rr, position=1).job_id() == "job-1"
+
+    def test_from_remote_results_expected_count_matches(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        rr = self._remote_results(["job-0"])
+        with caplog.at_level(logging.WARNING, logger="qoolqit.execution.job"):
+            job = _RemoteJob._from_remote_results(rr, expected_job_count=1)
+        assert caplog.text == ""
+        assert job.job_id() == "job-0"
+
+    def test_from_remote_results_expected_count_mismatch_warns(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        rr = self._remote_results(["job-0", "job-1", "job-2"])
+        with caplog.at_level(logging.WARNING, logger="qoolqit.execution.job"):
+            job = _RemoteJob._from_remote_results(rr, position=0, expected_job_count=1)
+        assert "Expected 1 job(s), got 3 in batch 'b'" in caplog.text
+        assert job.job_id() == "job-0"
+
+    @pytest.mark.parametrize("position", [-1, 0])
+    def test_from_remote_results_raises_on_no_job(self, position: int) -> None:
+        rr = self._remote_results([])
+        with pytest.raises(ValueError, match="No job in batch 'b'"):
+            _RemoteJob._from_remote_results(rr, position=position)
 
     def test_from_remote_results_raises_on_bad_index(self) -> None:
-        connection = MagicMock(spec=remote.RemoteConnection)
-        rr = MagicMock(spec=remote.RemoteResults, _connection=connection)
-        rr.job_ids = []
-        rr.batch_id = "b"
-        with pytest.raises(IndexError):
-            _RemoteJob._from_remote_results(rr, position=0)
+        rr = self._remote_results(["job-0"])
+        with pytest.raises(IndexError, match="No job at index 1 in batch 'b'"):
+            _RemoteJob._from_remote_results(rr, position=1)
 
 
 # ---------------------------------------------------------------------------

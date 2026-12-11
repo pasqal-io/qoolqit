@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import sys
 from collections.abc import Sequence
 from typing import ClassVar
@@ -313,13 +314,26 @@ class TestBackend:
         assert result.job_id() == "job0"
         assert result._batch_id == "batch"
 
-    def test_remote_with_several_jobs_raises(self) -> None:
+    def test_remote_with_no_job_raises(self) -> None:
+        class NoJob(self.RecordingRemoteBackend):  # type: ignore[name-defined]
+            n_jobs = 0
+
+        backend = Backend(NoJob, MagicMock(spec=RemoteConnection))
+        with pytest.raises(ValueError, match="No job in batch 'batch'"):
+            backend.run(self.program)
+
+    def test_remote_with_several_jobs_warns_and_tracks_last(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
         class TwoJobs(self.RecordingRemoteBackend):  # type: ignore[name-defined]
             n_jobs = 2
 
         backend = Backend(TwoJobs, MagicMock(spec=RemoteConnection))
-        with pytest.raises(ValueError, match="single job, got 2 in batch 'batch'"):
-            backend.run(self.program)
+        with caplog.at_level(logging.WARNING, logger="qoolqit.execution.job"):
+            result = backend.run(self.program)
+        assert "Expected 1 job(s), got 2 in batch 'batch'" in caplog.text
+        assert isinstance(result, _RemoteJob)
+        assert result.job_id() == "job1"
 
     def test_unexpected_output_raises(self) -> None:
         class ListOutput(self.RecordingBackend):  # type: ignore[name-defined]
