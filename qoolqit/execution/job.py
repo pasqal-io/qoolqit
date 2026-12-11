@@ -423,11 +423,13 @@ class _RemoteJob(Job[Results]):
                 batch_id,
             )
         if not job_ids:
-            raise ValueError(f"No job in batch {batch_id!r}.")
+            msg = f"No job in batch {batch_id!r}."
+            raise ValueError(msg)
         try:
             job_id = job_ids[position]
         except IndexError as err:
-            raise IndexError(f"No job at index {position} in batch {batch_id!r}.") from err
+            msg = f"No job at index {position} in batch {batch_id!r}."
+            raise IndexError(msg) from err
         return cls(remote_results._connection, job_id, batch_id=batch_id)
 
 
