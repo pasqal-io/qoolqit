@@ -60,16 +60,16 @@ While the snippet above provides the basic way to run a quantum program, we will
 
 The `LocalEmulator` allows you to emulate the program run on different backends provided by Pasqal:
 
-- `QutipBackendV2`: Based on Qutip, runs programs with up to \~12 qubits and returns qutip objects in the results (default).
-- `SVBackend`: PyTorch based state vectors and sparse matrices emulator. Runs programs with up to \~25 qubits and returns torch objects in the results. Requires installing the `emu-sv` package (see the [emu-sv documentation](<https://docs.pasqal.com/emulationtools/emusv/>))
-- `MPSBackend`: PyTorch based emulator using Matrix Product States (MPS). Runs programs with up to \~80 qubits and returns torch objects in the results. Requires installing the `emu-mps` package (see the [emu-mps documentation](<https://docs.pasqal.com/emulationtools/emumps/>)).
+- `"qutip"` (`QutipBackendV2`): Based on Qutip, runs programs with up to \~12 qubits and returns qutip objects in the results (default).
+- `"emu_sv"` (`SVBackend`): PyTorch based state vectors and sparse matrices emulator. Runs programs with up to \~25 qubits and returns torch objects in the results. Requires installing the `emu-sv` package (see the [emu-sv documentation](<https://docs.pasqal.com/emulationtools/emusv/>))
+- `"emu_mps"` (`MPSBackend`): PyTorch based emulator using Matrix Product States (MPS). Runs programs with up to \~80 qubits and returns torch objects in the results. Requires installing the `emu-mps` package (see the [emu-mps documentation](<https://docs.pasqal.com/emulationtools/emumps/>)).
 
-To use a particular backend it is sufficient to specify it through the `backend_type` argument:
+`emu-sv` and `emu-mps` are installed with `pip install "qoolqit[extras]"`. To use a particular backend it is sufficient to specify it through the `backend_type` argument, by name or by backend type (e.g. `BackendType.QutipBackendV2`):
 
 ```
-from qoolqit.execution import BackendType, LocalEmulator
+from qoolqit.execution import LocalEmulator
 
-emulator = LocalEmulator(backend_type=BackendType.QutipBackendV2)
+emulator = LocalEmulator(backend_type="qutip")
 ```
 
 ### Handling local results
@@ -96,14 +96,14 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 797,
-         '011': 74,
-         '110': 59,
-         '101': 54,
-         '100': 5,
+Counter({'111': 819,
+         '110': 57,
+         '101': 56,
+         '011': 46,
+         '001': 8,
+         '100': 8,
          '010': 5,
-         '001': 4,
-         '000': 2})
+         '000': 1})
 ```
 
 ### Emulation configuration
@@ -189,13 +189,12 @@ remote_emulator = RemoteEmulator(connection=connection)
 
 The `RemoteEmulator` supports the equivalent remote version of the above-mentioned backends, respectively `RemoteEmuFreeBackend` (default), `RemoteSVBackend` and `RemoteMPSBackend`. Depending on your provider, however, some emulator backends might not be available to use.
 
-As before, also `RemoteEmulator` can be instantiated with: - `backend_type`: remote counterpart of local backends, namely `RemoteEmuFreeBackend` (default), `RemoteSVBackend`, `RemoteMPSBackend`. - `emulation_config`: same as local emulators. See [Emulation configuration](<#emulation-configuration>). - `num_shots`: same as local emulators.
+As before, also `RemoteEmulator` can be instantiated with: - `backend_type`: remote counterpart of local backends, with the same names: `"qutip"` (`RemoteEmuFreeBackend`, default), `"emu_sv"` (`RemoteSVBackend`), `"emu_mps"` (`RemoteMPSBackend`). - `emulation_config`: same as local emulators. See [Emulation configuration](<#emulation-configuration>). - `num_shots`: same as local emulators.
 
 As an example, below, we specify to emulate the program with the `RemoteEmuFreeBackend` and a custom `EmulationConfig`:
 
 ```
 from qoolqit.execution import (
-    BackendType,
     EmulationConfig,
     Occupation,
     RemoteEmulator,
@@ -208,7 +207,7 @@ emulation_config = EmulationConfig(observables=observables, with_modulation=True
 
 # initialize the remote emulator with the custom configuration and num_shots
 remote_emulator = RemoteEmulator(
-    backend_type=BackendType.RemoteEmuFreeBackend,
+    backend_type="qutip",
     connection=connection,
     emulation_config=emulation_config,
     num_shots=1000,

@@ -82,9 +82,20 @@ Functions:
 
 Attributes:
 
+- **`EmulatorName`** –
+
+  Names of the emulators, accepted as `backend_type` by
 - **`JobStatus`** (`TypeAlias`) –
 
   Alias for :class:`~pulser.backend.remote.JobStatus`.
+
+### EmulatorName
+
+```
+EmulatorName = Literal['qutip', 'emu_sv', 'emu_mps']
+```
+
+Names of the emulators, accepted as `backend_type` by [`LocalEmulator`](<https://pasqal-io.github.io/qoolqit/main/reference/execution/index.md#qoolqit.execution.LocalEmulator> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">LocalEmulator</span>") and [`RemoteEmulator`](<https://pasqal-io.github.io/qoolqit/main/reference/execution/index.md#qoolqit.execution.RemoteEmulator> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">RemoteEmulator</span>").
 
 ### JobStatus
 
@@ -1419,7 +1430,8 @@ Raises:
 ```
 LocalEmulator(
     *,
-    backend_type: type[EmulatorBackend] = QutipBackendV2,
+    backend_type: type[EmulatorBackend]
+    | EmulatorName = "qutip",
     emulation_config: EmulationConfig | None = None,
     num_shots: int | None = None,
 )
@@ -1429,9 +1441,15 @@ Run QoolQit `QuantumProgram`s on Pasqal local emulator backends.
 
 Parameters:
 
-- **`backend_type`** (`type[EmulatorBackend]`, default: `QutipBackendV2` ) –
+- **`backend_type`** (`type[EmulatorBackend] | EmulatorName`, default: `'qutip'` ) –
 
-  backend type. Must be a subtype of `pulser.backend.EmulatorBackend`.
+  emulator name, or backend type, subtype of `pulser.backend.EmulatorBackend`. `"emu_sv"` and `"emu_mps"` require `pip install "qoolqit[extras]"`.
+
+  | `backend_type` | Pulser backend |
+  | --- | --- |
+  | `"qutip"` | `QutipBackendV2` |
+  | `"emu_sv"` | `SVBackend` |
+  | `"emu_mps"` | `MPSBackend` |
 - **`emulation_config`** (`EmulationConfig | None`, default: `None` ) –
 
   optional emulation config. If None, [`default_emulation_config`](<https://pasqal-io.github.io/qoolqit/main/reference/execution/index.md#qoolqit.execution.LocalEmulator.default_emulation_config> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-method\"></code>            <span class=\"doc doc-object-name doc-function-name\">default_emulation_config</span>") is used.
@@ -1442,8 +1460,8 @@ Parameters:
 Examples:
 
 ```
-from qoolqit.execution import LocalEmulator, BackendType
-backend = LocalEmulator(backend_type=BackendType.QutipBackendV2)
+from qoolqit.execution import LocalEmulator
+backend = LocalEmulator(backend_type="qutip")
 job = backend.run(program)
 results = job.results()
 ```
@@ -1803,9 +1821,8 @@ Raises:
 ```
 RemoteEmulator(
     *,
-    backend_type: type[
-        RemoteEmulatorBackend
-    ] = RemoteEmuFreeBackend,
+    backend_type: type[RemoteBackend]
+    | EmulatorName = "qutip",
     connection: RemoteConnection,
     emulation_config: EmulationConfig | None = None,
     num_shots: int | None = None,
@@ -1818,9 +1835,15 @@ Works like [`LocalEmulator`](<https://pasqal-io.github.io/qoolqit/main/reference
 
 Parameters:
 
-- **`backend_type`** (`type[RemoteEmulatorBackend]`, default: `RemoteEmuFreeBackend` ) –
+- **`backend_type`** (`type[RemoteBackend] | EmulatorName`, default: `'qutip'` ) –
 
-  backend type. Must be a subtype of `pasqal_cloud.backends.RemoteEmulatorBackend`.
+  emulator name, or backend type, subtype of both `pulser.backend.remote.RemoteBackend` and `pulser.backend.EmulatorBackend`. Names resolve to the Pasqal Cloud backends:
+
+  | `backend_type` | Pulser backend |
+  | --- | --- |
+  | `"qutip"` | `RemoteEmuFreeBackend` |
+  | `"emu_sv"` | `RemoteSVBackend` |
+  | `"emu_mps"` | `RemoteMPSBackend` |
 - **`connection`** (`RemoteConnection`) –
 
   connection to execute the program on remote backends.
@@ -1835,11 +1858,9 @@ Examples:
 
 ```
 from pasqal_cloud import PasqalCloudConnection
-from qoolqit.execution import RemoteEmulator, BackendType
+from qoolqit.execution import RemoteEmulator
 connection = PasqalCloudConnection(username=..., password=..., project_id=...)
-backend = RemoteEmulator(
-    backend_type=BackendType.RemoteEmuFreeBackend, connection=connection
-)
+backend = RemoteEmulator(backend_type="qutip", connection=connection)
 job = backend.run(program)
 ```
 

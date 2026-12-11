@@ -782,7 +782,7 @@ Raises:
 
 - `ImportError` –
 
-  if `torch_geometric` is not installed.
+  if `torch` or `torch_geometric` is not installed.
 - `TypeError` –
 
   if `data` is not a `torch_geometric.data.Data` instance, or if a weight attribute is not a `torch.Tensor`.
@@ -1088,7 +1088,7 @@ Raises:
 
 - `ImportError` –
 
-  if `torch_geometric` is not installed.
+  if `torch` or `torch_geometric` is not installed.
 
 #### triangular
 

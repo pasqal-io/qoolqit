@@ -70,16 +70,16 @@ results = job.results()
 
 `LocalEmulator` supports several [Pasqal emulators](<https://docs.pasqal.com/qpu-emulators/emulators/>):
 
-- `QutipBackendV2` (default): based on QuTiP, best for up to \~15 qubits.
-- `SVBackend`: PyTorch-based state-vector emulator, best for up to \~25 qubits. Requires the [`emu-sv`](<https://docs.pasqal.com/qpu-emulators/emusv/>) package.
-- `MPSBackend`: PyTorch-based Matrix Product State emulator, best for 25 to \~80 qubits. Requires the [`emu-mps`](<https://docs.pasqal.com/qpu-emulators/emumps/>) package.
+- `"qutip"` (default, `QutipBackendV2`): based on QuTiP, best for up to \~15 qubits.
+- `"emu_sv"` (`SVBackend`): PyTorch-based state-vector emulator, best for up to \~25 qubits. Requires the [`emu-sv`](<https://docs.pasqal.com/qpu-emulators/emusv/>) package.
+- `"emu_mps"` (`MPSBackend`): PyTorch-based Matrix Product State emulator, best for 25 to \~80 qubits. Requires the [`emu-mps`](<https://docs.pasqal.com/qpu-emulators/emumps/>) package.
 
-Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`:
+Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`, by name or by backend type (e.g. `BackendType.SVBackend`):
 
 ```
-from qoolqit.execution import BackendType, LocalEmulator
+from qoolqit.execution import LocalEmulator
 
-emulator = LocalEmulator(backend_type=BackendType.QutipBackendV2)
+emulator = LocalEmulator(backend_type="emu_sv")
 ```
 
 ### 4\. Inspect results
@@ -132,10 +132,10 @@ Replace `USERNAME`, `PASSWORD` and `PROJECT_ID` with your own values. Avoid hard
 `RemoteEmulator` uses `RemoteEmuFreeBackend` by default, which is free for all Pasqal Cloud accounts and needs no credits. `run()` submits the program and returns a `Job` without waiting for the results.
 
 ```
-from qoolqit.execution import BackendType, RemoteEmulator
+from qoolqit.execution import RemoteEmulator
 
 remote_emulator = RemoteEmulator(
-    backend_type=BackendType.RemoteEmuFreeBackend,
+    backend_type="qutip",
     connection=connection,
     num_shots=1000,
 )
@@ -144,7 +144,7 @@ job = remote_emulator.run(program)
 
 `RemoteEmulator` accepts the following arguments:
 
-- `backend_type`: `RemoteEmuFreeBackend` (default), `RemoteSVBackend` or `RemoteMPSBackend`. Availability depends on your provider.
+- `backend_type`: `"qutip"` (default, `RemoteEmuFreeBackend`), `"emu_sv"` (`RemoteSVBackend`) or `"emu_mps"` (`RemoteMPSBackend`), or a backend type. Availability depends on your provider.
 - `emulation_config`: same as for local emulators. See [Emulation configuration](<https://pasqal-io.github.io/qoolqit/main/fundamentals/execution/execution/index.md#emulation-configuration>).
 - `num_shots`: number of bitstring samples to collect.
 

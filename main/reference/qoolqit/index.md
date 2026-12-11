@@ -2597,7 +2597,7 @@ Using numpy arrays as coordinates:
 >>> reg = Register({"a": np.array([0.0, 0.0]), "b": np.array([1.0, 0.0])})
 ```
 
-Using torch tensors as coordinates:
+Using torch tensors as coordinates (requires torch, e.g. `pip install "qoolqit[extras]"`):
 
 ```
 >>> import torch

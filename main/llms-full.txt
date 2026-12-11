@@ -599,16 +599,16 @@ results = job.results()
 
 `LocalEmulator` supports several [Pasqal emulators](<https://docs.pasqal.com/qpu-emulators/emulators/>):
 
-- `QutipBackendV2` (default): based on QuTiP, best for up to \~15 qubits.
-- `SVBackend`: PyTorch-based state-vector emulator, best for up to \~25 qubits. Requires the [`emu-sv`](<https://docs.pasqal.com/qpu-emulators/emusv/>) package.
-- `MPSBackend`: PyTorch-based Matrix Product State emulator, best for 25 to \~80 qubits. Requires the [`emu-mps`](<https://docs.pasqal.com/qpu-emulators/emumps/>) package.
+- `"qutip"` (default, `QutipBackendV2`): based on QuTiP, best for up to \~15 qubits.
+- `"emu_sv"` (`SVBackend`): PyTorch-based state-vector emulator, best for up to \~25 qubits. Requires the [`emu-sv`](<https://docs.pasqal.com/qpu-emulators/emusv/>) package.
+- `"emu_mps"` (`MPSBackend`): PyTorch-based Matrix Product State emulator, best for 25 to \~80 qubits. Requires the [`emu-mps`](<https://docs.pasqal.com/qpu-emulators/emumps/>) package.
 
-Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`:
+Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`, by name or by backend type (e.g. `BackendType.SVBackend`):
 
 ```
-from qoolqit.execution import BackendType, LocalEmulator
+from qoolqit.execution import LocalEmulator
 
-emulator = LocalEmulator(backend_type=BackendType.QutipBackendV2)
+emulator = LocalEmulator(backend_type="emu_sv")
 ```
 
 ### 4\. Inspect results
@@ -661,10 +661,10 @@ Replace `USERNAME`, `PASSWORD` and `PROJECT_ID` with your own values. Avoid hard
 `RemoteEmulator` uses `RemoteEmuFreeBackend` by default, which is free for all Pasqal Cloud accounts and needs no credits. `run()` submits the program and returns a `Job` without waiting for the results.
 
 ```
-from qoolqit.execution import BackendType, RemoteEmulator
+from qoolqit.execution import RemoteEmulator
 
 remote_emulator = RemoteEmulator(
-    backend_type=BackendType.RemoteEmuFreeBackend,
+    backend_type="qutip",
     connection=connection,
     num_shots=1000,
 )
@@ -673,7 +673,7 @@ job = remote_emulator.run(program)
 
 `RemoteEmulator` accepts the following arguments:
 
-- `backend_type`: `RemoteEmuFreeBackend` (default), `RemoteSVBackend` or `RemoteMPSBackend`. Availability depends on your provider.
+- `backend_type`: `"qutip"` (default, `RemoteEmuFreeBackend`), `"emu_sv"` (`RemoteSVBackend`) or `"emu_mps"` (`RemoteMPSBackend`), or a backend type. Availability depends on your provider.
 - `emulation_config`: same as for local emulators. See [Emulation configuration](<https://pasqal-io.github.io/qoolqit/main/fundamentals/execution/execution/index.md#emulation-configuration>).
 - `num_shots`: number of bitstring samples to collect.
 
@@ -810,7 +810,12 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+
+
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
+
+
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -820,7 +825,6 @@ FRESNEL:
 
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1264,12 +1268,12 @@ print(A)
 ```
 
 ```
-[[0.97553759 0.98635977 1.50748989 0.7578502  0.95797299 0.95456613]
- [0.98635977 1.06766081 0.72528175 1.00015572 0.35803049 1.76379152]
- [1.50748989 0.72528175 0.47225019 0.21214963 1.8010497  1.18959293]
- [0.7578502  1.00015572 0.21214963 1.37593682 1.0486197  0.31997948]
- [0.95797299 0.35803049 1.8010497  1.0486197  1.28684808 1.27064556]
- [0.95456613 1.76379152 1.18959293 0.31997948 1.27064556 0.2836641 ]]
+[[0.78482846 0.74539954 0.89554195 0.32045321 1.25693392 0.65961303]
+ [0.74539954 1.47583149 1.34113797 1.36299493 0.31277362 0.47610971]
+ [0.89554195 1.34113797 1.40764438 0.95621759 0.90717201 0.94290882]
+ [0.32045321 1.36299493 0.95621759 0.5489355  1.69276198 0.97618124]
+ [1.25693392 0.31277362 0.90717201 1.69276198 0.14496221 0.7002593 ]
+ [0.65961303 0.47610971 0.94290882 0.97618124 0.7002593  0.95655148]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1306,8 +1310,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0122', '0.0178', '0.0229', '0.0301', '0.0331', '0.0495', '0.3775', '0.7414', '0.9902', '0.9922', '1.0457', '1.2040', '1.2835', '1.7665', '1.8015']
-['0.2121', '0.3200', '0.3580', '0.7253', '0.7579', '0.9546', '0.9580', '0.9864', '1.0002', '1.0486', '1.1896', '1.2706', '1.5075', '1.7638', '1.8010']
+['0.0128', '0.0165', '0.0202', '0.0223', '0.0255', '0.0460', '0.3062', '0.5130', '0.6792', '0.7182', '0.7650', '0.9361', '0.9910', '1.3575', '1.7034']
+['0.3128', '0.3205', '0.4761', '0.6596', '0.7003', '0.7454', '0.8955', '0.9072', '0.9429', '0.9562', '0.9762', '1.2569', '1.3411', '1.3630', '1.6928']
 ```
 
 ### Spring-layout embedder
@@ -1536,16 +1540,16 @@ While the snippet above provides the basic way to run a quantum program, we will
 
 The `LocalEmulator` allows you to emulate the program run on different backends provided by Pasqal:
 
-- `QutipBackendV2`: Based on Qutip, runs programs with up to \~12 qubits and returns qutip objects in the results (default).
-- `SVBackend`: PyTorch based state vectors and sparse matrices emulator. Runs programs with up to \~25 qubits and returns torch objects in the results. Requires installing the `emu-sv` package (see the [emu-sv documentation](<https://docs.pasqal.com/emulationtools/emusv/>))
-- `MPSBackend`: PyTorch based emulator using Matrix Product States (MPS). Runs programs with up to \~80 qubits and returns torch objects in the results. Requires installing the `emu-mps` package (see the [emu-mps documentation](<https://docs.pasqal.com/emulationtools/emumps/>)).
+- `"qutip"` (`QutipBackendV2`): Based on Qutip, runs programs with up to \~12 qubits and returns qutip objects in the results (default).
+- `"emu_sv"` (`SVBackend`): PyTorch based state vectors and sparse matrices emulator. Runs programs with up to \~25 qubits and returns torch objects in the results. Requires installing the `emu-sv` package (see the [emu-sv documentation](<https://docs.pasqal.com/emulationtools/emusv/>))
+- `"emu_mps"` (`MPSBackend`): PyTorch based emulator using Matrix Product States (MPS). Runs programs with up to \~80 qubits and returns torch objects in the results. Requires installing the `emu-mps` package (see the [emu-mps documentation](<https://docs.pasqal.com/emulationtools/emumps/>)).
 
-To use a particular backend it is sufficient to specify it through the `backend_type` argument:
+`emu-sv` and `emu-mps` are installed with `pip install "qoolqit[extras]"`. To use a particular backend it is sufficient to specify it through the `backend_type` argument, by name or by backend type (e.g. `BackendType.QutipBackendV2`):
 
 ```
-from qoolqit.execution import BackendType, LocalEmulator
+from qoolqit.execution import LocalEmulator
 
-emulator = LocalEmulator(backend_type=BackendType.QutipBackendV2)
+emulator = LocalEmulator(backend_type="qutip")
 ```
 
 ### Handling local results
@@ -1572,14 +1576,14 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 797,
-         '011': 74,
-         '110': 59,
-         '101': 54,
-         '100': 5,
+Counter({'111': 819,
+         '110': 57,
+         '101': 56,
+         '011': 46,
+         '001': 8,
+         '100': 8,
          '010': 5,
-         '001': 4,
-         '000': 2})
+         '000': 1})
 ```
 
 ### Emulation configuration
@@ -1665,13 +1669,12 @@ remote_emulator = RemoteEmulator(connection=connection)
 
 The `RemoteEmulator` supports the equivalent remote version of the above-mentioned backends, respectively `RemoteEmuFreeBackend` (default), `RemoteSVBackend` and `RemoteMPSBackend`. Depending on your provider, however, some emulator backends might not be available to use.
 
-As before, also `RemoteEmulator` can be instantiated with: - `backend_type`: remote counterpart of local backends, namely `RemoteEmuFreeBackend` (default), `RemoteSVBackend`, `RemoteMPSBackend`. - `emulation_config`: same as local emulators. See [Emulation configuration](<#emulation-configuration>). - `num_shots`: same as local emulators.
+As before, also `RemoteEmulator` can be instantiated with: - `backend_type`: remote counterpart of local backends, with the same names: `"qutip"` (`RemoteEmuFreeBackend`, default), `"emu_sv"` (`RemoteSVBackend`), `"emu_mps"` (`RemoteMPSBackend`). - `emulation_config`: same as local emulators. See [Emulation configuration](<#emulation-configuration>). - `num_shots`: same as local emulators.
 
 As an example, below, we specify to emulate the program with the `RemoteEmuFreeBackend` and a custom `EmulationConfig`:
 
 ```
 from qoolqit.execution import (
-    BackendType,
     EmulationConfig,
     Occupation,
     RemoteEmulator,
@@ -1684,7 +1687,7 @@ emulation_config = EmulationConfig(observables=observables, with_modulation=True
 
 # initialize the remote emulator with the custom configuration and num_shots
 remote_emulator = RemoteEmulator(
-    backend_type=BackendType.RemoteEmuFreeBackend,
+    backend_type="qutip",
     connection=connection,
     emulation_config=emulation_config,
     num_shots=1000,
@@ -3023,7 +3026,7 @@ print(
 
 ```
 Ideal: Counter({'00': 1000})
-Noisy: Counter({'00': 55361, '10': 4394, '01': 4087, '11': 158})
+Noisy: Counter({'00': 54024, '10': 5061, '01': 4710, '11': 205})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3985,7 +3988,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 81.00%
+P(0110) = 80.60%
 ```
 
 png
@@ -4223,7 +4226,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 188, '01011': 164, '00110': 96, '10000': 89, '01001': 82, '00101': 73, '01010': 71, '10010': 54, '10001': 48, '00011': 37, '01000': 35, '00100': 31, '10011': 14, '00010': 8, '00001': 8, '01111': 1, '10100': 1})
+Counter({'00111': 169, '01011': 159, '01001': 88, '00110': 84, '10000': 83, '01010': 81, '00101': 77, '10001': 51, '00100': 46, '10010': 45, '00011': 40, '01000': 32, '10011': 18, '00001': 13, '00010': 12, '01100': 2})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -6808,9 +6811,20 @@ Functions:
 
 Attributes:
 
+- **`EmulatorName`** –
+
+  Names of the emulators, accepted as `backend_type` by
 - **`JobStatus`** (`TypeAlias`) –
 
   Alias for :class:`~pulser.backend.remote.JobStatus`.
+
+### EmulatorName
+
+```
+EmulatorName = Literal['qutip', 'emu_sv', 'emu_mps']
+```
+
+Names of the emulators, accepted as `backend_type` by [`LocalEmulator`](<https://pasqal-io.github.io/qoolqit/main/reference/execution/index.md#qoolqit.execution.LocalEmulator> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">LocalEmulator</span>") and [`RemoteEmulator`](<https://pasqal-io.github.io/qoolqit/main/reference/execution/index.md#qoolqit.execution.RemoteEmulator> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">RemoteEmulator</span>").
 
 ### JobStatus
 
@@ -8145,7 +8159,8 @@ Raises:
 ```
 LocalEmulator(
     *,
-    backend_type: type[EmulatorBackend] = QutipBackendV2,
+    backend_type: type[EmulatorBackend]
+    | EmulatorName = "qutip",
     emulation_config: EmulationConfig | None = None,
     num_shots: int | None = None,
 )
@@ -8155,9 +8170,15 @@ Run QoolQit `QuantumProgram`s on Pasqal local emulator backends.
 
 Parameters:
 
-- **`backend_type`** (`type[EmulatorBackend]`, default: `QutipBackendV2` ) –
+- **`backend_type`** (`type[EmulatorBackend] | EmulatorName`, default: `'qutip'` ) –
 
-  backend type. Must be a subtype of `pulser.backend.EmulatorBackend`.
+  emulator name, or backend type, subtype of `pulser.backend.EmulatorBackend`. `"emu_sv"` and `"emu_mps"` require `pip install "qoolqit[extras]"`.
+
+  | `backend_type` | Pulser backend |
+  | --- | --- |
+  | `"qutip"` | `QutipBackendV2` |
+  | `"emu_sv"` | `SVBackend` |
+  | `"emu_mps"` | `MPSBackend` |
 - **`emulation_config`** (`EmulationConfig | None`, default: `None` ) –
 
   optional emulation config. If None, [`default_emulation_config`](<https://pasqal-io.github.io/qoolqit/main/reference/execution/index.md#qoolqit.execution.LocalEmulator.default_emulation_config> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-method\"></code>            <span class=\"doc doc-object-name doc-function-name\">default_emulation_config</span>") is used.
@@ -8168,8 +8189,8 @@ Parameters:
 Examples:
 
 ```
-from qoolqit.execution import LocalEmulator, BackendType
-backend = LocalEmulator(backend_type=BackendType.QutipBackendV2)
+from qoolqit.execution import LocalEmulator
+backend = LocalEmulator(backend_type="qutip")
 job = backend.run(program)
 results = job.results()
 ```
@@ -8529,9 +8550,8 @@ Raises:
 ```
 RemoteEmulator(
     *,
-    backend_type: type[
-        RemoteEmulatorBackend
-    ] = RemoteEmuFreeBackend,
+    backend_type: type[RemoteBackend]
+    | EmulatorName = "qutip",
     connection: RemoteConnection,
     emulation_config: EmulationConfig | None = None,
     num_shots: int | None = None,
@@ -8544,9 +8564,15 @@ Works like [`LocalEmulator`](<https://pasqal-io.github.io/qoolqit/main/reference
 
 Parameters:
 
-- **`backend_type`** (`type[RemoteEmulatorBackend]`, default: `RemoteEmuFreeBackend` ) –
+- **`backend_type`** (`type[RemoteBackend] | EmulatorName`, default: `'qutip'` ) –
 
-  backend type. Must be a subtype of `pasqal_cloud.backends.RemoteEmulatorBackend`.
+  emulator name, or backend type, subtype of both `pulser.backend.remote.RemoteBackend` and `pulser.backend.EmulatorBackend`. Names resolve to the Pasqal Cloud backends:
+
+  | `backend_type` | Pulser backend |
+  | --- | --- |
+  | `"qutip"` | `RemoteEmuFreeBackend` |
+  | `"emu_sv"` | `RemoteSVBackend` |
+  | `"emu_mps"` | `RemoteMPSBackend` |
 - **`connection`** (`RemoteConnection`) –
 
   connection to execute the program on remote backends.
@@ -8561,11 +8587,9 @@ Examples:
 
 ```
 from pasqal_cloud import PasqalCloudConnection
-from qoolqit.execution import RemoteEmulator, BackendType
+from qoolqit.execution import RemoteEmulator
 connection = PasqalCloudConnection(username=..., password=..., project_id=...)
-backend = RemoteEmulator(
-    backend_type=BackendType.RemoteEmuFreeBackend, connection=connection
-)
+backend = RemoteEmulator(backend_type="qutip", connection=connection)
 job = backend.run(program)
 ```
 
@@ -9940,7 +9964,7 @@ Raises:
 
 - `ImportError` –
 
-  if `torch_geometric` is not installed.
+  if `torch` or `torch_geometric` is not installed.
 - `TypeError` –
 
   if `data` is not a `torch_geometric.data.Data` instance, or if a weight attribute is not a `torch.Tensor`.
@@ -10246,7 +10270,7 @@ Raises:
 
 - `ImportError` –
 
-  if `torch_geometric` is not installed.
+  if `torch` or `torch_geometric` is not installed.
 
 #### triangular
 
@@ -13338,7 +13362,7 @@ Using numpy arrays as coordinates:
 >>> reg = Register({"a": np.array([0.0, 0.0]), "b": np.array([1.0, 0.0])})
 ```
 
-Using torch tensors as coordinates:
+Using torch tensors as coordinates (requires torch, e.g. `pip install "qoolqit[extras]"`):
 
 ```
 >>> import torch
@@ -13856,7 +13880,7 @@ Using numpy arrays as coordinates:
 >>> reg = Register({"a": np.array([0.0, 0.0]), "b": np.array([1.0, 0.0])})
 ```
 
-Using torch tensors as coordinates:
+Using torch tensors as coordinates (requires torch, e.g. `pip install "qoolqit[extras]"`):
 
 ```
 >>> import torch

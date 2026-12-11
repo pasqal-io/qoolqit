@@ -2340,14 +2340,14 @@ Emulating locally will only return completed jobs, as opposed to remote emulator
 <h3 id="backend-types">Backend Types</h3>
 <p>The <code>LocalEmulator</code> allows you to emulate the program run on different backends provided by Pasqal:</p>
 <ul>
-<li><code>QutipBackendV2</code>: Based on Qutip, runs programs with up to ~12 qubits and returns qutip objects in the results (default).</li>
-<li><code>SVBackend</code>: PyTorch based state vectors and sparse matrices emulator. Runs programs with up to ~25 qubits and returns torch objects in the results. Requires installing the <code>emu-sv</code> package (see the <a href="https://docs.pasqal.com/emulationtools/emusv/">emu-sv documentation</a>)</li>
-<li><code>MPSBackend</code>: PyTorch based emulator using Matrix Product States (MPS). Runs programs with up to ~80 qubits and returns torch objects in the results. Requires installing the <code>emu-mps</code> package (see the <a href="https://docs.pasqal.com/emulationtools/emumps/">emu-mps documentation</a>).</li>
+<li><code>"qutip"</code> (<code>QutipBackendV2</code>): Based on Qutip, runs programs with up to ~12 qubits and returns qutip objects in the results (default).</li>
+<li><code>"emu_sv"</code> (<code>SVBackend</code>): PyTorch based state vectors and sparse matrices emulator. Runs programs with up to ~25 qubits and returns torch objects in the results. Requires installing the <code>emu-sv</code> package (see the <a href="https://docs.pasqal.com/emulationtools/emusv/">emu-sv documentation</a>)</li>
+<li><code>"emu_mps"</code> (<code>MPSBackend</code>): PyTorch based emulator using Matrix Product States (MPS). Runs programs with up to ~80 qubits and returns torch objects in the results. Requires installing the <code>emu-mps</code> package (see the <a href="https://docs.pasqal.com/emulationtools/emumps/">emu-mps documentation</a>).</li>
 </ul>
-<p>To use a particular backend it is sufficient to specify it through the <code>backend_type</code> argument:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.execution</span><span class="w"> </span><span class="kn">import</span> <span class="n">BackendType</span><span class="p">,</span> <span class="n">LocalEmulator</span>
+<p><code>emu-sv</code> and <code>emu-mps</code> are installed with <code>pip install "qoolqit[extras]"</code>. To use a particular backend it is sufficient to specify it through the <code>backend_type</code> argument, by name or by backend type (e.g. <code>BackendType.QutipBackendV2</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.execution</span><span class="w"> </span><span class="kn">import</span> <span class="n">LocalEmulator</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">emulator</span> <span class="o">=</span> <span class="n">LocalEmulator</span><span class="p">(</span><span class="n">backend_type</span><span class="o">=</span><span class="n">BackendType</span><span class="o">.</span><span class="n">QutipBackendV2</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">emulator</span> <span class="o">=</span> <span class="n">LocalEmulator</span><span class="p">(</span><span class="n">backend_type</span><span class="o">=</span><span class="s2">"qutip"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="handling-local-results">Handling local results</h3>
 <p>The call <code>emulator.run(program)</code> will return a <code>Job</code> object type. 
@@ -2363,14 +2363,14 @@ All execution methods (<code>LocalEmulator.run()</code>, <code>RemoteEmulator.ru
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">final_bitstrings</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">final_bitstrings</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">final_bitstrings</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">Counter</span><span class="p">({</span><span class="s1">'111'</span><span class="p">:</span> <span class="mi">797</span><span class="p">,</span>
-         <span class="s1">'011'</span><span class="p">:</span> <span class="mi">74</span><span class="p">,</span>
-         <span class="s1">'110'</span><span class="p">:</span> <span class="mi">59</span><span class="p">,</span>
-         <span class="s1">'101'</span><span class="p">:</span> <span class="mi">54</span><span class="p">,</span>
-         <span class="s1">'100'</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+<div class="highlight"><pre><span></span><code><span class="n">Counter</span><span class="p">({</span><span class="s1">'111'</span><span class="p">:</span> <span class="mi">819</span><span class="p">,</span>
+         <span class="s1">'110'</span><span class="p">:</span> <span class="mi">57</span><span class="p">,</span>
+         <span class="s1">'101'</span><span class="p">:</span> <span class="mi">56</span><span class="p">,</span>
+         <span class="s1">'011'</span><span class="p">:</span> <span class="mi">46</span><span class="p">,</span>
+         <span class="s1">'001'</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span>
+         <span class="s1">'100'</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span>
          <span class="s1">'010'</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
-         <span class="s1">'001'</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
-         <span class="s1">'000'</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span>
+         <span class="s1">'000'</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
 </code></pre></div>
 <h3 id="emulation-configuration">Emulation configuration</h3>
 <p>Here we discuss how to fully configure emulator backends to exploit all their possibilities.
@@ -2464,29 +2464,28 @@ Again, for more information about Pasqal Cloud and other providers, please refer
 <p>The <code>RemoteEmulator</code> supports the equivalent remote version of the above-mentioned backends, respectively <code>RemoteEmuFreeBackend</code> (default), <code>RemoteSVBackend</code> and <code>RemoteMPSBackend</code>.
 Depending on your provider, however, some emulator backends might not be available to use.</p>
 <p>As before, also <code>RemoteEmulator</code> can be instantiated with:
-- <code>backend_type</code>: remote counterpart of local backends, namely <code>RemoteEmuFreeBackend</code> (default), <code>RemoteSVBackend</code>, <code>RemoteMPSBackend</code>.
+- <code>backend_type</code>: remote counterpart of local backends, with the same names: <code>"qutip"</code> (<code>RemoteEmuFreeBackend</code>, default), <code>"emu_sv"</code> (<code>RemoteSVBackend</code>), <code>"emu_mps"</code> (<code>RemoteMPSBackend</code>).
 - <code>emulation_config</code>: same as local emulators. See <a href="#emulation-configuration">Emulation configuration</a>.
 - <code>num_shots</code>: same as local emulators.</p>
 <p>As an example, below, we specify to emulate the program with the <code>RemoteEmuFreeBackend</code> and a custom <code>EmulationConfig</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.execution</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">BackendType</span><span class="p">,</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="n">EmulationConfig</span><span class="p">,</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="n">Occupation</span><span class="p">,</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="n">RemoteEmulator</span><span class="p">,</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">)</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># define the observables to be evaluated at the specified times</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="n">observables</span> <span class="o">=</span> <span class="p">(</span><span class="n">Occupation</span><span class="p">(</span><span class="n">evaluation_times</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),)</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># emulation configuration to add observables and include hardware modulation</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="n">emulation_config</span> <span class="o">=</span> <span class="n">EmulationConfig</span><span class="p">(</span><span class="n">observables</span><span class="o">=</span><span class="n">observables</span><span class="p">,</span> <span class="n">with_modulation</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># initialize the remote emulator with the custom configuration and num_shots</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="n">remote_emulator</span> <span class="o">=</span> <span class="n">RemoteEmulator</span><span class="p">(</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    <span class="n">backend_type</span><span class="o">=</span><span class="n">BackendType</span><span class="o">.</span><span class="n">RemoteEmuFreeBackend</span><span class="p">,</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    <span class="n">connection</span><span class="o">=</span><span class="n">connection</span><span class="p">,</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>    <span class="n">emulation_config</span><span class="o">=</span><span class="n">emulation_config</span><span class="p">,</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>    <span class="n">num_shots</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="p">)</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">EmulationConfig</span><span class="p">,</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="n">Occupation</span><span class="p">,</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="n">RemoteEmulator</span><span class="p">,</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="p">)</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># define the observables to be evaluated at the specified times</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">observables</span> <span class="o">=</span> <span class="p">(</span><span class="n">Occupation</span><span class="p">(</span><span class="n">evaluation_times</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]),)</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># emulation configuration to add observables and include hardware modulation</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="n">emulation_config</span> <span class="o">=</span> <span class="n">EmulationConfig</span><span class="p">(</span><span class="n">observables</span><span class="o">=</span><span class="n">observables</span><span class="p">,</span> <span class="n">with_modulation</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># initialize the remote emulator with the custom configuration and num_shots</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="n">remote_emulator</span> <span class="o">=</span> <span class="n">RemoteEmulator</span><span class="p">(</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="n">backend_type</span><span class="o">=</span><span class="s2">"qutip"</span><span class="p">,</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>    <span class="n">connection</span><span class="o">=</span><span class="n">connection</span><span class="p">,</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    <span class="n">emulation_config</span><span class="o">=</span><span class="n">emulation_config</span><span class="p">,</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>    <span class="n">num_shots</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="p">)</span>
 </code></pre></div>
 <h3 id="handling-remote-results-job-and-status-management">Handling remote results: job and status management</h3>
 <p>Remote emulators and QPUs both have a <code>run()</code> method that will return a job handler.</p>
