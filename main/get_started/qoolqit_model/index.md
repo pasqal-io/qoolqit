@@ -10,11 +10,15 @@ On this page, you will learn about:
 
 In Rydberg neutral-atom systems, atoms interact through a combination of **distance-dependent interactions** and **laser-driven controls**, as described by the following dimensionless Hamiltonian:
 
-\\\[ \\tilde{H}(\\tilde{t}) = \\underbrace{\\sum\_{i\<j} \\tilde{J}\_{ij}\\,\\hat{n}\_i \\hat{n}\_j}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\tilde{\\Omega}(\\tilde{t})}{2} \\left( \\cos(\\phi) \\hat{\\sigma}^x\_i - \\sin(\\phi)\\hat{\\sigma}^y\_i \\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left( \\tilde{\\delta}(\\tilde{t}) + \\epsilon\_i\\,\\tilde{\\Delta}(\\tilde{t}) \\right) \\hat{n}\_i}\_{\\text{detuning}}. \\\]
+\\\[ \\tilde{H}(\\tilde{t}) = \\underbrace{\\sum\_{i\<j} \\tilde{J}\_{ij}\\,\\hat{n}\_i \\hat{n}\_j}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\tilde{\\Omega}(\\tilde{t})}{2} \\left( \\cos(\\phi) \\hat{\\sigma}^x\_i + \\sin(\\phi)\\hat{\\sigma}^y\_i \\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left( \\tilde{\\delta}(\\tilde{t}) + \\epsilon\_i\\,\\tilde{\\Delta}(\\tilde{t}) \\right) \\hat{n}\_i}\_{\\text{detuning}}. \\\]
 
-Here, \\(\\hat{n}\_i = \\frac{1}{2}(1 + \\hat{\\sigma}^z\_i)\\) is the Rydberg occupation operator of atom \\(i\\) (measuring how much of the Rydberg state is excited), and the \\(\\hat{\\sigma}^{x,y,z}\_i\\) are the Pauli operators:
+Here, the \\(\\hat{\\sigma}^{x,y,z}\_i\\) are the Pauli operators of atom \\(i\\) in the basis \\(\\{|g\\rangle, |r\\rangle\\}\\), with the ground state \\(|g\\rangle \\equiv |0\\rangle\\) and the Rydberg state \\(|r\\rangle \\equiv |1\\rangle\\):
 
-\\\[ \\sigma^x=\\begin{pmatrix} 0 & 1 \\\\ 1 & 0\\end{pmatrix}, \\qquad \\sigma^y=\\begin{pmatrix} 0 & -i \\\\ i & 0\\end{pmatrix}, \\qquad \\sigma^z=\\begin{pmatrix} 1 & 0 \\\\ 0 & -1\\end{pmatrix}. \\\]
+\\\[ \\hat{\\sigma}^x=\\begin{pmatrix} 0 & 1 \\\\ 1 & 0\\end{pmatrix}, \\qquad \\hat{\\sigma}^y=\\begin{pmatrix} 0 & -i \\\\ i & 0\\end{pmatrix}, \\qquad \\hat{\\sigma}^z=\\begin{pmatrix} 1 & 0 \\\\ 0 & -1\\end{pmatrix} = |g\\rangle\\langle g| - |r\\rangle\\langle r|, \\\]
+
+and \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i) = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation operator of atom \\(i\\). With this convention, the drive term of one atom is \\(\\frac{\\tilde{\\Omega}}{2}\\left(e^{i\\phi}|r\\rangle\\langle g| + e^{-i\\phi}|g\\rangle\\langle r|\\right)\\). The drive couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms, and its phase \\(\\phi\\) sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which it rotates each atom. The detuning has a global part \\(\\tilde{\\delta}\\) and an optional local part \\(\\epsilon\_i\\tilde{\\Delta}\\). The local part has a time dependence \\(\\tilde{\\Delta}(\\tilde{t}) \\leq 0\\) common to all atoms and a spatial pattern fixed by the weights \\(\\epsilon\_i \\in \[0, 1\]\\), so it can only lower the detuning.
+
+The evolution starts from \\(|0\\rangle^{\\otimes N}\\), with all \\(N\\) atoms in the ground state. At the end, all atoms are measured in the computational basis, and each run returns a bitstring \\(x = x\_0 x\_1 \\dots x\_{N-1}\\), with \\(x\_i \\in \\{0, 1\\}\\) the outcome of the \\(i\\)-th atom of the register.
 
 The following table summarizes the dimensionless parameters defining the Hamiltonian and their allowed ranges. Collectively, these parameters define a **quantum program**, which fully specifies the time-dependent Hamiltonian introduced above.
 
@@ -28,6 +32,14 @@ The following table summarizes the dimensionless parameters defining the Hamilto
 | \\(\\tilde{\\Delta}(\\tilde{t})\\) | Additional global time-dependent drive's detuning | \\(\\leq 0\\) |
 | \\(\\epsilon\_i\\) | Local detuning weight for atom \\(i\\) to locally modulate \\(\\tilde{\\Delta}\\) | \\(\[0,\\,1\]\\) |
 | \\(\\tilde{t}\\) | Dimensionless time | \\(\> 0\\) |
+
+### Ising form
+
+With \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i)\\) and \\(\\phi = 0\\), the Hamiltonian takes the form of an Ising model in a transverse and a longitudinal field:
+
+\\\[ \\tilde{H} = \\sum\_{i\<j} \\frac{\\tilde{J}\_{ij}}{4}\\, \\hat{\\sigma}^z\_i \\hat{\\sigma}^z\_j + \\frac{\\tilde{\\Omega}}{2} \\sum\_i \\hat{\\sigma}^x\_i + \\frac{1}{2} \\sum\_i \\Big\[ \\tilde{\\delta}\_i - \\frac{1}{2} \\sum\_{j \\neq i} \\tilde{J}\_{ij} \\Big\] \\hat{\\sigma}^z\_i + \\text{const}, \\\]
+
+where \\(\\tilde{\\delta}\_i = \\tilde{\\delta} + \\epsilon\_i \\tilde{\\Delta}\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} \\tilde{J}\_{ij}\\), so atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/main/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
 ### Interaction reference
 
@@ -66,6 +78,8 @@ Since the drive's amplitude \\(\\tilde{\\Omega}\\) is expressed relative to the 
 | Balanced | \\(\\tilde{\\Omega} \\sim \\tilde J\_{\\text{max}}\\) | Controls and interactions compete |
 | Weak drive | \\(\\tilde{\\Omega} \\ll \\tilde J\_{\\text{max}}\\) | Interactions dominate; blockade and correlation effects are strong |
 
+The same comparison holds for each pair of atoms: a pair \\((i, j)\\) is blockaded when \\(\\tilde{\\Omega} \\ll \\tilde{J}\_{ij}\\), that is, when it is well inside the [blockade radius](<https://pasqal-io.github.io/qoolqit/main/get_started/atoms_as_qubits/index.md#blockaded-or-not-distance-against-drive>) \\(\\tilde{r}\_b = \\tilde{\\Omega}^{-1/6}\\). In a generic register, different pairs can be in different regimes at the same time.
+
 ### Time regimes
 
 In an interacting many-body system, time can be naturally measured relative to the timescale on which interactions generate correlations. Roughly speaking, a time \\(\\tilde{t} \\sim 1/\\tilde J\_{\\text{max}}\\) is enough for nearest-neighbor sites to begin developing correlations. More generally, \\(\\tilde{t} \\sim n/\\tilde J\_{\\text{max}}\\) can be interpreted as the timescale on which correlations may have propagated over a distance of order \\(n\\) lattice spacings.
@@ -75,6 +89,8 @@ In an interacting many-body system, time can be naturally measured relative to t
 | Short time | \\(\\tilde{t} \\ll 1/\\tilde J\_{\\text{max}}\\) | Evolution is too brief for interactions to significantly build up correlations |
 | Intermediate time | \\(\\tilde{t} \\sim 1/\\tilde J\_{\\text{max}}\\) | Interactions begin to visibly affect the dynamics; nearest-neighbor correlations can emerge |
 | Long time | \\(\\tilde{t} \\gg 1/\\tilde J\_{\\text{max}}\\) | Correlations and many-body interaction effects have had time to spread across the system |
+
+Similarly, a pair \\((i, j)\\) becomes correlated once \\(\\tilde{t} \\gtrsim 1/\\tilde{J}\_{ij}\\) and the drive has had time to excite it, \\(\\tilde{t} \\gtrsim 1/\\tilde{\\Omega}\\). The closest pairs are correlated first, and distant atoms later, mostly through chains of close neighbors rather than through their weak direct interaction.
 
 Next we will discuss the compilation, the crucial step to translate a QoolQit dimensionless program to a sequence of operations that can be realized on a real neutral-atom-based QPU.
 
@@ -99,14 +115,14 @@ As anticipated, the choice of device sets the reference interaction energy. Cons
 
 This section describes how QoolQit's dimensionless formulation connects to real physical quantities, precisely defining the reference interaction energy. In physical units, the Rydberg Hamiltonian reads:
 
-\\\[ H(t) = \\underbrace{\\sum\_{i\<j} \\frac{C\_6}{r\_{ij}^{6}} \\hat{n}\_{i} \\hat{n}\_{j}}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\Omega(t)}{2}\\left(\\cos(\\phi)\\,\\hat{\\sigma}\_{i}^{x} - \\sin(\\phi)\\,\\hat{\\sigma}\_{i}^{y}\\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left(\\delta(t) + \\epsilon\_i\\Delta(t)\\right)\\hat{n}\_{i}}\_{\\text{detuning}}. \\\]
+\\\[ H(t) = \\underbrace{\\sum\_{i\<j} \\frac{C\_6}{r\_{ij}^{6}} \\hat{n}\_{i} \\hat{n}\_{j}}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\Omega(t)}{2}\\left(\\cos(\\phi)\\,\\hat{\\sigma}\_{i}^{x} + \\sin(\\phi)\\,\\hat{\\sigma}\_{i}^{y}\\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left(\\delta(t) + \\epsilon\_i\\Delta(t)\\right)\\hat{n}\_{i}}\_{\\text{detuning}}. \\\]
 
 | Symbol | Description | units |
 | --- | --- | --- |
 | \\(C\_6(n)\\) | Interaction coefficient for Rydberg level \\(n\\). Also depends on the atomic species. | \\(\\mathrm{rad/\\mu s}\\times\\mu\\mathrm{m}^6\\) |
 | \\(r\_{ij}\\) | Physical distance between atom sites \\(i\\) and \\(j\\). | \\(\\mu\\mathrm{m}\\) |
 | \\(\\Omega(t)\\), \\(\\delta(t)\\), \\(\\Delta(t)\\) | Physical drive parameters. | \\(\\mathrm{rad/\\mu s}\\) |
-| \\(t\\) | Physical time. | \\(\\mathrm{ns}\\) |
+| \\(t\\) | Physical time. | \\(\\mu\\mathrm{s}\\) |
 
 Every neutral-atom device is characterized by a minimum allowed atom separation \\(r\_{\\text{min}}^{d}\\), determined by hardware constraints. This minimum spacing corresponds to the largest pairwise interaction the device can produce:
 
@@ -120,10 +136,10 @@ Every neutral-atom device is characterized by a minimum allowed atom separation 
 
 QoolQit takes this \\(J\_{\\text{max}}^{d}\\) as the **reference energy scale** for adimensionalization, and the corresponding minimum spacing as the reference distance.
 
-All Hamiltonian parameters are expressed relative to this fixed scale:
+All Hamiltonian parameters, and the time, are expressed relative to this fixed scale:
 
 \\\[ \\tilde{r}\_{ij} = \\frac{r\_{ij}}{r\_{\\text{min}}^{d}}, \\qquad \\tilde{J}\_{ij} = \\frac{1}{\\tilde{r}\_{ij}^6} = \\frac{C\_6/r\_{ij}^6}{J\_{\\text{max}}^{d}}, \\\]
 
-\\\[ \\tilde{\\Omega} = \\frac{\\Omega}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\delta} = \\frac{\\delta}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\Delta} = \\frac{\\Delta}{J\_{\\text{max}}^{d}}. \\\]
+\\\[ \\tilde{\\Omega} = \\frac{\\Omega}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\delta} = \\frac{\\delta}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\Delta} = \\frac{\\Delta}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{t} = J\_{\\text{max}}^{d}\\, t. \\\]
 
 Most programs are built starting from the definition of a set of coordinates for the atoms (register), or equivalently an interaction matrix. For this reason renormalization provides a natural constraint for program feasibility. Since \\(J\_{\\text{max}}^{d}\\) is the largest interaction the device can produce, every physically realizable register satisfies \\(\\tilde r\_{ij} \\geq 1\\) or equivalently \\(\\tilde J\_{ij} \\leq 1\\).

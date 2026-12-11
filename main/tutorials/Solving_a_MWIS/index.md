@@ -111,7 +111,7 @@ Note that on any *feasible* (independent) assignment all cross terms vanish, sin
 
 \\\[ H(t) = \\sum\_{i} \\left\[ \\frac{\\Omega(t)}{2}\\,\\sigma^x\_i \\;-\\; \\big(\\delta(t) + \\epsilon\_i\\,\\Delta(t)\\big)\\, n\_i \\right\] \\;+\\; \\sum\_{i\<j} J\_{ij}\\, n\_i n\_j , \\\]
 
-where \\(n\_i = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation of atom \\(i\\), \\(\\Omega(t)\\) is the Rabi drive, \\(\\delta(t)\\) a global detuning, and \\(\\Delta(t)\\) a second detuning channel weighted per atom by \\(\\epsilon\_i \\in \[0, 1\]\\), \\(J\_{ij} \\propto r^{-6}\_{ij}\\) is the van der Waals interaction between atoms \\(i\\) and \\(j\\) at distance \\(r\_{ij}\\).
+where \\(n\_i = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation of atom \\(i\\), \\(\\Omega(t)\\) is the Rabi drive, \\(\\delta(t)\\) a global detuning, and \\(\\Delta(t)\\) a second detuning channel weighted per atom by \\(\\epsilon\_i \\in \[0, 1\]\\), \\(J\_{ij} = r^{-6}\_{ij}\\) is the van der Waals interaction between atoms \\(i\\) and \\(j\\) at distance \\(r\_{ij}\\).
 
 Each term of \\(Q\\) maps onto one ingredient of this Hamiltonian:
 
@@ -342,7 +342,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 78.10%
+P(0110) = 81.00%
 ```
 
 png

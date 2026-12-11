@@ -393,11 +393,15 @@ On this page, you will learn about:
 
 In Rydberg neutral-atom systems, atoms interact through a combination of **distance-dependent interactions** and **laser-driven controls**, as described by the following dimensionless Hamiltonian:
 
-\\\[ \\tilde{H}(\\tilde{t}) = \\underbrace{\\sum\_{i\<j} \\tilde{J}\_{ij}\\,\\hat{n}\_i \\hat{n}\_j}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\tilde{\\Omega}(\\tilde{t})}{2} \\left( \\cos(\\phi) \\hat{\\sigma}^x\_i - \\sin(\\phi)\\hat{\\sigma}^y\_i \\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left( \\tilde{\\delta}(\\tilde{t}) + \\epsilon\_i\\,\\tilde{\\Delta}(\\tilde{t}) \\right) \\hat{n}\_i}\_{\\text{detuning}}. \\\]
+\\\[ \\tilde{H}(\\tilde{t}) = \\underbrace{\\sum\_{i\<j} \\tilde{J}\_{ij}\\,\\hat{n}\_i \\hat{n}\_j}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\tilde{\\Omega}(\\tilde{t})}{2} \\left( \\cos(\\phi) \\hat{\\sigma}^x\_i + \\sin(\\phi)\\hat{\\sigma}^y\_i \\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left( \\tilde{\\delta}(\\tilde{t}) + \\epsilon\_i\\,\\tilde{\\Delta}(\\tilde{t}) \\right) \\hat{n}\_i}\_{\\text{detuning}}. \\\]
 
-Here, \\(\\hat{n}\_i = \\frac{1}{2}(1 + \\hat{\\sigma}^z\_i)\\) is the Rydberg occupation operator of atom \\(i\\) (measuring how much of the Rydberg state is excited), and the \\(\\hat{\\sigma}^{x,y,z}\_i\\) are the Pauli operators:
+Here, the \\(\\hat{\\sigma}^{x,y,z}\_i\\) are the Pauli operators of atom \\(i\\) in the basis \\(\\{|g\\rangle, |r\\rangle\\}\\), with the ground state \\(|g\\rangle \\equiv |0\\rangle\\) and the Rydberg state \\(|r\\rangle \\equiv |1\\rangle\\):
 
-\\\[ \\sigma^x=\\begin{pmatrix} 0 & 1 \\\\ 1 & 0\\end{pmatrix}, \\qquad \\sigma^y=\\begin{pmatrix} 0 & -i \\\\ i & 0\\end{pmatrix}, \\qquad \\sigma^z=\\begin{pmatrix} 1 & 0 \\\\ 0 & -1\\end{pmatrix}. \\\]
+\\\[ \\hat{\\sigma}^x=\\begin{pmatrix} 0 & 1 \\\\ 1 & 0\\end{pmatrix}, \\qquad \\hat{\\sigma}^y=\\begin{pmatrix} 0 & -i \\\\ i & 0\\end{pmatrix}, \\qquad \\hat{\\sigma}^z=\\begin{pmatrix} 1 & 0 \\\\ 0 & -1\\end{pmatrix} = |g\\rangle\\langle g| - |r\\rangle\\langle r|, \\\]
+
+and \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i) = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation operator of atom \\(i\\). With this convention, the drive term of one atom is \\(\\frac{\\tilde{\\Omega}}{2}\\left(e^{i\\phi}|r\\rangle\\langle g| + e^{-i\\phi}|g\\rangle\\langle r|\\right)\\). The drive couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms, and its phase \\(\\phi\\) sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which it rotates each atom. The detuning has a global part \\(\\tilde{\\delta}\\) and an optional local part \\(\\epsilon\_i\\tilde{\\Delta}\\). The local part has a time dependence \\(\\tilde{\\Delta}(\\tilde{t}) \\leq 0\\) common to all atoms and a spatial pattern fixed by the weights \\(\\epsilon\_i \\in \[0, 1\]\\), so it can only lower the detuning.
+
+The evolution starts from \\(|0\\rangle^{\\otimes N}\\), with all \\(N\\) atoms in the ground state. At the end, all atoms are measured in the computational basis, and each run returns a bitstring \\(x = x\_0 x\_1 \\dots x\_{N-1}\\), with \\(x\_i \\in \\{0, 1\\}\\) the outcome of the \\(i\\)-th atom of the register.
 
 The following table summarizes the dimensionless parameters defining the Hamiltonian and their allowed ranges. Collectively, these parameters define a **quantum program**, which fully specifies the time-dependent Hamiltonian introduced above.
 
@@ -411,6 +415,14 @@ The following table summarizes the dimensionless parameters defining the Hamilto
 | \\(\\tilde{\\Delta}(\\tilde{t})\\) | Additional global time-dependent drive's detuning | \\(\\leq 0\\) |
 | \\(\\epsilon\_i\\) | Local detuning weight for atom \\(i\\) to locally modulate \\(\\tilde{\\Delta}\\) | \\(\[0,\\,1\]\\) |
 | \\(\\tilde{t}\\) | Dimensionless time | \\(\> 0\\) |
+
+### Ising form
+
+With \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i)\\) and \\(\\phi = 0\\), the Hamiltonian takes the form of an Ising model in a transverse and a longitudinal field:
+
+\\\[ \\tilde{H} = \\sum\_{i\<j} \\frac{\\tilde{J}\_{ij}}{4}\\, \\hat{\\sigma}^z\_i \\hat{\\sigma}^z\_j + \\frac{\\tilde{\\Omega}}{2} \\sum\_i \\hat{\\sigma}^x\_i + \\frac{1}{2} \\sum\_i \\Big\[ \\tilde{\\delta}\_i - \\frac{1}{2} \\sum\_{j \\neq i} \\tilde{J}\_{ij} \\Big\] \\hat{\\sigma}^z\_i + \\text{const}, \\\]
+
+where \\(\\tilde{\\delta}\_i = \\tilde{\\delta} + \\epsilon\_i \\tilde{\\Delta}\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} \\tilde{J}\_{ij}\\), so atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/main/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
 ### Interaction reference
 
@@ -449,6 +461,8 @@ Since the drive's amplitude \\(\\tilde{\\Omega}\\) is expressed relative to the 
 | Balanced | \\(\\tilde{\\Omega} \\sim \\tilde J\_{\\text{max}}\\) | Controls and interactions compete |
 | Weak drive | \\(\\tilde{\\Omega} \\ll \\tilde J\_{\\text{max}}\\) | Interactions dominate; blockade and correlation effects are strong |
 
+The same comparison holds for each pair of atoms: a pair \\((i, j)\\) is blockaded when \\(\\tilde{\\Omega} \\ll \\tilde{J}\_{ij}\\), that is, when it is well inside the [blockade radius](<https://pasqal-io.github.io/qoolqit/main/get_started/atoms_as_qubits/index.md#blockaded-or-not-distance-against-drive>) \\(\\tilde{r}\_b = \\tilde{\\Omega}^{-1/6}\\). In a generic register, different pairs can be in different regimes at the same time.
+
 ### Time regimes
 
 In an interacting many-body system, time can be naturally measured relative to the timescale on which interactions generate correlations. Roughly speaking, a time \\(\\tilde{t} \\sim 1/\\tilde J\_{\\text{max}}\\) is enough for nearest-neighbor sites to begin developing correlations. More generally, \\(\\tilde{t} \\sim n/\\tilde J\_{\\text{max}}\\) can be interpreted as the timescale on which correlations may have propagated over a distance of order \\(n\\) lattice spacings.
@@ -458,6 +472,8 @@ In an interacting many-body system, time can be naturally measured relative to t
 | Short time | \\(\\tilde{t} \\ll 1/\\tilde J\_{\\text{max}}\\) | Evolution is too brief for interactions to significantly build up correlations |
 | Intermediate time | \\(\\tilde{t} \\sim 1/\\tilde J\_{\\text{max}}\\) | Interactions begin to visibly affect the dynamics; nearest-neighbor correlations can emerge |
 | Long time | \\(\\tilde{t} \\gg 1/\\tilde J\_{\\text{max}}\\) | Correlations and many-body interaction effects have had time to spread across the system |
+
+Similarly, a pair \\((i, j)\\) becomes correlated once \\(\\tilde{t} \\gtrsim 1/\\tilde{J}\_{ij}\\) and the drive has had time to excite it, \\(\\tilde{t} \\gtrsim 1/\\tilde{\\Omega}\\). The closest pairs are correlated first, and distant atoms later, mostly through chains of close neighbors rather than through their weak direct interaction.
 
 Next we will discuss the compilation, the crucial step to translate a QoolQit dimensionless program to a sequence of operations that can be realized on a real neutral-atom-based QPU.
 
@@ -482,14 +498,14 @@ As anticipated, the choice of device sets the reference interaction energy. Cons
 
 This section describes how QoolQit's dimensionless formulation connects to real physical quantities, precisely defining the reference interaction energy. In physical units, the Rydberg Hamiltonian reads:
 
-\\\[ H(t) = \\underbrace{\\sum\_{i\<j} \\frac{C\_6}{r\_{ij}^{6}} \\hat{n}\_{i} \\hat{n}\_{j}}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\Omega(t)}{2}\\left(\\cos(\\phi)\\,\\hat{\\sigma}\_{i}^{x} - \\sin(\\phi)\\,\\hat{\\sigma}\_{i}^{y}\\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left(\\delta(t) + \\epsilon\_i\\Delta(t)\\right)\\hat{n}\_{i}}\_{\\text{detuning}}. \\\]
+\\\[ H(t) = \\underbrace{\\sum\_{i\<j} \\frac{C\_6}{r\_{ij}^{6}} \\hat{n}\_{i} \\hat{n}\_{j}}\_{\\text{interactions}} + \\underbrace{\\sum\_i \\frac{\\Omega(t)}{2}\\left(\\cos(\\phi)\\,\\hat{\\sigma}\_{i}^{x} + \\sin(\\phi)\\,\\hat{\\sigma}\_{i}^{y}\\right)}\_{\\text{global drive}} - \\underbrace{\\sum\_i \\left(\\delta(t) + \\epsilon\_i\\Delta(t)\\right)\\hat{n}\_{i}}\_{\\text{detuning}}. \\\]
 
 | Symbol | Description | units |
 | --- | --- | --- |
 | \\(C\_6(n)\\) | Interaction coefficient for Rydberg level \\(n\\). Also depends on the atomic species. | \\(\\mathrm{rad/\\mu s}\\times\\mu\\mathrm{m}^6\\) |
 | \\(r\_{ij}\\) | Physical distance between atom sites \\(i\\) and \\(j\\). | \\(\\mu\\mathrm{m}\\) |
 | \\(\\Omega(t)\\), \\(\\delta(t)\\), \\(\\Delta(t)\\) | Physical drive parameters. | \\(\\mathrm{rad/\\mu s}\\) |
-| \\(t\\) | Physical time. | \\(\\mathrm{ns}\\) |
+| \\(t\\) | Physical time. | \\(\\mu\\mathrm{s}\\) |
 
 Every neutral-atom device is characterized by a minimum allowed atom separation \\(r\_{\\text{min}}^{d}\\), determined by hardware constraints. This minimum spacing corresponds to the largest pairwise interaction the device can produce:
 
@@ -503,11 +519,11 @@ Every neutral-atom device is characterized by a minimum allowed atom separation 
 
 QoolQit takes this \\(J\_{\\text{max}}^{d}\\) as the **reference energy scale** for adimensionalization, and the corresponding minimum spacing as the reference distance.
 
-All Hamiltonian parameters are expressed relative to this fixed scale:
+All Hamiltonian parameters, and the time, are expressed relative to this fixed scale:
 
 \\\[ \\tilde{r}\_{ij} = \\frac{r\_{ij}}{r\_{\\text{min}}^{d}}, \\qquad \\tilde{J}\_{ij} = \\frac{1}{\\tilde{r}\_{ij}^6} = \\frac{C\_6/r\_{ij}^6}{J\_{\\text{max}}^{d}}, \\\]
 
-\\\[ \\tilde{\\Omega} = \\frac{\\Omega}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\delta} = \\frac{\\delta}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\Delta} = \\frac{\\Delta}{J\_{\\text{max}}^{d}}. \\\]
+\\\[ \\tilde{\\Omega} = \\frac{\\Omega}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\delta} = \\frac{\\delta}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{\\Delta} = \\frac{\\Delta}{J\_{\\text{max}}^{d}}, \\qquad \\tilde{t} = J\_{\\text{max}}^{d}\\, t. \\\]
 
 Most programs are built starting from the definition of a set of coordinates for the atoms (register), or equivalently an interaction matrix. For this reason renormalization provides a natural constraint for program feasibility. Since \\(J\_{\\text{max}}^{d}\\) is the largest interaction the device can produce, every physically realizable register satisfies \\(\\tilde r\_{ij} \\geq 1\\) or equivalently \\(\\tilde J\_{ij} \\leq 1\\).
 
@@ -794,12 +810,7 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
-
-
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -809,6 +820,7 @@ FRESNEL:
 
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1252,12 +1264,12 @@ print(A)
 ```
 
 ```
-[[0.47827439 1.65119198 1.6093387  0.92805398 0.42897484 0.36031712]
- [1.65119198 0.19078909 0.66213337 1.26570771 1.52112746 1.26552848]
- [1.6093387  0.66213337 0.34175578 1.05972365 1.32122124 0.79900285]
- [0.92805398 1.26570771 1.05972365 0.22325451 1.33320371 0.44736531]
- [0.42897484 1.52112746 1.32122124 1.33320371 0.79886549 1.09586182]
- [0.36031712 1.26552848 0.79900285 0.44736531 1.09586182 1.15450745]]
+[[0.97553759 0.98635977 1.50748989 0.7578502  0.95797299 0.95456613]
+ [0.98635977 1.06766081 0.72528175 1.00015572 0.35803049 1.76379152]
+ [1.50748989 0.72528175 0.47225019 0.21214963 1.8010497  1.18959293]
+ [0.7578502  1.00015572 0.21214963 1.37593682 1.0486197  0.31997948]
+ [0.95797299 0.35803049 1.8010497  1.0486197  1.28684808 1.27064556]
+ [0.95456613 1.76379152 1.18959293 0.31997948 1.27064556 0.2836641 ]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1294,8 +1306,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0106', '0.0109', '0.0124', '0.0253', '0.0330', '0.0445', '0.4110', '0.4960', '0.7156', '0.7922', '1.1120', '1.2814', '1.3412', '1.3448', '1.6578']
-['0.3603', '0.4290', '0.4474', '0.6621', '0.7990', '0.9281', '1.0597', '1.0959', '1.2655', '1.2657', '1.3212', '1.3332', '1.5211', '1.6093', '1.6512']
+['0.0122', '0.0178', '0.0229', '0.0301', '0.0331', '0.0495', '0.3775', '0.7414', '0.9902', '0.9922', '1.0457', '1.2040', '1.2835', '1.7665', '1.8015']
+['0.2121', '0.3200', '0.3580', '0.7253', '0.7579', '0.9546', '0.9580', '0.9864', '1.0002', '1.0486', '1.1896', '1.2706', '1.5075', '1.7638', '1.8010']
 ```
 
 ### Spring-layout embedder
@@ -1560,12 +1572,12 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 829,
-         '101': 60,
-         '011': 55,
-         '110': 40,
-         '010': 5,
+Counter({'111': 797,
+         '011': 74,
+         '110': 59,
+         '101': 54,
          '100': 5,
+         '010': 5,
          '001': 4,
          '000': 2})
 ```
@@ -1607,7 +1619,7 @@ results.get_result("occupation", time=1.0)
 
 
 
-[0.9475510886446437, 0.9475510886446437, 0.9473207271173786]
+[0.9475510886445652, 0.9475510886445652, 0.9473207271173]
 ```
 
 The key parameters of `EmulationConfig` are:
@@ -3010,8 +3022,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '10': 1})
-Noisy: Counter({'00': 51188, '10': 6729, '01': 5946, '11': 137})
+Ideal: Counter({'00': 1000})
+Noisy: Counter({'00': 55361, '10': 4394, '01': 4087, '11': 158})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3041,11 +3053,11 @@ We start from the Rydberg Hamiltonian with a time-dependent drive, in adimension
 
 \\\[ H(t) = \\sum\_{i\<j} J\_{ij}\\, n\_i n\_j + \\sum\_i \\left\[ \\frac{\\Omega(t)}{2}\\sigma^x\_i - \\delta(t)\\, n\_i \\right\], \\\]
 
-where \\(n\_i = \\tfrac{1}{2}(I + \\sigma^z\_i)\\) is the Rydberg number operator on atom \\(i\\), \\(J\_{ij} = r\_{ij}^{-6}\\) is the van der Waals interaction strength, \\(\\Omega(t)\\) is the Rabi frequency, and \\(\\delta(t)\\) is the detuning.
+where \\(n\_i = \\tfrac{1}{2}(I - \\sigma^z\_i)\\) is the Rydberg number operator on atom \\(i\\), \\(J\_{ij} = r\_{ij}^{-6}\\) is the van der Waals interaction strength, \\(\\Omega(t)\\) is the Rabi frequency, and \\(\\delta(t)\\) is the detuning.
 
-To connect this to a spin model, we substitute \\(n\_i \\to \\tfrac{1}{2}(I+\\sigma^z\_i)\\) everywhere. The interaction term \\(n\_in\_j\\) expands into an Ising coupling \\(\\sigma^z\_i\\sigma^z\_j\\), plus terms linear in each \\(\\sigma^z\_i\\) (since every atom feels the sum of its interactions with all other atoms), plus a constant. The detuning term similarly splits into a \\(\\sigma^z\_i\\) piece and a constant. Collecting everything:
+To connect this to a spin model, we substitute \\(n\_i \\to \\tfrac{1}{2}(I-\\sigma^z\_i)\\) everywhere. The interaction term \\(n\_in\_j\\) expands into an Ising coupling \\(\\sigma^z\_i\\sigma^z\_j\\), plus terms linear in each \\(\\sigma^z\_i\\) (since every atom feels the sum of its interactions with all other atoms), plus a constant. The detuning term similarly splits into a \\(\\sigma^z\_i\\) piece and a constant. Collecting everything:
 
-\\\[ H(t) = \\sum\_{i\<j} \\frac{J\_{ij}}{4}\\sigma^z\_i\\sigma^z\_j + \\sum\_i \\left\[ \\frac{\\Omega(t)}{2}\\sigma^x\_i - \\frac{1}{2}\\big(\\delta(t) - h^z\_i\\big)\\sigma^z\_i \\right\] + \\left(\\sum\_{i\<j} \\frac{J\_{ij}}{4} - \\frac{N\\delta(t)}{2}\\right) I, \\\]
+\\\[ H(t) = \\sum\_{i\<j} \\frac{J\_{ij}}{4}\\sigma^z\_i\\sigma^z\_j + \\sum\_i \\left\[ \\frac{\\Omega(t)}{2}\\sigma^x\_i + \\frac{1}{2}\\big(\\delta(t) - h^z\_i\\big)\\sigma^z\_i \\right\] + \\left(\\sum\_{i\<j} \\frac{J\_{ij}}{4} - \\frac{N\\delta(t)}{2}\\right) I, \\\]
 
 where \\(N\\) is the total number of atoms, and
 
@@ -3109,7 +3121,7 @@ png
 The mapping from TFIM parameters to Rydberg drive parameters is then:
 
 - **Rabi frequency:** \\(\\Omega(t)\\equiv\\Omega\_R=J\_{nn}/2=1/2\\), which sets the transverse field.
-- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\Delta\\).
+- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\delta\_f\\).
 
 The derived Hamiltonian becomes
 
@@ -3152,11 +3164,11 @@ The adiabatic theorem says that if we tune a Hamiltonian slowly enough, a system
 
 Near a quantum critical point this gap closes, so a simple **linear** sweep is either wastefully slow everywhere, or not slow enough exactly where the gap is smallest. In our setting, it is right where we care about it: at the critical point at the end of the sweep.
 
-To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
+To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\_f\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
 
 We start at \\(\\delta\_0 \\ll 0\\) which is the ground state of the drive Hamiltonian, the product state \\(|00\\dots0\\rangle\\) (all atoms in the ground state \\(|gg\\dots g\\rangle\\)). This is easy to prepare exactly, giving us a clean, known starting point for the adiabatic sweep.
 
-> **The full schedule has two phases**: 1. **Ramp-up** (first `frac_ramp` of the total time `T`): the Rabi frequency \\(\\Omega(t)\\) is smoothly turned on from \\(0\\) to \\(\\Omega\_R\\), while the detuning stays fixed at \\(\\delta\_0\\) — this avoids a sudden jump in \\(\\Omega\\), which would itself break adiabaticity. 2. **Detuning sweep** (remaining time `T*(1-frac_ramp)`): \\(\\Omega(t)=\\Omega\_R\\) is held constant, and the detuning follows the tangent profile from \\(\\delta\_0\\) toward \\(\\Delta\\), slowing down as it crosses the critical point.
+> **The full schedule has two phases**: 1. **Ramp-up** (first `frac_ramp` of the total time `T`): the Rabi frequency \\(\\Omega(t)\\) is smoothly turned on from \\(0\\) to \\(\\Omega\_R\\), while the detuning stays fixed at \\(\\delta\_0\\) — this avoids a sudden jump in \\(\\Omega\\), which would itself break adiabaticity. 2. **Detuning sweep** (remaining time `T*(1-frac_ramp)`): \\(\\Omega(t)=\\Omega\_R\\) is held constant, and the detuning follows the tangent profile from \\(\\delta\_0\\) toward \\(\\delta\_f\\), slowing down as it crosses the critical point.
 
 ```
 def tangent_sweep(start, target, alpha, n_points):
@@ -3250,7 +3262,7 @@ def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
 Before running anything, let's *see* the schedule. For a representative dimensionless time \\(t = 80\\), `program.draw()` shows the register, with its blockade disks, next to the two dimensionless control fields:
 
 - the Rabi amplitude \\(\\Omega(t)\\) — a quick ramp, then held at \\(\\Omega\_R\\);
-- the detuning \\(\\delta(t)\\) — held at \\(\\delta\_0\\) during the ramp, then swept up to \\(\\Delta\\).
+- the detuning \\(\\delta(t)\\) — held at \\(\\delta\_0\\) during the ramp, then swept up to \\(\\delta\_f\\).
 
 Notice how the detuning **flattens as it approaches the target**: that is the tangent slowdown, spending proportionally more evolution time near the end of the sweep, where the many-body gap is smallest.
 
@@ -3359,7 +3371,7 @@ print(f"E_0 = {evals[0]:.6f},  E_1 = {evals[1]:.6f},  gap = {evals[1] - evals[0]
 E_0 = -6.871569,  E_1 = -6.832049,  gap = 0.039520
 ```
 
-**Why a tangent sweep?** The adiabatic cost is governed by the *instantaneous* gap along the path we follow. Keeping \\(\\Omega=\\Omega\_R\\) fixed and sweeping the detuning from \\(\\delta\_0\\) to \\(\\Delta\\), we can diagonalize \\(H(\\Omega\_R,\\delta)\\) at each step and track the gap directly. It is large at the start (deep in the far-detuned regime, where the ground state is the trivial product state) and **shrinks as we approach the critical endpoint**: which is precisely where the tangent schedule slows down.
+**Why a tangent sweep?** The adiabatic cost is governed by the *instantaneous* gap along the path we follow. Keeping \\(\\Omega=\\Omega\_R\\) fixed and sweeping the detuning from \\(\\delta\_0\\) to \\(\\delta\_f\\), we can diagonalize \\(H(\\Omega\_R,\\delta)\\) at each step and track the gap directly. It is large at the start (deep in the far-detuned regime, where the ground state is the trivial product state) and **shrinks as we approach the critical endpoint**: which is precisely where the tangent schedule slows down.
 
 In the plot below we overlay the gap (left axis) and the detuning pulse \\(\\delta\\) itself (right axis) against the sweep progress \\(s\\propto t\\). The pulse **flattens** (i.e. the sweep spends more time) exactly in the shaded region where the gap is smallest.
 
@@ -3742,7 +3754,7 @@ Note that on any *feasible* (independent) assignment all cross terms vanish, sin
 
 \\\[ H(t) = \\sum\_{i} \\left\[ \\frac{\\Omega(t)}{2}\\,\\sigma^x\_i \\;-\\; \\big(\\delta(t) + \\epsilon\_i\\,\\Delta(t)\\big)\\, n\_i \\right\] \\;+\\; \\sum\_{i\<j} J\_{ij}\\, n\_i n\_j , \\\]
 
-where \\(n\_i = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation of atom \\(i\\), \\(\\Omega(t)\\) is the Rabi drive, \\(\\delta(t)\\) a global detuning, and \\(\\Delta(t)\\) a second detuning channel weighted per atom by \\(\\epsilon\_i \\in \[0, 1\]\\), \\(J\_{ij} \\propto r^{-6}\_{ij}\\) is the van der Waals interaction between atoms \\(i\\) and \\(j\\) at distance \\(r\_{ij}\\).
+where \\(n\_i = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation of atom \\(i\\), \\(\\Omega(t)\\) is the Rabi drive, \\(\\delta(t)\\) a global detuning, and \\(\\Delta(t)\\) a second detuning channel weighted per atom by \\(\\epsilon\_i \\in \[0, 1\]\\), \\(J\_{ij} = r^{-6}\_{ij}\\) is the van der Waals interaction between atoms \\(i\\) and \\(j\\) at distance \\(r\_{ij}\\).
 
 Each term of \\(Q\\) maps onto one ingredient of this Hamiltonian:
 
@@ -3973,7 +3985,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 78.10%
+P(0110) = 81.00%
 ```
 
 png
@@ -4211,7 +4223,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 183, '00111': 133, '10000': 101, '00110': 93, '01001': 83, '01010': 75, '00101': 75, '10001': 57, '10010': 55, '00100': 44, '01000': 39, '00011': 38, '10011': 10, '00010': 9, '00001': 5})
+Counter({'00111': 188, '01011': 164, '00110': 96, '10000': 89, '01001': 82, '00101': 73, '01010': 71, '10010': 54, '10001': 48, '00011': 37, '01000': 35, '00100': 31, '10011': 14, '00010': 8, '00001': 8, '01111': 1, '10100': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -5318,7 +5330,7 @@ The drive Hamiltonian acting over a duration.
 
 The Drive specifies the control parameters for the time-dependent drive Hamiltonian in the Rydberg model (see [https://docs.pasqal.com/qoolqit/get\_started/qoolqit\_model/](<https://docs.pasqal.com/qoolqit/get_started/qoolqit_model/>) for details),
 
-H\_drive(t) = Σᵢ \[Ω(t)/2 (cos φ(t) σˣᵢ - sin φ(t) σʸᵢ)\] - Σᵢ \[δ(t) + εᵢ Δ(t)\] nᵢ
+H\_drive(t) = Σᵢ \[Ω(t)/2 (cos φ σˣᵢ + sin φ σʸᵢ)\] - Σᵢ \[δ(t) + εᵢ Δ(t)\] nᵢ
 
 representing: - Amplitude Ω(t): Controls the Rabi frequency that drives qubits. - Detuning δ(t): Controls the energy offset of the Rydberg state. - dmm εᵢ, Δ(t): Detuning Map Modulator (DMM) for additional qubit-specific detunings. - Phase φ: Global phase applied to the amplitude term.
 
@@ -12172,7 +12184,7 @@ The drive Hamiltonian acting over a duration.
 
 The Drive specifies the control parameters for the time-dependent drive Hamiltonian in the Rydberg model (see [https://docs.pasqal.com/qoolqit/get\_started/qoolqit\_model/](<https://docs.pasqal.com/qoolqit/get_started/qoolqit_model/>) for details),
 
-H\_drive(t) = Σᵢ \[Ω(t)/2 (cos φ(t) σˣᵢ - sin φ(t) σʸᵢ)\] - Σᵢ \[δ(t) + εᵢ Δ(t)\] nᵢ
+H\_drive(t) = Σᵢ \[Ω(t)/2 (cos φ σˣᵢ + sin φ σʸᵢ)\] - Σᵢ \[δ(t) + εᵢ Δ(t)\] nᵢ
 
 representing: - Amplitude Ω(t): Controls the Rabi frequency that drives qubits. - Detuning δ(t): Controls the energy offset of the Rydberg state. - dmm εᵢ, Δ(t): Detuning Map Modulator (DMM) for additional qubit-specific detunings. - Phase φ: Global phase applied to the amplitude term.
 

@@ -21,11 +21,11 @@ We start from the Rydberg Hamiltonian with a time-dependent drive, in adimension
 
 \\\[ H(t) = \\sum\_{i\<j} J\_{ij}\\, n\_i n\_j + \\sum\_i \\left\[ \\frac{\\Omega(t)}{2}\\sigma^x\_i - \\delta(t)\\, n\_i \\right\], \\\]
 
-where \\(n\_i = \\tfrac{1}{2}(I + \\sigma^z\_i)\\) is the Rydberg number operator on atom \\(i\\), \\(J\_{ij} = r\_{ij}^{-6}\\) is the van der Waals interaction strength, \\(\\Omega(t)\\) is the Rabi frequency, and \\(\\delta(t)\\) is the detuning.
+where \\(n\_i = \\tfrac{1}{2}(I - \\sigma^z\_i)\\) is the Rydberg number operator on atom \\(i\\), \\(J\_{ij} = r\_{ij}^{-6}\\) is the van der Waals interaction strength, \\(\\Omega(t)\\) is the Rabi frequency, and \\(\\delta(t)\\) is the detuning.
 
-To connect this to a spin model, we substitute \\(n\_i \\to \\tfrac{1}{2}(I+\\sigma^z\_i)\\) everywhere. The interaction term \\(n\_in\_j\\) expands into an Ising coupling \\(\\sigma^z\_i\\sigma^z\_j\\), plus terms linear in each \\(\\sigma^z\_i\\) (since every atom feels the sum of its interactions with all other atoms), plus a constant. The detuning term similarly splits into a \\(\\sigma^z\_i\\) piece and a constant. Collecting everything:
+To connect this to a spin model, we substitute \\(n\_i \\to \\tfrac{1}{2}(I-\\sigma^z\_i)\\) everywhere. The interaction term \\(n\_in\_j\\) expands into an Ising coupling \\(\\sigma^z\_i\\sigma^z\_j\\), plus terms linear in each \\(\\sigma^z\_i\\) (since every atom feels the sum of its interactions with all other atoms), plus a constant. The detuning term similarly splits into a \\(\\sigma^z\_i\\) piece and a constant. Collecting everything:
 
-\\\[ H(t) = \\sum\_{i\<j} \\frac{J\_{ij}}{4}\\sigma^z\_i\\sigma^z\_j + \\sum\_i \\left\[ \\frac{\\Omega(t)}{2}\\sigma^x\_i - \\frac{1}{2}\\big(\\delta(t) - h^z\_i\\big)\\sigma^z\_i \\right\] + \\left(\\sum\_{i\<j} \\frac{J\_{ij}}{4} - \\frac{N\\delta(t)}{2}\\right) I, \\\]
+\\\[ H(t) = \\sum\_{i\<j} \\frac{J\_{ij}}{4}\\sigma^z\_i\\sigma^z\_j + \\sum\_i \\left\[ \\frac{\\Omega(t)}{2}\\sigma^x\_i + \\frac{1}{2}\\big(\\delta(t) - h^z\_i\\big)\\sigma^z\_i \\right\] + \\left(\\sum\_{i\<j} \\frac{J\_{ij}}{4} - \\frac{N\\delta(t)}{2}\\right) I, \\\]
 
 where \\(N\\) is the total number of atoms, and
 
@@ -89,7 +89,7 @@ png
 The mapping from TFIM parameters to Rydberg drive parameters is then:
 
 - **Rabi frequency:** \\(\\Omega(t)\\equiv\\Omega\_R=J\_{nn}/2=1/2\\), which sets the transverse field.
-- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\Delta\\).
+- **Detuning:** \\(\\delta(t)\\), chosen to compensate the residual local longitudinal field \\(h\_i^z = \\frac{1}{2}\\sum\_{j\\neq i} J\_{ij}\\), so that the \\(\\sigma^z\_i\\) term in the derived Hamiltonian vanishes and a pure transverse-field Ising model is left behind. We can compute it directly from the `graph.interactions()` dictionary for any qubit; thanks to the ring's translational symmetry it is the same for every site. Therefore, the physical detuning is a constant offset: \\(\\delta(t)=\\delta\_f\\).
 
 The derived Hamiltonian becomes
 
@@ -132,11 +132,11 @@ The adiabatic theorem says that if we tune a Hamiltonian slowly enough, a system
 
 Near a quantum critical point this gap closes, so a simple **linear** sweep is either wastefully slow everywhere, or not slow enough exactly where the gap is smallest. In our setting, it is right where we care about it: at the critical point at the end of the sweep.
 
-To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
+To fix this, we use a **tangent sweep**: the detuning is swept from a large negative value \\(\\delta\_0 = -5\\,\\Omega\_R\\) up to the target \\(\\delta\_f\\) following a \\(\\tan\\)-shaped profile in time. This naturally slows the sweep down near the critical gap, where the system is most sensitive, and speeds it up everywhere else.
 
 We start at \\(\\delta\_0 \\ll 0\\) which is the ground state of the drive Hamiltonian, the product state \\(|00\\dots0\\rangle\\) (all atoms in the ground state \\(|gg\\dots g\\rangle\\)). This is easy to prepare exactly, giving us a clean, known starting point for the adiabatic sweep.
 
-> **The full schedule has two phases**: 1. **Ramp-up** (first `frac_ramp` of the total time `T`): the Rabi frequency \\(\\Omega(t)\\) is smoothly turned on from \\(0\\) to \\(\\Omega\_R\\), while the detuning stays fixed at \\(\\delta\_0\\) — this avoids a sudden jump in \\(\\Omega\\), which would itself break adiabaticity. 2. **Detuning sweep** (remaining time `T*(1-frac_ramp)`): \\(\\Omega(t)=\\Omega\_R\\) is held constant, and the detuning follows the tangent profile from \\(\\delta\_0\\) toward \\(\\Delta\\), slowing down as it crosses the critical point.
+> **The full schedule has two phases**: 1. **Ramp-up** (first `frac_ramp` of the total time `T`): the Rabi frequency \\(\\Omega(t)\\) is smoothly turned on from \\(0\\) to \\(\\Omega\_R\\), while the detuning stays fixed at \\(\\delta\_0\\) — this avoids a sudden jump in \\(\\Omega\\), which would itself break adiabaticity. 2. **Detuning sweep** (remaining time `T*(1-frac_ramp)`): \\(\\Omega(t)=\\Omega\_R\\) is held constant, and the detuning follows the tangent profile from \\(\\delta\_0\\) toward \\(\\delta\_f\\), slowing down as it crosses the critical point.
 
 ```
 def tangent_sweep(start, target, alpha, n_points):
@@ -230,7 +230,7 @@ def build_program(T, frac_ramp=0.1, alpha=1.4, n_ctrl=81):
 Before running anything, let's *see* the schedule. For a representative dimensionless time \\(t = 80\\), `program.draw()` shows the register, with its blockade disks, next to the two dimensionless control fields:
 
 - the Rabi amplitude \\(\\Omega(t)\\) — a quick ramp, then held at \\(\\Omega\_R\\);
-- the detuning \\(\\delta(t)\\) — held at \\(\\delta\_0\\) during the ramp, then swept up to \\(\\Delta\\).
+- the detuning \\(\\delta(t)\\) — held at \\(\\delta\_0\\) during the ramp, then swept up to \\(\\delta\_f\\).
 
 Notice how the detuning **flattens as it approaches the target**: that is the tangent slowdown, spending proportionally more evolution time near the end of the sweep, where the many-body gap is smallest.
 
@@ -339,7 +339,7 @@ print(f"E_0 = {evals[0]:.6f},  E_1 = {evals[1]:.6f},  gap = {evals[1] - evals[0]
 E_0 = -6.871569,  E_1 = -6.832049,  gap = 0.039520
 ```
 
-**Why a tangent sweep?** The adiabatic cost is governed by the *instantaneous* gap along the path we follow. Keeping \\(\\Omega=\\Omega\_R\\) fixed and sweeping the detuning from \\(\\delta\_0\\) to \\(\\Delta\\), we can diagonalize \\(H(\\Omega\_R,\\delta)\\) at each step and track the gap directly. It is large at the start (deep in the far-detuned regime, where the ground state is the trivial product state) and **shrinks as we approach the critical endpoint**: which is precisely where the tangent schedule slows down.
+**Why a tangent sweep?** The adiabatic cost is governed by the *instantaneous* gap along the path we follow. Keeping \\(\\Omega=\\Omega\_R\\) fixed and sweeping the detuning from \\(\\delta\_0\\) to \\(\\delta\_f\\), we can diagonalize \\(H(\\Omega\_R,\\delta)\\) at each step and track the gap directly. It is large at the start (deep in the far-detuned regime, where the ground state is the trivial product state) and **shrinks as we approach the critical endpoint**: which is precisely where the tangent schedule slows down.
 
 In the plot below we overlay the gap (left axis) and the detuning pulse \\(\\delta\\) itself (right axis) against the sweep progress \\(s\\propto t\\). The pulse **flattens** (i.e. the sweep spends more time) exactly in the shaded region where the gap is smallest.
 

@@ -11826,7 +11826,7 @@ the <code>connection.fetch_available_devices()</code> method.</p>
         <p>The Drive specifies the control parameters for the time-dependent drive Hamiltonian
 in the Rydberg model
 (see <a href="https://docs.pasqal.com/qoolqit/get_started/qoolqit_model/">https://docs.pasqal.com/qoolqit/get_started/qoolqit_model/</a> for details),</p>
-<p>H_drive(t) = Σᵢ [Ω(t)/2 (cos φ(t) σˣᵢ - sin φ(t) σʸᵢ)] - Σᵢ [δ(t) + εᵢ Δ(t)] nᵢ</p>
+<p>H_drive(t) = Σᵢ [Ω(t)/2 (cos φ σˣᵢ + sin φ σʸᵢ)] - Σᵢ [δ(t) + εᵢ Δ(t)] nᵢ</p>
 <p>representing:
 - Amplitude Ω(t): Controls the Rabi frequency that drives qubits.
 - Detuning δ(t): Controls the energy offset of the Rydberg state.
@@ -12331,7 +12331,7 @@ drive = Drive(amplitude=amp, detuning=det, phase=0.5)</p>
 <a id="qoolqit.Drive--source--__codelineno-0-69" name="qoolqit.Drive--source--__codelineno-0-69"></a><span class="sd">    in the Rydberg model</span>
 <a id="qoolqit.Drive--source--__codelineno-0-70" name="qoolqit.Drive--source--__codelineno-0-70"></a><span class="sd">    (see https://docs.pasqal.com/qoolqit/get_started/qoolqit_model/ for details),</span>
 <a id="qoolqit.Drive--source--__codelineno-0-71" name="qoolqit.Drive--source--__codelineno-0-71"></a>
-<a id="qoolqit.Drive--source--__codelineno-0-72" name="qoolqit.Drive--source--__codelineno-0-72"></a><span class="sd">    H_drive(t) = Σᵢ [Ω(t)/2 (cos φ(t) σˣᵢ - sin φ(t) σʸᵢ)] - Σᵢ [δ(t) + εᵢ Δ(t)] nᵢ</span>
+<a id="qoolqit.Drive--source--__codelineno-0-72" name="qoolqit.Drive--source--__codelineno-0-72"></a><span class="sd">    H_drive(t) = Σᵢ [Ω(t)/2 (cos φ σˣᵢ + sin φ σʸᵢ)] - Σᵢ [δ(t) + εᵢ Δ(t)] nᵢ</span>
 <a id="qoolqit.Drive--source--__codelineno-0-73" name="qoolqit.Drive--source--__codelineno-0-73"></a>
 <a id="qoolqit.Drive--source--__codelineno-0-74" name="qoolqit.Drive--source--__codelineno-0-74"></a><span class="sd">    representing:</span>
 <a id="qoolqit.Drive--source--__codelineno-0-75" name="qoolqit.Drive--source--__codelineno-0-75"></a><span class="sd">    - Amplitude Ω(t): Controls the Rabi frequency that drives qubits.</span>

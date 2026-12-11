@@ -1443,7 +1443,7 @@ The drive Hamiltonian acting over a duration.
 
 The Drive specifies the control parameters for the time-dependent drive Hamiltonian in the Rydberg model (see [https://docs.pasqal.com/qoolqit/get\_started/qoolqit\_model/](<https://docs.pasqal.com/qoolqit/get_started/qoolqit_model/>) for details),
 
-H\_drive(t) = Σᵢ \[Ω(t)/2 (cos φ(t) σˣᵢ - sin φ(t) σʸᵢ)\] - Σᵢ \[δ(t) + εᵢ Δ(t)\] nᵢ
+H\_drive(t) = Σᵢ \[Ω(t)/2 (cos φ σˣᵢ + sin φ σʸᵢ)\] - Σᵢ \[δ(t) + εᵢ Δ(t)\] nᵢ
 
 representing: - Amplitude Ω(t): Controls the Rabi frequency that drives qubits. - Detuning δ(t): Controls the energy offset of the Rydberg state. - dmm εᵢ, Δ(t): Detuning Map Modulator (DMM) for additional qubit-specific detunings. - Phase φ: Global phase applied to the amplitude term.
 
