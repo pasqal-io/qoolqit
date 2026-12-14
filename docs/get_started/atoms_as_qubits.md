@@ -15,7 +15,7 @@ $$
 |0\rangle \equiv |g\rangle, \qquad |1\rangle \equiv |r\rangle.
 $$
 
-What makes neutral atoms useful for computing is how they interact: through the Rydberg blockade, an excited atom stops its close neighbours from being excited.
+What makes neutral atoms useful for computing is how they interact: through the Rydberg blockade, an excited atom stops its close neighbors from being excited.
 This is the building block of quantum computing with neutral atoms, and the one Pasqal's processors are built on.
 
 Throughout this page, quantities are written in QoolQit's dimensionless units, in which no two atoms are closer than $\tilde{r} = 1$.
@@ -41,7 +41,7 @@ The interaction energy decays quickly with their distance $\tilde{r}$.
 
     The interaction energy is large when the atoms are close together, and small when they are far apart.
 
-The laser is tuned to excite the atoms to the Rydberg state. Once one atom is excited, its interaction shifts the transition of its neighbour, and the laser can excite the neighbour as well only if their interaction energy is small compared with the drive amplitude. Setting $\tilde{J} = \tilde{\Omega}$ defines the distance that separates the two regimes. This distance is called the **blockade radius** $\tilde{r}_b$:
+The laser is tuned to excite the atoms to the Rydberg state. Once one atom is excited, its interaction shifts the transition of its neighbor, and the laser can excite the neighbor as well only if their interaction energy is small compared with the drive amplitude. Setting $\tilde{J} = \tilde{\Omega}$ defines the distance that separates the two regimes. This distance is called the **blockade radius** $\tilde{r}_b$:
 
 !!! info "Blockade radius"
 
@@ -52,10 +52,10 @@ The laser is tuned to excite the atoms to the Rydberg state. Once one atom is ex
     Two atoms closer than $\tilde{r}_b$ are blockaded: their double excitation is suppressed.
     A larger drive amplitude shrinks the blockade radius, a smaller one extends it.
 
-**Blockaded ($\tilde{J} \gg \tilde{\Omega}$):**, the probability of exciting both atoms stays close to zero.
+**Blockaded ($\tilde{J} \gg \tilde{\Omega}$):** the probability of exciting both atoms stays close to zero.
 The pair behaves as a single two-level system between $|00\rangle$ and the Bell state $\ |\Psi^+\rangle = (|01\rangle + |10\rangle)/\sqrt{2}$: the probability of exactly one excitation reaches one and oscillates faster than a single atom would, by the factor $\sqrt{2}$.
 
-**Independent ($\tilde{J} \ll \tilde{\Omega}$):**, the probability of exciting both atoms reaches one.
+**Independent ($\tilde{J} \ll \tilde{\Omega}$):** the probability of exciting both atoms reaches one.
 The two atoms are independent qubits: their interaction is negligible and each oscillates on its own.
 
 **At the blockade radius ($\tilde{J} \approx \tilde{\Omega}$):** the pair moves continuously from one regime to the other.

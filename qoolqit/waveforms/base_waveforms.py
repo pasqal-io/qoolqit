@@ -261,7 +261,7 @@ class CompositeWaveform(Waveform):
         If the duration of a waveform in ns is rounded to zero, it will be ignored.
 
         Args:
-            duration (int): the new duration fo the Pulser waveform in ns.
+            duration (int): the new duration of the Pulser waveform in ns.
         """
         ratio = duration / self.duration
         new_durations = round_to_sum([ratio * wd for wd in self.durations])
