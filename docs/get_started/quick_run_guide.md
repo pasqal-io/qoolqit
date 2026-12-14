@@ -104,23 +104,27 @@ Remote execution, whether it's on emulators or QPUs, requires a connection to su
       <a href="https://docs.pasqal.com/third-party-cloud-providers/#create-a-connection" class="md-button md-button--primary">Third-Party Providers</a>
     </div>
 
-This example uses Pasqal Cloud: create a `PasqalCloudConnection` with your username, password and project ID from the portal.
+This example uses Pasqal Cloud: log in once, then create a `PasqalCloudConnection`.
 
 !!! tip "Using a third-party provider?"
 
     If you chose a third-party cloud provider, create your connection by following that provider's instructions instead (for example, [Scaleway](https://docs.pasqal.com/third-party-cloud-providers/scaleway/#step-4-create-your-connection)), then use it as `connection` in the next sections.
 
+Log in from a terminal. This opens the Pasqal Cloud login page in your browser. In a notebook, or without a browser (for example over SSH), run `pasqal-cloud auth login --device` instead (prefix it with `!` in a notebook cell). The command requires `pasqal-cloud` 0.25 or later.
+
+``` sh
+pasqal-cloud auth login
+```
+
+Then create the connection with the ID of a project you are a member of. Your code needs no credentials, and the jobs you send are billed to this project.
+
 ``` python
 from pasqal_cloud import PasqalCloudConnection
 
-connection = PasqalCloudConnection(
-    username=USERNAME,  # your user/email for the Pasqal Cloud Platform
-    password=PASSWORD,  # your Pasqal Cloud Platform password
-    project_id=PROJECT_ID,  # the ID of the project associated with your account
-)
+connection = PasqalCloudConnection(project_id=PROJECT_ID)
 ```
 
-Replace `USERNAME`, `PASSWORD` and `PROJECT_ID` with your own values. Avoid hardcoding your password in code you share.
+Replace `PROJECT_ID` with your project ID from the portal.
 
 ### Run on a remote emulator
 
