@@ -147,12 +147,12 @@ A larger $\alpha$, that is a program with larger amplitude and interaction, yiel
 ## Special case: a single atom
 
 The interpretation above relies on interactions being physically present.
-For a single atom, however, there are no pairwise interaction terms, so $J_0$ is no longer an intrinsic dynamical scale of the problem.
+For a single atom, however, there are no pairwise interaction terms, so $J_{\text{max}}$ is no longer an intrinsic dynamical scale of the problem.
 
 Mathematically, the dimensionless convention still works exactly as before: one may still define
 
 $$
-\tilde t = \frac{J_0}{\hbar}t
+\tilde t = J_{\text{max}}\, t
 $$
 
 and rewrite the Hamiltonian in dimensionless form. But in this case, $J_{\text{max}}$ is only a reference scale introduced by convention. It is not a scale that the dynamics can directly probe, because there is no interaction-driven process in the system.

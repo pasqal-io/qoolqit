@@ -75,6 +75,6 @@ def random_coords(n: int, L: float = 1.0) -> list:
 
 
 def random_edge_list(nodes: Iterable, k: int) -> list:
-    """Generates a random set of k edges linkings items from a set of nodes."""
+    """Generates a random set of k edges linking items from a set of nodes."""
     all_edges = all_node_pairs(nodes)
     return random.sample(tuple(all_edges), k=k)
