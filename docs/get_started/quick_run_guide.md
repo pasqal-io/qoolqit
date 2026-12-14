@@ -158,7 +158,7 @@ connection = PasqalCloudConnection(
 
 Replace `USERNAME`, `PASSWORD` and `PROJECT_ID` with your own values. Avoid hardcoding your password in code you share.
 
-### Run on a cloud emulator
+### Run on a remote emulator
 
 #### 1. Initialize a remote emulator and submit
 
