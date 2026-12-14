@@ -44,30 +44,45 @@ def test_program_draw_register_and_drive() -> None:
     plt.close(fig)
 
 
-# Pulser labels its time axis in ns up to 10 µs and in µs above: 100 compiles to 288 ns and
-# 10000 to 28.8 µs on MockDevice.
-@pytest.mark.parametrize("duration", [100.0, 10000.0])
-def test_program_draw_compiled_time_in_microseconds(duration: float) -> None:
+# Pulser draws sequences up to 10 µs with times in ns, and longer ones in µs: on MockDevice a
+# duration of 100 compiles to 288 ns and 10000 to 28.8 µs.
+@pytest.mark.parametrize(("duration", "drawn_in_ns"), [(100.0, True), (10000.0, False)])
+def test_program_draw_compiled_time_in_microseconds(duration: float, drawn_in_ns: bool) -> None:
     register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
     drive = Drive(
         amplitude=ConstantWaveform(duration, 1.0), detuning=ConstantWaveform(duration, 0.5)
     )
     program = QuantumProgram(register=register, drive=drive)
     program.compile_to(MockDevice())
-    duration_us = program.compiled_sequence.get_duration() / 1000
+    us = 1000 if drawn_in_ns else 1  # one µs, in the units of the plotted data
 
     program.draw(compiled=True)
     fig = plt.gcf()
+    fig.canvas.draw()
     (time_ax,) = [ax for ax in fig.axes if ax.get_xlabel()]
     assert time_ax.get_xlabel() == r"t ($\mu s$)"
-    # Pulser ends the axis 5% after the sequence: read that position as each panel shows it
-    # (the amplitude and detuning panels must agree, e.g. in the cursor readout).
-    fig.canvas.draw()
+
+    # every tick is labelled with its position in µs
+    ticks = [
+        (position, label.get_text())
+        for position, label in zip(time_ax.get_xticks(), time_ax.get_xticklabels(), strict=True)
+        if label.get_text()
+    ]
+    assert len(ticks) > 2
+    for position, text in ticks:
+        assert float(text.replace("\N{MINUS SIGN}", "-")) == pytest.approx(position / us)
+
+    # the amplitude and detuning panels both read µs, e.g. under the cursor
     x_end = time_ax.get_xlim()[1]
     panels = [ax for ax in fig.axes if ax.get_xlim() == time_ax.get_xlim()]
     assert len(panels) == 2
     for panel in panels:
-        assert float(panel.format_xdata(x_end)) == pytest.approx(1.05 * duration_us, rel=2e-2)
+        assert float(panel.format_xdata(x_end)) == pytest.approx(x_end / us, rel=1e-2)
+    # Pulser's frame around each channel is not a time axis: it is left as it was
+    frames = [ax for ax in fig.axes if ax not in panels]
+    assert frames
+    for frame in frames:
+        assert float(frame.format_xdata(1.0)) == pytest.approx(1.0, rel=1e-2)
     plt.close(fig)
 
 

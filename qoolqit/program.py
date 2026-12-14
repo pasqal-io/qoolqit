@@ -217,9 +217,11 @@ class QuantumProgram:
                     phase_modulated=False,
                 )
                 # Pulser labels sequences up to 10 µs in ns: show µs, as the docs do.
-                if any(ax.get_xlabel() == "t (ns)" for ax in fig_seq.axes):
+                time_ax = next((ax for ax in fig_seq.axes if ax.get_xlabel() == "t (ns)"), None)
+                if time_ax is not None:
+                    time_ax.set_xlabel(r"t ($\mu s$)")
                     for ax in fig_seq.axes:
-                        # every panel, so that the cursor reads µs in all of them
-                        ax.xaxis.set_major_formatter(lambda x, _: f"{x / 1000:g}")
-                        if ax.get_xlabel():
-                            ax.set_xlabel(r"t ($\mu s$)")
+                        # Every panel shares the time range, so that the cursor reads µs in all
+                        # of them; the frame Pulser puts around each channel does not.
+                        if ax.get_xlim() == time_ax.get_xlim():
+                            ax.xaxis.set_major_formatter(lambda x, _: f"{x / 1000:g}")
