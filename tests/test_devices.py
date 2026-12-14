@@ -39,6 +39,11 @@ def test_unit_converter() -> None:
     converter = UnitConverter.from_time(C6, 10.0 * random.random())
     assert _validate_invariants(C6, *converter.factors)
 
+    with pytest.raises(ValueError):
+        # A time factor in ns breaks the time-energy invariant, and nothing else
+        t, e, d = converter.factors
+        UnitConverter(C6, 1000 * t, e, d)
+
     converter = UnitConverter.from_energy(C6, 10.0 * random.random())
     assert _validate_invariants(C6, *converter.factors)
 
