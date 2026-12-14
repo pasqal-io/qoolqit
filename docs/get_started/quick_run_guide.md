@@ -89,42 +89,6 @@ from qoolqit.execution import LocalEmulator
 emulator = LocalEmulator(backend_type="emu_sv")
 ```
 
-### Full example
-
-Steps 1 to 3 in a single script, ready to copy and run:
-
-``` python
-from qoolqit import (
-    ConstantWaveform,
-    Drive,
-    MockDevice,
-    QuantumProgram,
-    RampWaveform,
-    Register,
-)
-from qoolqit.execution import LocalEmulator
-
-register = Register.from_coordinates([(0, 1), (0, -1), (2, 0)])
-
-omega = 0.8
-delta_i = -2.0 * omega
-delta_f = -delta_i
-T = 25.0
-
-drive = Drive(
-    amplitude=ConstantWaveform(T, omega),
-    detuning=RampWaveform(T, delta_i, delta_f),
-)
-
-program = QuantumProgram(register, drive)
-program.compile_to(MockDevice())
-
-emulator = LocalEmulator()
-job = emulator.run(program)
-results = job.results()
-print(results.final_bitstrings)
-```
-
 ## Remote Execution
 
 Remote execution, whether it's on emulators or QPUs, requires a connection to submit a job.
