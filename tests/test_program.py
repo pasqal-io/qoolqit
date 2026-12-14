@@ -44,6 +44,28 @@ def test_program_draw_register_and_drive() -> None:
     plt.close(fig)
 
 
+# Pulser labels its time axis in ns up to 10 µs and in µs above: 100 compiles to 288 ns and
+# 10000 to 28.8 µs on MockDevice.
+@pytest.mark.parametrize("duration", [100.0, 10000.0])
+def test_program_draw_compiled_time_in_microseconds(duration: float) -> None:
+    register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
+    program = QuantumProgram(
+        register=register, drive=Drive(amplitude=ConstantWaveform(duration, 1.0))
+    )
+    program.compile_to(MockDevice())
+    duration_us = program.compiled_sequence.get_duration() / 1000
+
+    program.draw(compiled=True)
+    fig = plt.gcf()
+    (time_ax,) = [ax for ax in fig.axes if ax.get_xlabel()]
+    assert time_ax.get_xlabel() == r"t ($\mu s$)"
+    # Pulser ends the axis 5% after the sequence: read that position as the axis shows it.
+    fig.canvas.draw()
+    shown_end = float(time_ax.format_xdata(time_ax.get_xlim()[1]))
+    assert shown_end == pytest.approx(1.05 * duration_us, rel=2e-2)
+    plt.close(fig)
+
+
 def test_program_draw_blockade_radius() -> None:
     register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
     omega = 0.3

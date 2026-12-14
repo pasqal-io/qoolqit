@@ -179,7 +179,8 @@ class QuantumProgram:
         """Draw the program (register and drive side by side), or its compiled sequence.
 
         Args:
-            compiled: Whether to draw the compiled pulser sequence instead of the program.
+            compiled: Whether to draw the compiled pulser sequence instead of the program,
+                in physical units with time in µs.
             draw_blockade_radius: Whether to draw the blockade disks on the register, for
                 the blockade radius at the maximum drive amplitude Ω, that is Ω^(-1/6).
                 See [`Register.draw`][qoolqit.register.Register.draw]. Ignored when
@@ -202,7 +203,7 @@ class QuantumProgram:
                     "Program has not been compiled. Please call program.compile_to(device)."
                 )
             else:
-                self.compiled_sequence._plot(
+                _, fig_seq, _, _ = self.compiled_sequence._plot(
                     draw_phase_area=False,
                     draw_interp_pts=True,
                     draw_phase_shifts=False,
@@ -215,3 +216,8 @@ class QuantumProgram:
                     draw_qubit_det=False,
                     phase_modulated=False,
                 )
+                # Pulser labels sequences up to 10 µs in ns: show µs, as the docs do.
+                for ax in fig_seq.axes:
+                    if ax.get_xlabel() == "t (ns)":
+                        ax.set_xlabel(r"t ($\mu s$)")
+                        ax.xaxis.set_major_formatter(lambda x, _: f"{x / 1000:g}")
