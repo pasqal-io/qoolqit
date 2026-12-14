@@ -217,7 +217,9 @@ class QuantumProgram:
                     phase_modulated=False,
                 )
                 # Pulser labels sequences up to 10 µs in ns: show µs, as the docs do.
-                for ax in fig_seq.axes:
-                    if ax.get_xlabel() == "t (ns)":
-                        ax.set_xlabel(r"t ($\mu s$)")
+                if any(ax.get_xlabel() == "t (ns)" for ax in fig_seq.axes):
+                    for ax in fig_seq.axes:
+                        # every panel, so that the cursor reads µs in all of them
                         ax.xaxis.set_major_formatter(lambda x, _: f"{x / 1000:g}")
+                        if ax.get_xlabel():
+                            ax.set_xlabel(r"t ($\mu s$)")

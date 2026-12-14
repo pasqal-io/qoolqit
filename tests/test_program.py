@@ -49,9 +49,10 @@ def test_program_draw_register_and_drive() -> None:
 @pytest.mark.parametrize("duration", [100.0, 10000.0])
 def test_program_draw_compiled_time_in_microseconds(duration: float) -> None:
     register = Register(qubits={"q0": (0.0, 0.0), "q1": (1.0, 0.0)})
-    program = QuantumProgram(
-        register=register, drive=Drive(amplitude=ConstantWaveform(duration, 1.0))
+    drive = Drive(
+        amplitude=ConstantWaveform(duration, 1.0), detuning=ConstantWaveform(duration, 0.5)
     )
+    program = QuantumProgram(register=register, drive=drive)
     program.compile_to(MockDevice())
     duration_us = program.compiled_sequence.get_duration() / 1000
 
@@ -59,10 +60,14 @@ def test_program_draw_compiled_time_in_microseconds(duration: float) -> None:
     fig = plt.gcf()
     (time_ax,) = [ax for ax in fig.axes if ax.get_xlabel()]
     assert time_ax.get_xlabel() == r"t ($\mu s$)"
-    # Pulser ends the axis 5% after the sequence: read that position as the axis shows it.
+    # Pulser ends the axis 5% after the sequence: read that position as each panel shows it
+    # (the amplitude and detuning panels must agree, e.g. in the cursor readout).
     fig.canvas.draw()
-    shown_end = float(time_ax.format_xdata(time_ax.get_xlim()[1]))
-    assert shown_end == pytest.approx(1.05 * duration_us, rel=2e-2)
+    x_end = time_ax.get_xlim()[1]
+    panels = [ax for ax in fig.axes if ax.get_xlim() == time_ax.get_xlim()]
+    assert len(panels) == 2
+    for panel in panels:
+        assert float(panel.format_xdata(x_end)) == pytest.approx(1.05 * duration_us, rel=2e-2)
     plt.close(fig)
 
 
