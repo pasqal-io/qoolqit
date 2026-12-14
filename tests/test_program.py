@@ -113,9 +113,9 @@ def test_compile_to_max_duration_ratio(ratio: float) -> None:
     drive = Drive(amplitude=ConstantWaveform(2.0, 1.0))
     program = QuantumProgram(register=register, drive=drive)
     device = AnalogDevice()
-    assert device._max_duration == 6000
+    assert device._max_duration == 6.0  # µs
 
-    expected_max_duration = round(ratio * device._max_duration)
+    expected_max_duration = round(ratio * 6000)  # ns, as Pulser counts it
 
     program.compile_to(
         device=device, profile=CompilerProfile.MAX_ENERGY, device_max_duration_ratio=ratio

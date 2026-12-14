@@ -128,7 +128,7 @@ def test_amplitude_area_is_kept_by_compilation(
     """The pulse area Ω·t is unit-free: compiling keeps it, whatever the waveform type.
 
     This also checks that each profile pairs its time and energy units so that
-    time * energy = 1000.
+    time * energy = 1.
     """
     # At a minimum distance of 1, MAX_ENERGY would pick the same units as DEFAULT; at 1.1 it
     # maps the register to the device's minimum distance with units of its own.
@@ -183,7 +183,7 @@ def test_converter_keeps_area(
     device: Device, waveform: Waveform, energy: float, rel: float
 ) -> None:
     """Every waveform type keeps its area through `_WaveformConverter.convert`."""
-    converter = _WaveformConverter(device, time=1000 / energy, energy=energy)
+    converter = _WaveformConverter(device, time=1 / energy, energy=energy)
     # pulser's Waveform.integral sums the 1 ns samples (rad/µs) times 1e-3: the area in rad
     converted_area = converter.convert(waveform).integral
     expected_area, _ = quad(waveform, 0, waveform.duration)
@@ -195,7 +195,7 @@ def test_converter_keeps_area(
 def test_converter_keeps_interpolated_area(device: Device, energy: float) -> None:
     """Same contract as `test_converter_keeps_area`, with a looser budget of its own."""
     waveform = InterpolatedWaveform(50.0, [0.0, 0.008, 0.004, 0.0])
-    converter = _WaveformConverter(device, time=1000 / energy, energy=energy)
+    converter = _WaveformConverter(device, time=1 / energy, energy=energy)
     converted_area = converter.convert(waveform).integral
     expected_area, _ = quad(waveform, 0, waveform.duration)
     # Budget: pulser spreads the interpolated curve over N - 1 ns for an N ns waveform, so its

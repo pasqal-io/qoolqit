@@ -20,7 +20,7 @@ from qoolqit.devices.unit_converter import UnitConverter
 
 def _validate_invariants(c6: float, t: float, e: float, d: float) -> np.bool:
     # Verify time-energy and energy-interaction invariants
-    return np.isclose(t * e, 1000) and np.isclose(e * (d**6), c6)
+    return np.isclose(t * e, 1) and np.isclose(e * (d**6), c6)
 
 
 def test_device_pulser_device_type() -> None:
