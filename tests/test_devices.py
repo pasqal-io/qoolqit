@@ -58,6 +58,25 @@ def test_unit_converter() -> None:
         converter.factors = (random.random(), random.random(), random.random())
 
 
+def test_unit_converter_repr() -> None:
+    # Time is in µs, so it needs more decimals than the other factors to show anything.
+    converter = UnitConverter.from_energy(64.0, 2000.0)
+    assert repr(converter) == "UnitConverter(time = 0.000500, energy = 2000.000, distance = 0.563)"
+
+
+def test_device_default_converter() -> None:
+    # The converter given by the caller sets the units: time in µs, energy in rad/µs.
+    converter = UnitConverter.from_energy(pulser.AnalogDevice.interaction_coeff, 10.0)
+    device = Device(pulser.AnalogDevice, default_converter=converter)
+    assert device.converter.factors == converter.factors
+    # The device allows 6000 ns = 6 µs, that is 60 units of 0.1 µs.
+    assert device.specs["max_duration"] == pytest.approx(60.0)
+
+    device.set_energy_unit(20.0)
+    device.reset_converter()
+    assert device.converter.factors == converter.factors
+
+
 @pytest.mark.parametrize(
     "device", [AnalogDevice(), AnalogDeviceWithDMM(), DigitalAnalogDevice(), MockDevice()]
 )

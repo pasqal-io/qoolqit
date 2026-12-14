@@ -112,9 +112,9 @@ class UnitConverter:
         return _factors_from_distance(self.C6, distance)
 
     def __repr__(self) -> str:
-        """Return the conversion factors, rounded to 3 decimals."""
+        """Return the conversion factors, rounded to 3 decimals (6 for the time, in µs)."""
         string = (
-            f"UnitConverter(time = {self.time:.3f}, "
+            f"UnitConverter(time = {self.time:.6f}, "
             + f"energy = {self.energy:.3f}, "
             + f"distance = {self.distance:.3f})"
         )
