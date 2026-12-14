@@ -72,7 +72,7 @@ results = job.results()
 - `"emu_sv"` (`SVBackend`): PyTorch-based state-vector emulator, best for up to ~25 qubits. Requires the [`emu-sv`](https://docs.pasqal.com/qpu-emulators/emusv/) package.
 - `"emu_mps"` (`MPSBackend`): PyTorch-based Matrix Product State emulator, best for 25 to ~80 qubits. Requires the [`emu-mps`](https://docs.pasqal.com/qpu-emulators/emumps/) package.
 
-Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`, by name or by backend type (e.g. `BackendType.SVBackend`):
+Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`, by name or by backend type (e.g. `BackendType.QutipBackendV2`):
 
 ``` python
 from qoolqit.execution import LocalEmulator
