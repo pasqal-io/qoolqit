@@ -289,6 +289,6 @@ class DigitalAnalogDevice(Device):
 
 
 def available_default_devices() -> None:
-    """Show the default available devices in QooQit."""
+    """Show the default available devices in QoolQit."""
     for dev in (AnalogDevice(), AnalogDeviceWithDMM(), MockDevice()):
         dev.info()
