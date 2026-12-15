@@ -112,7 +112,7 @@ Log in with the `pasqal-cloud` command (version 0.25 or later). It opens the Pas
 pasqal-cloud auth login
 ```
 
-Without a browser (for example over SSH or in a notebook), add `--device`. For region-specific setup, see the [Pasqal Cloud documentation](https://docs.pasqal.com/cloud/first-job/).
+Without a browser (for example over SSH or in a notebook), add `--device`. For other login options, see the [Pasqal Cloud documentation](https://docs.pasqal.com/cloud/pasqal-cloud/advanced-usage/authentication/).
 
 ``` python
 from pasqal_cloud import PasqalCloudConnection
