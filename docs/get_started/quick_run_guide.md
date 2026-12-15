@@ -20,7 +20,7 @@ Run your first experiment on a local emulator. No account or credentials are nee
 
 ### 1. Define a quantum program
 
-Create a register and a drive, then compile the program to a device. `MockDevice` is a test device for local runs.
+Create a register and a drive, combine them into a program, and compile it to a device. Values are in QoolQit's [dimensionless units](qoolqit_model.md#qoolqit-dimensionless-model). `MockDevice` is an example device that does not enforce hardware constraints.
 
 ``` python
 from qoolqit import (
@@ -64,23 +64,7 @@ job = emulator.run(program)
 results = job.results()
 ```
 
-### 3. Choose a backend
-
-`LocalEmulator` supports several [Pasqal emulators](https://docs.pasqal.com/qpu-emulators/emulators/):
-
-- `"qutip"` (default, `QutipBackendV2`): based on QuTiP, best for up to ~15 qubits.
-- `"emu_sv"` (`SVBackend`): PyTorch-based state-vector emulator, best for up to ~25 qubits. Requires the [`emu-sv`](https://docs.pasqal.com/qpu-emulators/emusv/) package.
-- `"emu_mps"` (`MPSBackend`): PyTorch-based Matrix Product State emulator, best for 25 to ~80 qubits. Requires the [`emu-mps`](https://docs.pasqal.com/qpu-emulators/emumps/) package.
-
-Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`, by name or by backend type (e.g. `BackendType.SVBackend`):
-
-``` python
-from qoolqit.execution import LocalEmulator
-
-emulator = LocalEmulator(backend_type="emu_sv")
-```
-
-### 4. Inspect results
+### 3. Inspect results
 
 `job.results()` returns a `Results` object. `get_result_tags()` lists what it contains, and `final_bitstrings` gives the sampled bitstrings:
 
@@ -89,42 +73,64 @@ results.get_result_tags()  # ['bitstrings']
 results.final_bitstrings  # Counter({'111': 807, '101': 68, '110': 60, ...})
 ```
 
+### 4. Choose a backend
+
+`LocalEmulator` supports several [Pasqal emulator backends](https://docs.pasqal.com/qpu-emulators/emulators/):
+
+- `"qutip"` (default, `QutipBackendV2`): based on QuTiP, best for up to ~15 qubits.
+- `"emu_sv"` (`SVBackend`): PyTorch-based state-vector emulator, best for up to ~25 qubits. Requires the [`emu-sv`](https://docs.pasqal.com/qpu-emulators/emusv/) package.
+- `"emu_mps"` (`MPSBackend`): PyTorch-based Matrix Product State emulator, best for 25 to ~80 qubits. Requires the [`emu-mps`](https://docs.pasqal.com/qpu-emulators/emumps/) package.
+
+Install `emu-sv` and `emu-mps` with `pip install "qoolqit[extras]"`, then pick a backend with `backend_type`, by name or by backend type (e.g. `BackendType.QutipBackendV2`):
+
+``` python
+from qoolqit.execution import LocalEmulator
+
+emulator = LocalEmulator(backend_type="emu_sv")
+```
+
 ## Remote Execution
 
-### Connection
+Remote execution, whether it's on emulators or QPUs, requires a connection to submit a job.
 
-!!! note "Create a Connection"
+### Create a connection
 
-    Remote execution, whether it's on emulators or QPUs, requires a connection to submit a job. You can connect either through Pasqal Cloud or through one of our third-party cloud providers. If you haven't set up a connection yet, do so before continuing.
+!!! note "Set up access first"
+
+    You can connect either through Pasqal Cloud or through one of our third-party cloud providers. If you haven't set up access yet, do so before continuing.
 
     <div style="text-align: center">
       <a href="https://docs.pasqal.com/cloud/set-up" class="md-button md-button--primary">Pasqal Cloud</a>
       <a href="https://docs.pasqal.com/third-party-cloud-providers/#create-a-connection" class="md-button md-button--primary">Third-Party Providers</a>
     </div>
 
-### Remote Execution on Cloud Emulators
+This example uses Pasqal Cloud, which supports a saved login: log in once, then create a `PasqalCloudConnection` with no credentials in your code.
 
-#### 1. Create a connection
+Log in with the `pasqal-cloud` command (version 0.25 or later). It opens the Pasqal Cloud login page in your browser:
 
-This example uses Pasqal Cloud: create a `PasqalCloudConnection` with your username, password and project ID from the portal.
+``` sh
+pasqal-cloud auth login
+```
 
-!!! tip "Using a third-party provider?"
-
-    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead (for example, [Scaleway](https://docs.pasqal.com/third-party-cloud-providers/scaleway/#step-4-create-your-connection)), then continue from step 2, using it as `connection`.
+Without a browser (for example over SSH or in a notebook), add `--device`. For other login options, see the [Pasqal Cloud documentation](https://docs.pasqal.com/cloud/pasqal-cloud/advanced-usage/authentication/).
 
 ``` python
 from pasqal_cloud import PasqalCloudConnection
 
 connection = PasqalCloudConnection(
-    username=USERNAME,  # your user/email for the Pasqal Cloud Platform
-    password=PASSWORD,  # your Pasqal Cloud Platform password
     project_id=PROJECT_ID,  # the ID of the project associated with your account
 )
 ```
 
-Replace `USERNAME`, `PASSWORD` and `PROJECT_ID` with your own values. Avoid hardcoding your password in code you share.
+Replace `PROJECT_ID` with your project ID from the portal.
 
-#### 2. Initialize a remote emulator and submit
+!!! tip "Using a third-party provider?"
+
+    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead, then use it as `connection` in the next sections.
+
+### Run on a remote emulator
+
+#### 1. Initialize a remote emulator and submit
 
 `RemoteEmulator` uses `RemoteEmuFreeBackend` by default, which is free for all Pasqal Cloud accounts and needs no credits. `run()` submits the program and returns a `Job` without waiting for the results.
 
@@ -142,10 +148,10 @@ job = remote_emulator.run(program)
 `RemoteEmulator` accepts the following arguments:
 
 - `backend_type`: `"qutip"` (default, `RemoteEmuFreeBackend`), `"emu_sv"` (`RemoteSVBackend`) or `"emu_mps"` (`RemoteMPSBackend`), or a backend type. Availability depends on your provider.
-- `emulation_config`: same as for local emulators. See [Emulation configuration](../fundamentals/execution/execution.md#emulation-configuration).
+- `emulation_config`: optional emulation settings, such as the observables to compute. See [Emulation configuration](../fundamentals/execution/execution.md#emulation-configuration).
 - `num_shots`: number of bitstring samples to collect.
 
-#### 3. Check status and retrieve results
+#### 2. Check status and retrieve results
 
 Remote jobs run asynchronously, so you can check their status and fetch the results once they are done. Save the job and batch IDs to retrieve the job later, for example from a new session.
 
@@ -167,13 +173,11 @@ batch_id = get_batch_id(job)
 job = retrieve_remote_job(connection, job_id, batch_id=batch_id)
 ```
 
-### Remote Execution on a QPU
-
-The same connection lets you run the program on a QPU.
+### Run on a QPU
 
 #### 1. List available devices and compile to the QPU
 
-List the devices available through your connection, then compile the program to the target QPU. You must compile to the QPU device before submitting.
+The program was compiled to `MockDevice` above, so compile it again for the QPU before submitting: list the devices available through your connection, then compile to the one you want. `profile="max_energy"` selects the maximum energy [compilation profile](../fundamentals/compilation/rationale.md#compilation-profiles).
 
 ``` python
 from qoolqit.devices import Device

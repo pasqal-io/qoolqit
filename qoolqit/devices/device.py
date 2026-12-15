@@ -19,7 +19,7 @@ class Device:
     Args:
         pulser_device (BaseDevice): a `BaseDevice` to build the QoolQit device from.
         default_converter (Optional[UnitConverter]): optional unit converter to handle
-            unit conversion.
+            unit conversion, with factors in µs, rad/µs and µm.
 
     Examples:
         From Pulser device:
@@ -79,9 +79,13 @@ class Device:
         # Physical constants / channel & limit lookups (assumes 'rydberg_global' channel)
         self._C6 = self._pulser_device.interaction_coeff
         self._clock_period = self._pulser_device.channels["rydberg_global"].clock_period
-        self._phase_jump_time: int = self._pulser_device.channels["rydberg_global"].phase_jump_time
+        # Durations: Pulser's ns -> µs
+        self._phase_jump_time: float = (
+            self._pulser_device.channels["rydberg_global"].phase_jump_time / 1000
+        )
+        max_duration_ns = self._pulser_device.max_sequence_duration
+        self._max_duration = max_duration_ns / 1000 if max_duration_ns else None
         # Relevant limits from the underlying device (float or None)
-        self._max_duration = self._pulser_device.max_sequence_duration
         self._max_amp = self._pulser_device.channels["rydberg_global"].max_amp
         self._upper_amp = self._max_amp or 4 * math.pi
         self._max_abs_det = self._pulser_device.channels["rydberg_global"].max_abs_detuning
@@ -289,6 +293,6 @@ class DigitalAnalogDevice(Device):
 
 
 def available_default_devices() -> None:
-    """Show the default available devices in QooQit."""
+    """Show the default available devices in QoolQit."""
     for dev in (AnalogDevice(), AnalogDeviceWithDMM(), MockDevice()):
         dev.info()
