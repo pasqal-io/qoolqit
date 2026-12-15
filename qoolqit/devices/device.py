@@ -79,13 +79,13 @@ class Device:
         # Physical constants / channel & limit lookups (assumes 'rydberg_global' channel)
         self._C6 = self._pulser_device.interaction_coeff
         self._clock_period = self._pulser_device.channels["rydberg_global"].clock_period
-        # Pulser gives durations in ns; the unit converter works in µs.
+        # Durations: Pulser's ns -> µs
         self._phase_jump_time: float = (
             self._pulser_device.channels["rydberg_global"].phase_jump_time / 1000
         )
-        # Relevant limits from the underlying device (float or None)
         max_duration_ns = self._pulser_device.max_sequence_duration
         self._max_duration = max_duration_ns / 1000 if max_duration_ns else None
+        # Relevant limits from the underlying device (float or None)
         self._max_amp = self._pulser_device.channels["rydberg_global"].max_amp
         self._upper_amp = self._max_amp or 4 * math.pi
         self._max_abs_det = self._pulser_device.channels["rydberg_global"].max_abs_detuning

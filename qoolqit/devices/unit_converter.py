@@ -30,8 +30,8 @@ class UnitConverter:
 
     Includes three inter-dependent factors for TIME, ENERGY and DISTANCE conversion, also depending
     on the interaction coefficient C6. TIME is in µs, ENERGY in rad/µs and DISTANCE in µm, so
-    that a physical time is `t = t̃ * TIME = t̃ / ENERGY`. Pulser counts durations in ns: that
-    conversion happens once, when the compiler hands durations to Pulser.
+    that a physical time is `t = t̃ * TIME = t̃ / ENERGY`. Pulser counts durations in ns: they
+    are converted to µs in `Device` and back to ns by the compiler.
 
     Conversion invariants:
     1. TIME * ENERGY = 1 ( <=> TIME = 1 / ENERGY )

@@ -190,6 +190,13 @@ def test_converter_keeps_area(
     assert converted_area == pytest.approx(expected_area, rel=rel, abs=0)
 
 
+def test_converter_duration_on_half_ns_tie() -> None:
+    """1.61 / 20 µs is exactly 80.5 ns: it must not pick up float noise on its way to ns."""
+    converter = _WaveformConverter(AnalogDevice(), time=1 / 20.0, energy=20.0)
+    # 80.5 rounds to 80, a whole number of 4 ns clock periods; 80.50000000000001 gives 84
+    assert converter.convert(ConstantWaveform(1.61, 0.01)).duration == 80
+
+
 @pytest.mark.parametrize("device", [AnalogDevice(), MockDevice()])
 @pytest.mark.parametrize("energy", [50.0, 125.0, 250.0, 55.4063, 347.0, 33.3])
 def test_converter_keeps_interpolated_area(device: Device, energy: float) -> None:
