@@ -55,8 +55,7 @@ class _WaveformConverter:
 
     def _pulser_duration(self, waveform: Waveform) -> int:
         """Return the new duration of the converted pulser waveform, in ns."""
-        # µs -> Pulser's ns. Scale the factor first: scaling the product can turn a duration
-        # that falls on half a ns into 80.50000000000001, and move it by one clock period.
+        # µs -> Pulser's ns
         converted_duration = round(waveform.duration * (self._time * 1000))
         cp = self._clock_period
         rm = converted_duration % cp
