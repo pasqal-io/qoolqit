@@ -43,7 +43,7 @@ def _build_register(register: Register, device: Device, distance: float) -> Puls
 class _WaveformConverter:
     """Convert a QoolQit waveform into a equivalent Pulser waveform.
 
-    Requires the new time and energy scales set by the compilation.
+    Requires the new time (µs) and energy (rad/µs) scales set by the compilation.
     Additionally, requires the clock period of the device to round the duration.
     """
 
@@ -54,8 +54,9 @@ class _WaveformConverter:
         self._clock_period = device._clock_period
 
     def _pulser_duration(self, waveform: Waveform) -> int:
-        """Return the new duration of the converted pulser waveform."""
-        converted_duration = round(waveform.duration * self._time)
+        """Return the new duration of the converted pulser waveform, in ns."""
+        # µs -> Pulser's ns
+        converted_duration = round(waveform.duration * (self._time * 1000))
         cp = self._clock_period
         rm = converted_duration % cp
         pulser_duration = converted_duration + (cp - rm) if rm != 0 else converted_duration

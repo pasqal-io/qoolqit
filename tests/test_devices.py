@@ -20,7 +20,7 @@ from qoolqit.devices.unit_converter import UnitConverter
 
 def _validate_invariants(c6: float, t: float, e: float, d: float) -> np.bool:
     # Verify time-energy and energy-interaction invariants
-    return np.isclose(t * e, 1000) and np.isclose(e * (d**6), c6)
+    return np.isclose(t * e, 1) and np.isclose(e * (d**6), c6)
 
 
 def test_device_pulser_device_type() -> None:
@@ -39,6 +39,11 @@ def test_unit_converter() -> None:
     converter = UnitConverter.from_time(C6, 10.0 * random.random())
     assert _validate_invariants(C6, *converter.factors)
 
+    t, e, d = converter.factors
+    with pytest.raises(ValueError):
+        # A time factor in ns breaks the time-energy invariant, and nothing else
+        UnitConverter(C6, 1000 * t, e, d)
+
     converter = UnitConverter.from_energy(C6, 10.0 * random.random())
     assert _validate_invariants(C6, *converter.factors)
 
@@ -56,6 +61,25 @@ def test_unit_converter() -> None:
     with pytest.raises(ValueError):
         # Factors that violate the invariants
         converter.factors = (random.random(), random.random(), random.random())
+
+
+def test_unit_converter_repr() -> None:
+    # Time is in µs, so it needs more decimals than the other factors to show anything.
+    converter = UnitConverter.from_energy(64.0, 2000.0)
+    assert repr(converter) == "UnitConverter(time = 0.000500, energy = 2000.000, distance = 0.563)"
+
+
+def test_device_default_converter() -> None:
+    # The converter given by the caller sets the units: time in µs, energy in rad/µs.
+    converter = UnitConverter.from_energy(pulser.AnalogDevice.interaction_coeff, 10.0)
+    device = Device(pulser.AnalogDevice, default_converter=converter)
+    assert device.converter.factors == converter.factors
+    # The device allows 6000 ns = 6 µs, that is 60 units of 0.1 µs.
+    assert device.specs["max_duration"] == pytest.approx(60.0)
+
+    device.set_energy_unit(20.0)
+    device.reset_converter()
+    assert device.converter.factors == converter.factors
 
 
 @pytest.mark.parametrize(
