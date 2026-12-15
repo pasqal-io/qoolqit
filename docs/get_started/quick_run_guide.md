@@ -20,7 +20,7 @@ Run your first experiment on a local emulator. No account or credentials are nee
 
 ### 1. Define a quantum program
 
-Create a register and a drive, then compile the program to a device. Values are in QoolQit's [dimensionless units](qoolqit_model.md#qoolqit-dimensionless-model). `MockDevice` is an example device that does not enforce hardware constraints.
+Create a register and a drive, combine them into a program, and compile it to a device. Values are in QoolQit's [dimensionless units](qoolqit_model.md#qoolqit-dimensionless-model). `MockDevice` is an example device that does not enforce hardware constraints.
 
 ``` python
 from qoolqit import (
@@ -108,13 +108,15 @@ This example uses Pasqal Cloud, which supports a saved login: log in once, then 
 
 !!! tip "Using a third-party provider?"
 
-    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead (for example, [Scaleway](https://docs.pasqal.com/third-party-cloud-providers/scaleway/#step-4-create-your-connection)), then use it as `connection` in the next sections. These connections may not offer a saved login and may require credentials in your code, such as a username and password. Never write them in notebooks or scripts you share.
+    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead (for example, [Scaleway](https://docs.pasqal.com/third-party-cloud-providers/scaleway/#step-4-create-your-connection)), then use it as `connection` in the next sections. These connections may not offer a saved login and may require credentials, such as a username and password. Never write them in notebooks or scripts you share.
 
-Log in from a terminal. This opens the Pasqal Cloud login page in your browser. In a notebook, or without a browser (for example over SSH), run `pasqal-cloud auth login --device` instead (prefix it with `!` in a notebook cell). The command requires `pasqal-cloud` 0.25 or later.
+Log in with the `pasqal-cloud` command (version 0.25 or later). It opens the Pasqal Cloud login page in your browser:
 
 ``` sh
 pasqal-cloud auth login
 ```
+
+Without a browser (for example over SSH), add `--device`: it prints a URL and a code to enter on any device with a browser. In a notebook, run `!pasqal-cloud auth login --device` in a cell.
 
 Then create the connection with the ID of a project you are a member of. The jobs you send are billed to this project.
 
@@ -175,7 +177,7 @@ job = retrieve_remote_job(connection, job_id, batch_id=batch_id)
 
 #### 1. List available devices and compile to the QPU
 
-The program was compiled to `MockDevice` above: compile it again to the QPU device before submitting. List the devices available through your connection, then compile the program to the target QPU. `profile="max_energy"` selects the maximum energy [compilation profile](../fundamentals/compilation/rationale.md#compilation-profiles).
+The program was compiled to `MockDevice` above, so compile it again for the QPU before submitting: list the devices available through your connection, then compile to the one you want. `profile="max_energy"` selects the maximum energy [compilation profile](../fundamentals/compilation/rationale.md#compilation-profiles).
 
 ``` python
 from qoolqit.devices import Device
