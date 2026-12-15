@@ -75,7 +75,7 @@ results.final_bitstrings  # Counter({'111': 807, '101': 68, '110': 60, ...})
 
 ### 4. Choose a backend
 
-`LocalEmulator` supports several [Pasqal emulators](https://docs.pasqal.com/qpu-emulators/emulators/):
+`LocalEmulator` supports several [Pasqal emulator backends](https://docs.pasqal.com/qpu-emulators/emulators/):
 
 - `"qutip"` (default, `QutipBackendV2`): based on QuTiP, best for up to ~15 qubits.
 - `"emu_sv"` (`SVBackend`): PyTorch-based state-vector emulator, best for up to ~25 qubits. Requires the [`emu-sv`](https://docs.pasqal.com/qpu-emulators/emusv/) package.
@@ -104,11 +104,11 @@ Remote execution, whether it's on emulators or QPUs, requires a connection to su
       <a href="https://docs.pasqal.com/third-party-cloud-providers/#create-a-connection" class="md-button md-button--primary">Third-Party Providers</a>
     </div>
 
-This example uses Pasqal Cloud: log in once, then create a `PasqalCloudConnection`.
+This example uses Pasqal Cloud, which supports a saved login: log in once, then create a `PasqalCloudConnection` with no credentials in your code.
 
 !!! tip "Using a third-party provider?"
 
-    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead (for example, [Scaleway](https://docs.pasqal.com/third-party-cloud-providers/scaleway/#step-4-create-your-connection)), then use it as `connection` in the next sections.
+    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead (for example, [Scaleway](https://docs.pasqal.com/third-party-cloud-providers/scaleway/#step-4-create-your-connection)), then use it as `connection` in the next sections. These connections may not offer a saved login and may require credentials in your code, such as a username and password. Never write them in notebooks or scripts you share.
 
 Log in from a terminal. This opens the Pasqal Cloud login page in your browser. In a notebook, or without a browser (for example over SSH), run `pasqal-cloud auth login --device` instead (prefix it with `!` in a notebook cell). The command requires `pasqal-cloud` 0.25 or later.
 
@@ -116,7 +116,7 @@ Log in from a terminal. This opens the Pasqal Cloud login page in your browser. 
 pasqal-cloud auth login
 ```
 
-Then create the connection with the ID of a project you are a member of. Your code needs no credentials, and the jobs you send are billed to this project.
+Then create the connection with the ID of a project you are a member of. The jobs you send are billed to this project.
 
 ``` python
 from pasqal_cloud import PasqalCloudConnection
