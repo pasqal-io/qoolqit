@@ -108,7 +108,7 @@ This example uses Pasqal Cloud, which supports a saved login: log in once, then 
 
 !!! tip "Using a third-party provider?"
 
-    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead (for example, [Scaleway](https://docs.pasqal.com/third-party-cloud-providers/scaleway/#step-4-create-your-connection)), then use it as `connection` in the next sections. These connections may not offer a saved login and may require credentials, such as a username and password. Never write them in notebooks or scripts you share.
+    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead, then use it as `connection` in the next sections.
 
 Log in with the `pasqal-cloud` command (version 0.25 or later). It opens the Pasqal Cloud login page in your browser:
 
