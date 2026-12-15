@@ -106,27 +106,27 @@ Remote execution, whether it's on emulators or QPUs, requires a connection to su
 
 This example uses Pasqal Cloud, which supports a saved login: log in once, then create a `PasqalCloudConnection` with no credentials in your code.
 
-!!! tip "Using a third-party provider?"
-
-    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead, then use it as `connection` in the next sections.
-
 Log in with the `pasqal-cloud` command (version 0.25 or later). It opens the Pasqal Cloud login page in your browser:
 
 ``` sh
 pasqal-cloud auth login
 ```
 
-Without a browser (for example over SSH), add `--device`: it prints a URL and a code to enter on any device with a browser. In a notebook, run `!pasqal-cloud auth login --device` in a cell.
-
-Then create the connection with the ID of a project you are a member of. The jobs you send are billed to this project.
+Without a browser (for example over SSH or in a notebook), add `--device`. For region-specific setup, see the [Pasqal Cloud documentation](https://docs.pasqal.com/cloud/first-job/).
 
 ``` python
 from pasqal_cloud import PasqalCloudConnection
 
-connection = PasqalCloudConnection(project_id=PROJECT_ID)
+connection = PasqalCloudConnection(
+    project_id=PROJECT_ID,  # the ID of the project associated with your account
+)
 ```
 
 Replace `PROJECT_ID` with your project ID from the portal.
+
+!!! tip "Using a third-party provider?"
+
+    If you chose a third-party cloud provider, create your connection by following that provider's instructions instead, then use it as `connection` in the next sections.
 
 ### Run on a remote emulator
 
