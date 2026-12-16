@@ -152,7 +152,7 @@ def test_amplitude_area_is_kept_by_compilation(
 
 @pytest.mark.parametrize("device", [AnalogDevice(), MockDevice()])
 @pytest.mark.parametrize(
-    ("energy", "rel"),
+    "energy, rel",
     [
         # 1000 / energy * 50 ns is a whole number of clock periods (4 ns on AnalogDevice, 1 ns
         # on MockDevice), and so is every composite segment: no rounding. Budget: quad's own

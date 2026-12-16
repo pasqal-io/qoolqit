@@ -61,7 +61,7 @@ class TestMaxEnergyCompilerProfile:
         program = program_factory(device)
         assert not program.is_compiled
 
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Program has not been compiled"):
             _ = program.compiled_sequence
 
         program.compile_to(device, profile=self.profile)

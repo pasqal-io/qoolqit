@@ -33,14 +33,14 @@ def test_unit_converter() -> None:
     # that would come from a real device.
     C6 = 5000.0 * random.random()
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid set of factors"):
         converter = UnitConverter(C6, random.random(), random.random(), random.random())
 
     converter = UnitConverter.from_time(C6, 10.0 * random.random())
     assert _validate_invariants(C6, *converter.factors)
 
     t, e, d = converter.factors
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid set of factors"):
         # A time factor in ns breaks the time-energy invariant, and nothing else
         UnitConverter(C6, 1000 * t, e, d)
 
@@ -54,11 +54,11 @@ def test_unit_converter() -> None:
     converter.factors = converter.factors_from_energy(10.0 * random.random())
     converter.factors = converter.factors_from_distance(10.0 * random.random())
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="requires 3 values"):
         # Wrong number of factors provided
         converter.factors = (random.random(), random.random())
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid set of factors"):
         # Factors that violate the invariants
         converter.factors = (random.random(), random.random(), random.random())
 

@@ -45,19 +45,19 @@ def test_custom_embedders() -> None:
         return 2.0
 
     embedder_g2g = GraphToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
+    graph = DataGraph.random_er(5, 0.5)
     with pytest.raises(TypeError):
-        graph = DataGraph.random_er(5, 0.5)
         embedder_g2g.embed(graph)
 
     embedder_m2g = MatrixToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
+    matrix = np.random.rand(5, 5)
+    matrix = matrix + matrix.T
     with pytest.raises(TypeError):
-        matrix = np.random.rand(5, 5)
-        matrix = matrix + matrix.T
         embedder_m2g.embed(matrix)
 
 
 @pytest.mark.parametrize(
-    ("data", "error", "match"),
+    "data, error, match",
     [
         (np.ones(3), ValueError, "Data must be a 2D matrix"),
         (np.array([[0.0, 1.0], [2.0, 0.0]]), ValueError, "Data must be a symmetric matrix"),

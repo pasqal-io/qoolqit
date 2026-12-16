@@ -170,6 +170,7 @@ select = [
     "PTH", # flake8-use-pathlib
     "LOG", # flake8-logging
     "PYI", # flake8-pyi
+    "PT", # flake8-pytest-style
     "RUF", # Ruff-specific rules
     "ERA", # eradicate
     "TID251", # flake8-tidy-imports: banned-api
@@ -196,6 +197,9 @@ pydocstyle.convention = "google"
     "TID251", # Tests exercise the optional dependencies
 ]
 "docs/**" = ["TID251"]  # Docs show users how to use the optional dependencies
+
+[tool.ruff.lint.flake8-pytest-style]
+parametrize-names-type = "csv"  # Match the "a, b" style of our tests
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 # Go through pulser.backends instead of importing emulators or cloud clients directly:

@@ -26,8 +26,8 @@ def test_spring_layout_embedding(n_qubits: int) -> None:
 
     assert not np.array_equal(coords_1, coords_2)
 
+    matrix = np.random.rand(n_qubits, n_qubits)
     with pytest.raises(TypeError):
-        matrix = np.random.rand(n_qubits, n_qubits)
         embedder.embed(matrix)  # type: ignore[arg-type]
 
 

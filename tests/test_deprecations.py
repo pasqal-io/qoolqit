@@ -27,4 +27,4 @@ from qoolqit.waveforms import (
 def test_waveforms_deprecation_warning(deprecated_name: str, expected_type: type) -> None:
     with pytest.warns(DeprecationWarning, match=f"{deprecated_name} is deprecated"):
         cls = getattr(qoolqit, deprecated_name)
-        assert cls is expected_type
+    assert cls is expected_type

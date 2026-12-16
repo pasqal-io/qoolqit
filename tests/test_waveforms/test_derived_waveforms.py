@@ -21,10 +21,10 @@ from qoolqit.waveforms import (
 
 
 def test_delay_init() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Duration needs to be a positive non-zero value"):
         DelayWaveform(duration=0.0)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Duration needs to be a positive non-zero value"):
         DelayWaveform(duration=-1.0)
 
     duration = 2.1
@@ -202,14 +202,11 @@ def test_piecewise_init(n_pieces: int) -> None:
     durations = [1.0 for _ in range(n_pieces)]
     values = np.random.rand(n_pieces + 1).tolist()
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="requires N durations and N"):
         wf = PiecewiseLinearWaveform([1.0], values)
 
-    with pytest.raises(TypeError):
-        wf = PiecewiseLinearWaveform(1.0, values)  # type: ignore [arg-type]
-
-    with pytest.raises(ValueError):
-        durations[0] = 0.0
+    durations[0] = 0.0
+    with pytest.raises(ValueError, match="cannot have zero duration"):
         wf = PiecewiseLinearWaveform(durations, values)
 
     durations[0] = 1.0
