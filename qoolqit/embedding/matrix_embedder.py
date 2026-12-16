@@ -35,7 +35,7 @@ class MatrixToGraphEmbedder(BaseEmbedder[np.ndarray, DataGraph, ConfigType]):
         if not isinstance(data, np.ndarray):
             raise TypeError(
                 f"Data of type {type(data)} not supported. {self.__class__.__name__} "
-                + "requires data to be a symmetric matrix of type np.ndarray."
+                "requires data to be a symmetric matrix of type np.ndarray."
             )
         if data.ndim != 2:
             raise ValueError("Data must be a 2D matrix.")
@@ -47,7 +47,7 @@ class MatrixToGraphEmbedder(BaseEmbedder[np.ndarray, DataGraph, ConfigType]):
         if not isinstance(result, DataGraph):
             raise TypeError(
                 "Expected embedding result to be of type DataGraph, "
-                + f"algorithm returned {type(result)} instead."
+                f"algorithm returned {type(result)} instead."
             )
 
 
@@ -98,7 +98,7 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
         if not isinstance(data, np.ndarray):
             raise TypeError(
                 f"Data of type {type(data)} not supported. {self.__class__.__name__} "
-                + "requires data to be a symmetric or triangular matrix of type np.ndarray."
+                "requires data to be a symmetric or triangular matrix of type np.ndarray."
             )
         _symmetric_interaction_matrix(data)
 

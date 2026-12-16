@@ -159,6 +159,8 @@ select = [
     "UP", # pyupgrade
     "B", # flake8-bugbear
     "SIM", # flake8-simplify
+    "PIE", # flake8-pie
+    "ISC", # flake8-implicit-str-concat
     "I", # isort
     "D", # pydocstyle
     "PGH", # pygrep-hooks
