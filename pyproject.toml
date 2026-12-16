@@ -170,6 +170,7 @@ select = [
     "LOG", # flake8-logging
     "PYI", # flake8-pyi
     "RUF", # Ruff-specific rules
+    "ERA", # eradicate
     "TID251", # flake8-tidy-imports: banned-api
     "BLE", # flake8-blind-except
     "FLY", # flynt
@@ -183,13 +184,16 @@ isort.required-imports = ["from __future__ import annotations"]
 pydocstyle.convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401", "F403"]
 "*.ipynb" = [
-    "E402", # Cells can import next to the code that uses them
-    "I002", # Examples don't need `from __future__ import annotations`
     "C408", # Examples keep matplotlib's dict(...) style
+    "E402", # Cells can import next to the code that uses them
+    "ERA001", # Examples can show commented-out code on purpose
+    "I002", # Examples don't need `from __future__ import annotations`
 ]
-"tests/**" = ["D", "TID251"]  # Tests exercise the optional dependencies
+"tests/**" = [
+    "D", # Test functions don't get docstrings
+    "TID251", # Tests exercise the optional dependencies
+]
 "docs/**" = ["TID251"]  # Docs show users how to use the optional dependencies
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
