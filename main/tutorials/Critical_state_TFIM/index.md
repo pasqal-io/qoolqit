@@ -515,7 +515,7 @@ config = EmulationConfig(
         CorrelationMatrix(),
         Fidelity(state=target_state),
     ),
-    log_level=logging.WARN,
+    log_level=logging.WARNING,
 )
 
 # Sweep the dimensionless total evolution time. Larger t~ => slower, more adiabatic sweep.
