@@ -57,22 +57,18 @@ class Waveform(ABC):
     @abstractmethod
     def function(self, t: float) -> float:
         """Evaluates the waveform function at a given time t."""
-        pass
 
     @abstractmethod
     def max(self) -> float:
         """Get the maximum value of the waveform."""
-        pass
 
     @abstractmethod
     def min(self) -> float:
         """Get the minimum value of the waveform."""
-        pass
 
     @abstractmethod
     def __mul__(self, other: float) -> Waveform:
         """Rescale this waveform by a scalar."""
-        pass
 
     def __rmul__(self, other: float) -> Waveform:
         """Rescale this waveform by a scalar (right-hand multiplication)."""
@@ -81,7 +77,6 @@ class Waveform(ABC):
     @abstractmethod
     def _to_pulser(self, duration: int) -> PulserWaveform:
         """Converts QoolQit waveform to a Pulser Waveform."""
-        pass
 
     @property
     def duration(self) -> float:

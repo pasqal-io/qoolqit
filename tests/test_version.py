@@ -1,15 +1,13 @@
 from __future__ import annotations
 
+import tomllib
+from pathlib import Path
+
 from qoolqit import __version__ as init_version
 
 
 def test_qoolqit_version() -> None:
-    try:
-        import tomllib  # Python v3.11+
+    with Path("pyproject.toml").open("rb") as file:
+        pyproject_version = tomllib.load(file)["project"]["version"]
 
-        with open("pyproject.toml", "rb") as file:
-            pyproject_version = tomllib.load(file)["project"]["version"]
-
-        assert init_version == pyproject_version
-    except ModuleNotFoundError:
-        pass
+    assert init_version == pyproject_version

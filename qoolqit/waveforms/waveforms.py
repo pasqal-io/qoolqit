@@ -277,7 +277,7 @@ class InterpolatedWaveform(Waveform):
         self._values = np.array(values, dtype=float)
         if times is not None:
             self._times = np.array(times, dtype=float)
-            if any([(ft < 0) or (ft > 1) for ft in self._times]):
+            if any((ft < 0) or (ft > 1) for ft in self._times):
                 raise ValueError("All values in `times` must be in [0,1].")
             if len(self._times) != len(self._values):
                 raise ValueError(

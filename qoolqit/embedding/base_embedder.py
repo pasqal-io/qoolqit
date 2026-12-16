@@ -61,10 +61,10 @@ class BaseEmbedder(ABC, Generic[InDataType, OutDataType, ConfigType]):
             algo_keys_str = "\n".join(f"\t- {key}" for key in algo_signature_keys)
             raise TypeError(
                 f"Config {config.__class__.__name__} is not compatible with the "
-                + f"algorithm {algorithm.__name__}, as not all configuration fields "
-                + "correspond to keyword arguments in the algorithm function.\n\n"
-                + f"Config {config.__class__.__name__} keys:\n{config_keys_str}\n\n"
-                + f"Algorithm signature parameters:\n{algo_keys_str}"
+                f"algorithm {algorithm.__name__}, as not all configuration fields "
+                "correspond to keyword arguments in the algorithm function.\n\n"
+                f"Config {config.__class__.__name__} keys:\n{config_keys_str}\n\n"
+                f"Algorithm signature parameters:\n{algo_keys_str}"
             )
 
         self._algorithm = algorithm
@@ -139,7 +139,7 @@ class BaseEmbedder(ABC, Generic[InDataType, OutDataType, ConfigType]):
         """Return the embedder name, algorithm and config."""
         string = (
             f"{self.__class__.__name__}:\n"
-            + f"| Algorithm: {self._algorithm.__name__}\n"
-            + f"| Config: {self._config.__repr__()}"
+            f"| Algorithm: {self._algorithm.__name__}\n"
+            f"| Config: {self._config.__repr__()}"
         )
         return string
