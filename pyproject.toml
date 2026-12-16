@@ -153,6 +153,7 @@ line-length = 100
 [tool.ruff.lint]
 select = [
     "E", # pycodestyle
+    "W", # pycodestyle warnings
     "F", # Pyflakes
     "Q", # flake8-quotes
     "UP", # pyupgrade
@@ -163,6 +164,12 @@ select = [
     "PGH", # pygrep-hooks
     "RUF", # Ruff-specific rules
     "TID251", # flake8-tidy-imports: banned-api
+    "BLE", # flake8-blind-except
+    "FLY", # flynt
+    "RSE", # flake8-raise
+    "G", # flake8-logging-format
+    "FURB", # refurb
+    "T10", # flake8-debugger
 ]
 allowed-confusables = ["σ"] # math notation in comments
 isort.required-imports = ["from __future__ import annotations"]
