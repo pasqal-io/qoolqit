@@ -41,7 +41,7 @@ from qoolqit.embedding.algorithms.blade.exceptions import (
     ],
 )
 def test_update_positions_reaches_distance_limited_by_distance_to_walk(
-    max_distance_to_walk: float | int, expected_distance: float | int
+    max_distance_to_walk: float, expected_distance: float
 ) -> None:
     qubo = np.array([[0, 1e-4], [0, 0]])
     qubo = qubo + qubo.T

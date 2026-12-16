@@ -81,7 +81,7 @@ def draw_weighted_graph(
     # node labels
     nx.draw_networkx_labels(graph, pos, font_size=20, font_family="sans-serif", ax=ax)
 
-    for _, coords in pos_all_dims.items():
+    for coords in pos_all_dims.values():
         plt.text(
             coords[0] + 0.1,
             coords[1] + 0.1,
