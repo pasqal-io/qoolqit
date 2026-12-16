@@ -156,6 +156,7 @@ select = [
     "F", # Pyflakes
     "Q", # flake8-quotes
     "UP", # pyupgrade
+    "C4", # flake8-comprehensions
     "B", # flake8-bugbear
     "SIM", # flake8-simplify
     "I", # isort
@@ -170,7 +171,7 @@ pydocstyle.convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
-"*.ipynb" = ["E402", "I002"]
+"*.ipynb" = ["E402", "I002", "C408"]  # docs keep matplotlib's dict(...) style
 "tests/**" = ["D", "TID251"]  # Tests exercise the optional dependencies
 "docs/**" = ["TID251"]  # Docs show users how to use the optional dependencies
 

@@ -17,12 +17,12 @@ def test_datagraph_unit_disk(n_nodes: int, graph_type: str) -> None:
 
     if graph_type == "circle":
         graph = DataGraph.circle(n_nodes, spacing=spacing)
-        circle_edges = set((i, i + 1) for i in range(n_nodes - 1)).union(set([(0, n_nodes - 1)]))
+        circle_edges = {(i, i + 1) for i in range(n_nodes - 1)}.union({(0, n_nodes - 1)})
         assert graph.sorted_edges == circle_edges
         assert np.isclose(graph.min_distance(), spacing)
     if graph_type == "line":
         graph = DataGraph.line(n_nodes, spacing=spacing)
-        line_edges = set((i, i + 1) for i in range(n_nodes - 1))
+        line_edges = {(i, i + 1) for i in range(n_nodes - 1)}
         assert graph.sorted_edges == line_edges
         assert np.isclose(graph.min_distance(), spacing)
     if graph_type == "random_ud":

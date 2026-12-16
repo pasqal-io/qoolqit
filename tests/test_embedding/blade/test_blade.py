@@ -305,27 +305,27 @@ def test_cancelled_priority_on_small_weight_difference(
     "blade_kwargs, margin_factor",
     [
         (
-            dict(
-                steps_per_round=1000,
-                compute_regulation_cursor=lambda progress: 0.1,
-                compute_max_distance_to_walk=lambda progress, max_radial_dist: (
+            {
+                "steps_per_round": 1000,
+                "compute_regulation_cursor": lambda progress: 0.1,
+                "compute_max_distance_to_walk": lambda progress, max_radial_dist: (
                     max_radial_dist * (1 - np.sin(np.pi / 2 * progress))
                 ),
-                dimensions=(2, 2),
-            ),
+                "dimensions": (2, 2),
+            },
             1.7,
         ),
         (
-            dict(
-                steps_per_round=1000,
-                compute_regulation_cursor=lambda progress: 0.1,
-                compute_max_distance_to_walk=lambda progress, max_radial_dist: np.inf,
-                dimensions=(2, 2),
-            ),
+            {
+                "steps_per_round": 1000,
+                "compute_regulation_cursor": lambda progress: 0.1,
+                "compute_max_distance_to_walk": lambda progress, max_radial_dist: np.inf,
+                "dimensions": (2, 2),
+            },
             1,
         ),
         (
-            dict(),
+            {},
             1,
         ),
     ],
