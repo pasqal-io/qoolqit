@@ -161,6 +161,10 @@ select = [
     "I", # isort
     "D", # pydocstyle
     "PGH", # pygrep-hooks
+    "PERF", # Perflint
+    "PTH", # flake8-use-pathlib
+    "LOG", # flake8-logging
+    "PYI", # flake8-pyi
     "RUF", # Ruff-specific rules
     "TID251", # flake8-tidy-imports: banned-api
 ]
