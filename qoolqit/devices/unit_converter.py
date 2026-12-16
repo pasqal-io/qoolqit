@@ -115,7 +115,7 @@ class UnitConverter:
         """Return the conversion factors, rounded to 3 decimals (6 for the time, in µs)."""
         string = (
             f"UnitConverter(time = {self.time:.6f}, "
-            + f"energy = {self.energy:.3f}, "
-            + f"distance = {self.distance:.3f})"
+            f"energy = {self.energy:.3f}, "
+            f"distance = {self.distance:.3f})"
         )
         return string

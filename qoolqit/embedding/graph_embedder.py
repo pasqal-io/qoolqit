@@ -25,7 +25,7 @@ class GraphToGraphEmbedder(BaseEmbedder[DataGraph, DataGraph, ConfigType]):
         if not isinstance(data, DataGraph):
             raise TypeError(
                 f"Embedding data of type {type(data)} not supported by this embedder. "
-                + f"{self.__class__.__name__} requires data of type DataGraph."
+                f"{self.__class__.__name__} requires data of type DataGraph."
             )
 
     @override
@@ -33,7 +33,7 @@ class GraphToGraphEmbedder(BaseEmbedder[DataGraph, DataGraph, ConfigType]):
         if not isinstance(result, DataGraph):
             raise TypeError(
                 "Expected embedding result to be of type DataGraph, "
-                + f"algorithm returned {type(result)} instead."
+                f"algorithm returned {type(result)} instead."
             )
 
 
