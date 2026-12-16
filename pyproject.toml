@@ -153,17 +153,31 @@ line-length = 100
 [tool.ruff.lint]
 select = [
     "E", # pycodestyle
+    "W", # pycodestyle warnings
     "F", # Pyflakes
     "Q", # flake8-quotes
     "UP", # pyupgrade
+    "C4", # flake8-comprehensions
     "B", # flake8-bugbear
     "SIM", # flake8-simplify
+    "PIE", # flake8-pie
+    "ISC", # flake8-implicit-str-concat
     "I", # isort
     "D", # pydocstyle
     "PGH", # pygrep-hooks
+    "PERF", # Perflint
+    "PTH", # flake8-use-pathlib
+    "LOG", # flake8-logging
+    "PYI", # flake8-pyi
     "RUF", # Ruff-specific rules
     "ERA", # eradicate
     "TID251", # flake8-tidy-imports: banned-api
+    "BLE", # flake8-blind-except
+    "FLY", # flynt
+    "RSE", # flake8-raise
+    "G", # flake8-logging-format
+    "FURB", # refurb
+    "T10", # flake8-debugger
 ]
 allowed-confusables = ["σ"] # math notation in comments
 isort.required-imports = ["from __future__ import annotations"]
@@ -171,9 +185,10 @@ pydocstyle.convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "*.ipynb" = [
+    "C408", # Examples keep matplotlib's dict(...) style
     "E402", # Cells can import next to the code that uses them
-    "I002", # Examples don't need `from __future__ import annotations`
     "ERA001", # Examples can show commented-out code on purpose
+    "I002", # Examples don't need `from __future__ import annotations`
 ]
 "tests/**" = [
     "D", # Test functions don't get docstrings

@@ -41,7 +41,7 @@ from qoolqit.embedding.algorithms.blade.exceptions import (
     ],
 )
 def test_update_positions_reaches_distance_limited_by_distance_to_walk(
-    max_distance_to_walk: float | int, expected_distance: float | int
+    max_distance_to_walk: float, expected_distance: float
 ) -> None:
     qubo = np.array([[0, 1e-4], [0, 0]])
     qubo = qubo + qubo.T
@@ -305,27 +305,27 @@ def test_cancelled_priority_on_small_weight_difference(
     "blade_kwargs, margin_factor",
     [
         (
-            dict(
-                steps_per_round=1000,
-                compute_regulation_cursor=lambda progress: 0.1,
-                compute_max_distance_to_walk=lambda progress, max_radial_dist: (
+            {
+                "steps_per_round": 1000,
+                "compute_regulation_cursor": lambda progress: 0.1,
+                "compute_max_distance_to_walk": lambda progress, max_radial_dist: (
                     max_radial_dist * (1 - np.sin(np.pi / 2 * progress))
                 ),
-                dimensions=(2, 2),
-            ),
+                "dimensions": (2, 2),
+            },
             1.7,
         ),
         (
-            dict(
-                steps_per_round=1000,
-                compute_regulation_cursor=lambda progress: 0.1,
-                compute_max_distance_to_walk=lambda progress, max_radial_dist: np.inf,
-                dimensions=(2, 2),
-            ),
+            {
+                "steps_per_round": 1000,
+                "compute_regulation_cursor": lambda progress: 0.1,
+                "compute_max_distance_to_walk": lambda progress, max_radial_dist: np.inf,
+                "dimensions": (2, 2),
+            },
             1,
         ),
         (
-            dict(),
+            {},
             1,
         ),
     ],

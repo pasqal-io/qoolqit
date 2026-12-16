@@ -60,7 +60,7 @@ def test_basegraph_init(n_nodes: int) -> None:
     scale = ((actual_n_nodes**0.5) ** 0.5) / 2
     coords = random_coords(actual_n_nodes, scale)
 
-    graph.coords = {i: pos for i, pos in zip(graph.nodes, coords, strict=True)}
+    graph.coords = dict(zip(graph.nodes, coords, strict=True))
 
     assert graph.has_coords
     assert graph.max_distance() <= 2 * scale
@@ -184,7 +184,7 @@ def test_basegraph_interactions(n_nodes: int) -> None:
 
     rng = np.random.default_rng(0)
     coords_array = rng.uniform(-1, 1, size=(n_nodes, 2))
-    graph = BaseGraph.from_coordinates([c for c in coords_array])
+    graph = BaseGraph.from_coordinates(list(coords_array))
     assert graph.has_coords
 
     expected_interactions = {
@@ -206,7 +206,7 @@ def test_basegraph_interactions(n_nodes: int) -> None:
 def test_basegraph_constructors(n_nodes: int) -> None:
     scale = ((n_nodes**0.5) ** 0.5) / 2
     node_set = set(np.random.randint(1, 1000, size=n_nodes).tolist())
-    coords = {i: pos for i, pos in zip(node_set, random_coords(len(node_set), scale), strict=True)}
+    coords = dict(zip(node_set, random_coords(len(node_set), scale), strict=True))
 
     graph1 = BaseGraph.from_nodes(node_set)
     graph2 = BaseGraph.from_coordinates(coords)
@@ -310,7 +310,7 @@ def test_from_matrix(n_nodes: int) -> None:
     idx = [2 * i for i in range(n_edges)]
 
     data_edge_weights = np.sort(data2[data2 >= 1e-7])[idx]
-    edge_weights = sorted(list(graph.edge_weights.values()))
+    edge_weights = sorted(graph.edge_weights.values())
 
     np.testing.assert_allclose(edge_weights, data_edge_weights)
 
@@ -433,7 +433,7 @@ def test_from_nx() -> None:
 
     # Check whether we copied nodes and edges correctly
     assert set(g.nodes) == set(range(4))
-    assert set(g.edges) == set([(0, 1), (0, 2), (1, 2), (1, 3), (2, 3)])
+    assert set(g.edges) == {(0, 1), (0, 2), (1, 2), (1, 3), (2, 3)}
 
     # Check whether the coords exist and are all None
     assert all(v is None for v in g.coords.values())
