@@ -72,7 +72,7 @@ class BaseGraph(nx.Graph):
         return cls.from_nodes(coords_tuple)
 
     @classmethod
-    def from_nx(cls, g: nx.Graph) -> Self:
+    def from_nx(cls, g: nx.Graph) -> Self:  # noqa: C901
         """Convert a NetworkX Graph object into a QoolQit graph instance.
 
         The input `networkx.Graph` graph must be defined only with the following allowed

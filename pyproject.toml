@@ -164,6 +164,7 @@ select = [
     "ISC", # flake8-implicit-str-concat
     "I", # isort
     "D", # pydocstyle
+    "C90", # mccabe
     "PGH", # pygrep-hooks
     "PERF", # Perflint
     "PTH", # flake8-use-pathlib
