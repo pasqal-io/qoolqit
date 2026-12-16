@@ -185,7 +185,7 @@ class DataGraph(BaseGraph):
             G_heavy.add_edge(u_new, mid_label)
             G_heavy.add_edge(mid_label, v_new)
 
-        final_nodes = sorted(list(G_heavy.nodes()))
+        final_nodes = sorted(G_heavy.nodes())
 
         final_coords = [G_heavy.nodes[label]["pos"] for label in final_nodes]
 
@@ -545,4 +545,4 @@ class DataGraph(BaseGraph):
     def set_ud_edges(self, radius: float) -> None:
         """Reset the set of edges to be equal to the set of unit-disk edges."""
         super().set_ud_edges(radius=radius)
-        self.edge_weights = {e: None for e in self.sorted_edges}
+        self.edge_weights = dict.fromkeys(self.sorted_edges)

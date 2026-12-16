@@ -203,7 +203,7 @@ class Register:
                 "Register.from_coordinates expects a sequence of coordinates [(x, y), ...]; "
                 "pass an id-to-coordinate mapping to Register(...) directly."
             )
-        coords_dict = {i: pos for i, pos in enumerate(coords)}
+        coords_dict = dict(enumerate(coords))
         return cls(coords_dict)
 
     @classmethod

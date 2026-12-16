@@ -166,7 +166,7 @@ class BaseGraph(nx.Graph):
         diag = np.diag(data)
         n_nodes = len(diag)
         if np.allclose(diag, np.zeros(n_nodes), rtol=0.0, atol=nonzero_tol):
-            node_weights = {i: None for i in range(n_nodes)}
+            node_weights = dict.fromkeys(range(n_nodes))
         else:
             node_weights = {i: diag[i].item() for i in range(n_nodes)}
 
@@ -217,7 +217,7 @@ class BaseGraph(nx.Graph):
         """Returns the set of edges (u, v) such that (u < v)."""
         nx_edges = set(self.edges)
         unordered_edges = set(filter(lambda x: x[0] > x[1], nx_edges))
-        corrected_edges = set((j, i) for (i, j) in unordered_edges)
+        corrected_edges = {(j, i) for (i, j) in unordered_edges}
         return (nx_edges - unordered_edges).union(corrected_edges)
 
     @property
@@ -249,7 +249,7 @@ class BaseGraph(nx.Graph):
     @property
     def node_weights(self) -> dict:
         """Return the dictionary of node weights."""
-        return {n: w for n, w in self.nodes(data="weight")}
+        return dict(self.nodes(data="weight"))
 
     @node_weights.setter
     def node_weights(self, weights: list | dict) -> None:
@@ -261,7 +261,7 @@ class BaseGraph(nx.Graph):
         if isinstance(weights, list):
             if len(weights) != self.number_of_nodes():
                 raise ValueError("Size of the weights list does not match the number of nodes.")
-            weights_dict = {i: w for i, w in zip(self.nodes, weights, strict=True)}
+            weights_dict = dict(zip(self.nodes, weights, strict=True))
         elif isinstance(weights, dict):
             nodes = set(weights.keys())
             if set(self.nodes) != nodes:
@@ -325,7 +325,7 @@ class BaseGraph(nx.Graph):
             coords: list or dictionary of coordinate pairs.
         """
         if isinstance(coords, list):
-            coords_dict = {i: pos for i, pos in zip(self.nodes, coords, strict=True)}
+            coords_dict = dict(zip(self.nodes, coords, strict=True))
         elif isinstance(coords, dict):
             nodes = set(coords.keys())
             if set(self.nodes) != nodes:
@@ -453,7 +453,7 @@ class BaseGraph(nx.Graph):
                 "Trying to compute unit-disk edges for a graph without coordinates."
             )
 
-        return set(e for e, d in self.distances().items() if d <= radius + tol)
+        return {e for e, d in self.distances().items() if d <= radius + tol}
 
     def rescale_coords(
         self,
