@@ -520,7 +520,7 @@ def default_compute_regulation_cursor(progress: float) -> float:
 default_ratio_rerun: Final[int] = 2
 
 
-def _blade(
+def _blade(  # noqa: C901
     matrix: npt.ArrayLike,
     *,
     max_min_dist_ratio: float | None = None,

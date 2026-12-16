@@ -460,7 +460,7 @@ def draw_discrepancy_lines_and_colorbar(
     cbar.set_ticklabels([f"{v:.2g}" for v in tick_vals])
 
 
-def draw_update_positions_step(
+def draw_update_positions_step(  # noqa: C901
     positions: np.ndarray,
     *,
     interaction_resulting_forces: np.ndarray,

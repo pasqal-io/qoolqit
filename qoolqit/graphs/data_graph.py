@@ -247,7 +247,7 @@ class DataGraph(BaseGraph):
         return graph
 
     @classmethod
-    def from_pyg(
+    def from_pyg(  # noqa: C901
         cls,
         data: torch_geometric.data.Data,
         node_attrs: Iterable[str] | None = None,
@@ -371,7 +371,7 @@ class DataGraph(BaseGraph):
 
         return graph
 
-    def to_pyg(
+    def to_pyg(  # noqa: C901
         self,
         node_attrs: Iterable[str] | None = None,
         edge_attrs: Iterable[str] | None = None,

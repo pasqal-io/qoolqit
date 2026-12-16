@@ -193,11 +193,6 @@ pydocstyle.convention = "google"
 "tests/**" = ["D", "TID251"]  # Tests exercise the optional dependencies
 "docs/**" = ["TID251"]  # Docs show users how to use the optional dependencies
 
-[tool.ruff.lint.mccabe]
-# Pinned to today's most complex function, BLaDE's draw_update_positions_step,
-# so no function can get more complex. Lower it as functions get split.
-max-complexity = 19
-
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 # Go through pulser.backends instead of importing emulators or cloud clients directly:
 # emu-sv, emu-mps and torch are optional dependencies (`extras`), and QoolQit should not be
