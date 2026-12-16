@@ -9,8 +9,7 @@ from qoolqit.embedding.algorithms.blade._helpers import interaction_matrix_from_
 
 
 def test_scaling_exact() -> None:
-    np.random.seed(0)
-    positions = np.random.uniform(0, 1, size=(4, 2))
+    positions = np.random.default_rng(0).uniform(0, 1, size=(4, 2))
     interactions = interaction_matrix_from_positions(positions)
     assert np.allclose(
         compute_best_scaling_for_pos(target_interactions=interactions, positions=positions), 1

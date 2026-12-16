@@ -344,13 +344,15 @@ def evolve_with_forces_through_dim_change(
     return positions[:, :final_dimensions], min_dist
 
 
-def generate_random_positions(target_interactions: np.ndarray, dimension: int) -> np.ndarray:
+def generate_random_positions(
+    target_interactions: np.ndarray, dimension: int, *, rng: np.random.Generator
+) -> np.ndarray:
     """Draw uniform random positions in [-1, 1], one row per node."""
-    return np.random.uniform(-1, 1, size=(len(target_interactions), dimension))
+    return rng.uniform(-1, 1, size=(len(target_interactions), dimension))
 
 
 def augment_dimensions_with_random_values(
-    positions: np.ndarray, *, new_dimensions: int
+    positions: np.ndarray, *, new_dimensions: int, rng: np.random.Generator
 ) -> np.ndarray:
     """Append `new_dimensions` columns of uniform random noise to the positions.
 
@@ -359,7 +361,7 @@ def augment_dimensions_with_random_values(
     quantiles = np.quantile(positions, q=0.75, axis=0) - np.quantile(positions, q=0.5, axis=0)
     volume_per_point = np.prod(quantiles) / positions.shape[0]
     edge = volume_per_point ** (1 / positions.shape[1])
-    positions_noise = np.random.uniform(
+    positions_noise = rng.uniform(
         low=-edge / 2,
         high=edge / 2,
         size=(len(positions), new_dimensions),
@@ -404,6 +406,7 @@ def evolve_with_dimension_transition(
     dim_idx: int,
     start_ratio: float | None,
     draw_steps: bool | list[int],
+    rng: np.random.Generator,
     draw_weighted_graph: bool = False,
     draw_differences: bool = False,
 ) -> tuple[np.ndarray, float | None]:
@@ -429,7 +432,7 @@ def evolve_with_dimension_transition(
 
     elif final_dimensions > starting_dimensions:
         positions = augment_dimensions_with_random_values(
-            positions, new_dimensions=final_dimensions - starting_dimensions
+            positions, new_dimensions=final_dimensions - starting_dimensions, rng=rng
         )
         starting_dimensions = final_dimensions
 
@@ -538,6 +541,7 @@ def _blade(  # noqa: C901
     compute_ratio_step_factors: Callable[[float], float] = default_compute_ratio_step_factors,
     ratio_rerun: int = default_ratio_rerun,
     count_symmetric_terms_twice: bool = False,
+    rng: np.random.Generator | None = None,
     draw_steps: bool | list[int] = False,
     draw_weighted_graph: bool = False,
     draw_differences: bool = False,
@@ -606,6 +610,9 @@ def _blade(  # noqa: C901
             is `matrix[i, j] + matrix[j, i]` as in the QUBO convention x^T Q x. By
             default, they are counted once: a symmetric `matrix` is the interaction
             matrix itself. It has no effect on a triangular `matrix`.
+        rng: Random generator for the starting positions and the values of added
+            dimensions. If None, a fresh unseeded generator is used and results
+            differ between runs.
         draw_steps: If it is a boolean, it defines whether to globally enable
             drawing and traces for nodes and forces (for all steps). If it is a
             list of integers, it defines a subset of steps to enable such drawing.
@@ -633,11 +640,15 @@ def _blade(  # noqa: C901
     )
     target_distances = normalized_best_dist(matrix)
 
+    rng = rng or np.random.default_rng()
+
     if starting_positions is None:
-        positions = generate_random_positions(target_interactions=matrix, dimension=dimensions[0])
+        positions = generate_random_positions(
+            target_interactions=matrix, dimension=dimensions[0], rng=rng
+        )
     elif starting_positions.shape[1] <= dimensions[0]:
         positions = augment_dimensions_with_random_values(
-            starting_positions, new_dimensions=dimensions[0] - starting_positions.shape[1]
+            starting_positions, new_dimensions=dimensions[0] - starting_positions.shape[1], rng=rng
         )
     else:
         raise ValueError(
@@ -701,6 +712,7 @@ def _blade(  # noqa: C901
             dim_idx=dim_idx,
             start_ratio=start_ratio,
             draw_steps=draw_steps,
+            rng=rng,
             draw_weighted_graph=draw_weighted_graph,
             draw_differences=draw_differences,
         )
@@ -725,6 +737,7 @@ def _blade(  # noqa: C901
                     ratio_rerun=ratio_rerun - 1,
                     # `matrix` is already the symmetric interaction matrix
                     count_symmetric_terms_twice=False,
+                    rng=rng,
                 )
 
             raise DistanceRatioException(
@@ -837,6 +850,14 @@ class BladeConfig(EmbedderConfig):
 
     Determines the maximum ratio between the maximum radial distance and
     the minimum pairwise distance between atoms.
+    """
+
+    rng: np.random.Generator | None = None
+    """Random generator for the starting positions and the values of added dimensions.
+
+    If None, a fresh unseeded generator is used and results differ between runs.
+    The embedder passes a copy of the config, so the generator itself does not
+    advance: embedding twice with the same config gives the same result.
     """
 
     def __post_init__(self, device: Device | None) -> None:

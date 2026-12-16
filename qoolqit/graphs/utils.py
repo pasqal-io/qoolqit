@@ -61,15 +61,18 @@ def space_coords(coords: dict, spacing: float) -> dict:
     return scale_coords(coords, scale_factor)
 
 
-def random_coords(n: int, L: float = 1.0) -> list:
+def random_coords(n: int, L: float = 1.0, *, rng: np.random.Generator | None = None) -> list:
     """Generate a random set of node coordinates on a square of side L.
 
     Arguments:
         n: number of coordinate pairs to generate.
         L: side of the square.
+        rng: random generator to draw the coordinates. If None, a fresh unseeded
+            generator is used and results differ between runs.
     """
-    x_coords = np.random.uniform(low=-L / 2, high=L / 2, size=(n,)).tolist()
-    y_coords = np.random.uniform(low=-L / 2, high=L / 2, size=(n,)).tolist()
+    rng = rng or np.random.default_rng()
+    x_coords = rng.uniform(low=-L / 2, high=L / 2, size=(n,)).tolist()
+    y_coords = rng.uniform(low=-L / 2, high=L / 2, size=(n,)).tolist()
     return [(x, y) for x, y in zip(x_coords, y_coords, strict=True)]
 
 

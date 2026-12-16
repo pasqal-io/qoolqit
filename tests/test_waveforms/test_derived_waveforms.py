@@ -75,7 +75,7 @@ def test_constant_init(duration: float, value: float) -> None:
 @pytest.mark.parametrize(
     "duration, times",
     [
-        (1.57843, np.random.uniform(0.0, 1.57843, size=10)),
+        (1.57843, np.random.default_rng().uniform(0.0, 1.57843, size=10)),
         (11.7, [11.7 * random.random() for _ in range(11)]),
     ],
 )
@@ -200,7 +200,7 @@ def test_blackman_to_pulser() -> None:
 def test_piecewise_init(n_pieces: int) -> None:
 
     durations = [1.0 for _ in range(n_pieces)]
-    values = np.random.rand(n_pieces + 1).tolist()
+    values = np.random.default_rng().random(n_pieces + 1).tolist()
 
     with pytest.raises(ValueError):
         wf = PiecewiseLinearWaveform([1.0], values)
@@ -366,7 +366,9 @@ def test_waveform_composition(n_waveforms: int) -> None:
     assert len(wf2.times) == 2 * len(wf.times) - 1
 
     n_points = 100
-    t_array = np.random.uniform(low=-1.0, high=2.0 * duration * n_waveforms + 1.0, size=(n_points,))
+    t_array = np.random.default_rng().uniform(
+        low=-1.0, high=2.0 * duration * n_waveforms + 1.0, size=(n_points,)
+    )
     approx_max = wf.max()
     approx_min = wf.min()
     random_samples_max = np.max(wf(t_array))

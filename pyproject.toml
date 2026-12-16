@@ -181,6 +181,7 @@ select = [
     "G", # flake8-logging-format
     "FURB", # refurb
     "T10", # flake8-debugger
+    "NPY", # NumPy-specific rules
 ]
 allowed-confusables = ["σ"] # math notation in comments
 isort.required-imports = ["from __future__ import annotations"]
