@@ -815,6 +815,7 @@ print(fresnel_device)
 
 
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
@@ -826,10 +827,6 @@ FRESNEL:
  └── max_abs_detuning: 1.134020560348286
  └── min_distance: 1.0
  └── max_radial_distance: 9.2
-
-
-
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
 On a QRMI-enabled cluster, you can pass `PulserQRMIConnection()` as the connection and submit the same script with `sbatch --qpu=<backend> ...` (for example `FRESNEL` or `EMU_FREE`).
@@ -1272,12 +1269,12 @@ print(A)
 ```
 
 ```
-[[1.44043072 1.43694579 0.99517513 1.14786862 1.21197085 1.19146606]
- [1.43694579 1.4239041  0.66170285 1.16083319 1.20793979 1.61050108]
- [0.99517513 0.66170285 0.42359987 0.35139832 1.58916695 0.51938353]
- [1.14786862 1.16083319 0.35139832 0.66904926 0.55292795 0.78846112]
- [1.21197085 1.20793979 1.58916695 0.55292795 0.1595014  0.22888168]
- [1.19146606 1.61050108 0.51938353 0.78846112 0.22888168 0.10050217]]
+[[0.68688385 1.16170645 1.02505083 0.94890944 1.31883648 1.50542143]
+ [1.16170645 0.54639267 0.63680576 1.24322194 1.52043338 0.55966801]
+ [1.02505083 0.63680576 1.35410586 0.63902544 0.70556123 0.43575668]
+ [0.94890944 1.24322194 0.63902544 0.59295629 0.86232254 1.2585434 ]
+ [1.31883648 1.52043338 0.70556123 0.86232254 1.88648477 0.87206289]
+ [1.50542143 0.55966801 0.43575668 1.2585434  0.87206289 1.81691657]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1314,8 +1311,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0208', '0.0223', '0.0289', '0.0352', '0.0632', '0.0635', '0.5177', '0.6573', '1.0106', '1.1808', '1.2019', '1.2434', '1.4696', '1.5964', '1.6339']
-['0.2289', '0.3514', '0.5194', '0.5529', '0.6617', '0.7885', '0.9952', '1.1479', '1.1608', '1.1915', '1.2079', '1.2120', '1.4369', '1.5892', '1.6105']
+['0.0136', '0.0186', '0.0270', '0.0309', '0.0357', '0.0460', '0.4656', '0.6007', '0.6623', '0.7195', '0.8534', '0.9104', '1.1626', '1.2893', '1.5359']
+['0.4358', '0.5597', '0.6368', '0.6390', '0.7056', '0.8623', '0.8721', '0.9489', '1.0251', '1.1617', '1.2432', '1.2585', '1.3188', '1.5054', '1.5204']
 ```
 
 ### Spring-layout embedder
@@ -1580,14 +1577,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 815,
-         '101': 59,
-         '110': 57,
-         '011': 54,
+Counter({'111': 807,
+         '110': 71,
+         '101': 58,
+         '011': 51,
          '010': 6,
-         '100': 4,
          '001': 4,
-         '000': 1})
+         '100': 3})
 ```
 
 ### Emulation configuration
@@ -3029,8 +3025,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '10': 1})
-Noisy: Counter({'00': 52126, '10': 6476, '01': 5271, '11': 127})
+Ideal: Counter({'00': 999, '01': 1})
+Noisy: Counter({'00': 54465, '10': 5222, '01': 4100, '11': 213})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3994,7 +3990,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 80.00%
+P(0110) = 79.40%
 ```
 
 png
@@ -4232,7 +4228,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 193, '00111': 151, '01010': 98, '10000': 86, '00101': 82, '00110': 80, '01001': 65, '10001': 50, '00100': 49, '10010': 49, '00011': 37, '01000': 29, '10011': 11, '00010': 10, '00001': 7, '00000': 1, '01101': 1, '01110': 1})
+Counter({'01011': 185, '00111': 180, '10000': 90, '01001': 86, '00101': 79, '00110': 77, '01010': 66, '10001': 50, '10010': 49, '00100': 43, '00011': 37, '01000': 34, '10011': 11, '00010': 5, '00001': 5, '01110': 1, '01111': 1, '00000': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -4240,7 +4236,7 @@ And finally we plot a histogram of the sampled bitstrings.
 ```
 from qoolqit.visualization import COLORS, plot_bitstrings
 
-highlight = {b: COLORS["mintgreen"] for b in marked_bitstrings}
+highlight = dict.fromkeys(marked_bitstrings, COLORS["mintgreen"])
 plot_bitstrings(counter, highlight=highlight)
 ```
 

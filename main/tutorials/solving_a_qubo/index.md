@@ -211,7 +211,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 193, '00111': 151, '01010': 98, '10000': 86, '00101': 82, '00110': 80, '01001': 65, '10001': 50, '00100': 49, '10010': 49, '00011': 37, '01000': 29, '10011': 11, '00010': 10, '00001': 7, '00000': 1, '01101': 1, '01110': 1})
+Counter({'01011': 185, '00111': 180, '10000': 90, '01001': 86, '00101': 79, '00110': 77, '01010': 66, '10001': 50, '10010': 49, '00100': 43, '00011': 37, '01000': 34, '10011': 11, '00010': 5, '00001': 5, '01110': 1, '01111': 1, '00000': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -219,7 +219,7 @@ And finally we plot a histogram of the sampled bitstrings.
 ```
 from qoolqit.visualization import COLORS, plot_bitstrings
 
-highlight = {b: COLORS["mintgreen"] for b in marked_bitstrings}
+highlight = dict.fromkeys(marked_bitstrings, COLORS["mintgreen"])
 plot_bitstrings(counter, highlight=highlight)
 ```
 
