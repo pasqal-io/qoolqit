@@ -814,7 +814,12 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+
+
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
+
+
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -824,7 +829,6 @@ FRESNEL:
 
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1268,12 +1272,12 @@ print(A)
 ```
 
 ```
-[[1.53635879 0.36953394 0.30686324 0.97129455 0.7480681  0.96421447]
- [0.36953394 0.23964924 1.09738991 1.10839    1.05394477 1.1663198 ]
- [0.30686324 1.09738991 0.60985196 1.02033908 1.2047954  0.60276137]
- [0.97129455 1.10839    1.02033908 1.66735879 1.64419266 0.88142182]
- [0.7480681  1.05394477 1.2047954  1.64419266 0.27860831 0.26577099]
- [0.96421447 1.1663198  0.60276137 0.88142182 0.26577099 1.61101607]]
+[[0.74649604 1.01345398 0.93823162 1.55238568 1.11965471 1.38076492]
+ [1.01345398 0.5306414  1.160777   0.69167446 1.72340293 0.84118669]
+ [0.93823162 1.160777   0.62192611 1.10636159 0.95549287 0.62343701]
+ [1.55238568 0.69167446 1.10636159 0.82413636 1.30296358 1.1202421 ]
+ [1.11965471 1.72340293 0.95549287 1.30296358 0.8713049  1.03494808]
+ [1.38076492 0.84118669 0.62343701 1.1202421  1.03494808 1.41275449]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1310,8 +1314,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0150', '0.0171', '0.0182', '0.0430', '0.0478', '0.0721', '0.1635', '0.6322', '0.8207', '1.0959', '1.1494', '1.1629', '1.2102', '1.2443', '1.5989']
-['0.2658', '0.3069', '0.3695', '0.6028', '0.7481', '0.8814', '0.9642', '0.9713', '1.0203', '1.0539', '1.0974', '1.1084', '1.1663', '1.2048', '1.6442']
+['0.0161', '0.0194', '0.0356', '0.0384', '0.0392', '0.0450', '0.6405', '0.8818', '0.9821', '1.0102', '1.0707', '1.1664', '1.1808', '1.3012', '1.4204']
+['0.6234', '0.6917', '0.8412', '0.9382', '0.9555', '1.0135', '1.0349', '1.1064', '1.1197', '1.1202', '1.1608', '1.3030', '1.3808', '1.5524', '1.7234']
 ```
 
 ### Spring-layout embedder
@@ -1576,13 +1580,14 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 817,
-         '101': 63,
-         '110': 54,
-         '011': 52,
-         '001': 7,
-         '100': 5,
-         '010': 2})
+Counter({'111': 832,
+         '011': 53,
+         '101': 52,
+         '110': 40,
+         '010': 9,
+         '100': 7,
+         '001': 5,
+         '000': 2})
 ```
 
 ### Emulation configuration
@@ -3024,8 +3029,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '01': 1})
-Noisy: Counter({'00': 51744, '01': 6552, '10': 5260, '11': 444})
+Ideal: Counter({'00': 998, '01': 1, '10': 1})
+Noisy: Counter({'00': 53156, '10': 6149, '01': 4445, '11': 250})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3989,7 +3994,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 79.50%
+P(0110) = 80.20%
 ```
 
 png
@@ -4227,7 +4232,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 185, '01011': 167, '01001': 107, '10000': 87, '01010': 80, '00110': 78, '00101': 75, '10001': 45, '10010': 38, '00100': 37, '00011': 36, '01000': 35, '10011': 17, '00001': 7, '00010': 5, '01111': 1})
+Counter({'01011': 166, '00111': 164, '01001': 98, '00110': 89, '10000': 85, '00101': 85, '01010': 82, '10001': 46, '00011': 45, '10010': 39, '00100': 37, '01000': 31, '10011': 19, '00010': 7, '00001': 6, '01111': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
