@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import networkx as nx
 import numpy as np
 
+from qoolqit._rng import _seed_to_rng, _transition_to_rng
 from qoolqit.graphs import DataGraph
 
 from ..base_embedder import EmbedderConfig
@@ -14,18 +15,40 @@ from ..base_embedder import EmbedderConfig
 
 @dataclass
 class SpringLayoutConfig(EmbedderConfig):
-    """Configuration parameters for the spring-layout embedding."""
+    """Configuration parameters for the spring-layout embedding.
+
+    Attributes:
+        iterations: maximum number of iterations to take.
+        threshold: threshold for relative error in node position changes.
+        seed: deprecated, use `rng` instead. An integer gives different positions than
+            with `seed` before v1.9.
+        rng: random generator that draws the initial positions. When None, a new
+            [`numpy.random.Generator`][numpy.random.Generator] is created using
+            entropy from the operating system. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+            `Generator`. The embedder passes a copy of the config,
+            so a `Generator` does not advance: embedding twice with the same config
+            gives the same result.
+    """
 
     iterations: int = 100
     threshold: float = 1e-4
     seed: int | None = None
+    rng: np.random.Generator | int | None = None
+
+    def __post_init__(self) -> None:
+        """Move a deprecated `seed` to `rng`, with a `DeprecationWarning`."""
+        self.rng = _seed_to_rng(self.seed, self.rng, stacklevel=3)
+        self.seed = None
 
 
+@_transition_to_rng
 def spring_layout_embedding(
     graph: DataGraph,
     iterations: int,
     threshold: float,
-    seed: int | None,
+    rng: np.random.Generator | int | None,
 ) -> DataGraph:
     """Force-directed embedding, wrapping `nx.spring_layout`.
 
@@ -46,7 +69,12 @@ def spring_layout_embedding(
         iterations: maximum number of iterations to take.
         threshold: Threshold for relative error in node position changes.
             The iteration stops if force-displacement is below this threshold.
-        seed: random seed for reproducibility.
+        rng: random generator that draws the initial positions. When None, a new
+            [`numpy.random.Generator`][numpy.random.Generator] is created using
+            entropy from the operating system. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+            `Generator`.
 
     Returns:
         DataGraph: graph with the node coordinates set according to the spring-layout embedding.
@@ -57,6 +85,15 @@ def spring_layout_embedding(
     for u, v, weight in graph.edges.data("weight"):
         if weight is not None:
             graph_for_layout.edges[u, v]["weight"] = np.sqrt(weight)
+
+    # Normalize `rng` as the other functions do, so that None draws from a new generator
+    # and not from NumPy's global random state. Before v1.9, `seed` was passed as is to
+    # networkx, which turned an integer into a legacy `RandomState` and None into the
+    # global random state: the same integer now gives different positions.
+    rng = np.random.default_rng(rng)
+    # nx.spring_layout calls the legacy `RandomState` API, which a `Generator` lacks:
+    # wrap its bit generator, so that drawing advances the `Generator`.
+    seed = np.random.RandomState(rng.bit_generator)
 
     # Generate the positions using spring_layout with the modified edge weights
     positions = nx.spring_layout(
