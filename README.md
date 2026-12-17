@@ -67,7 +67,7 @@ If you use QoolQit in your work, please cite the [QoolQit paper](https://arxiv.o
 }
 ```
 
-Please also cite the QoolQit version you used. Each release has its own DOI on [Zenodo](https://doi.org/10.5281/zenodo.24505634): the link opens the latest one, select yours under "Versions" and export its BibTeX.
+Please also cite the QoolQit version you used, to recognize its contributors' efforts. Each release has its own DOI on [Zenodo](https://doi.org/10.5281/zenodo.24505634): the link opens the latest one, select yours under "Versions" and export its BibTeX.
 
 ## Getting in touch
 
