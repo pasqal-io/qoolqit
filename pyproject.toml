@@ -162,6 +162,7 @@ select = [
     "B", # flake8-bugbear
     "SIM", # flake8-simplify
     "RET", # flake8-return
+    "A", # flake8-builtins
     "PIE", # flake8-pie
     "ISC", # flake8-implicit-str-concat
     "I", # isort

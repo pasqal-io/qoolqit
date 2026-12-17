@@ -207,7 +207,7 @@ def update_positions(
             max_constr_resulting_forces=limited_max_constr_resulting_forces,
             resulting_forces_vectors=resulting_forces_vectors,
             target_interactions=target_interactions,
-            current_interactions=normalized_interaction(distance_matrix, format="triu"),
+            current_interactions=normalized_interaction(distance_matrix, fmt="triu"),
             min_dist=min_dist,
             max_radius=max_radius,
             max_dist_to_walk=max_distance_to_walk,
