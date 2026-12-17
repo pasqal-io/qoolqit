@@ -54,7 +54,9 @@ class BaseEmbedder(ABC, Generic[InDataType, OutDataType, ConfigType]):
             )
 
         algo_signature = inspect.signature(algorithm)
-        config_keys = set(config.dict().keys())
+        # `seed` is deprecated in favor of `rng`: the algorithms accept it through
+        # `_transition_to_rng`, without declaring it. Remove this in v2.
+        config_keys = set(config.dict().keys()) - {"seed"}
         algo_signature_keys = set(algo_signature.parameters.keys())
         if not config_keys <= algo_signature_keys:
             config_keys_str = "\n".join(f"\t- {key}" for key in config_keys)

@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 import networkx as nx
 import numpy as np
 
+from qoolqit._rng import _transition_to_rng
+
 from .base_graph import BaseGraph
 from .utils import random_coords
 
@@ -77,15 +79,26 @@ class DataGraph(BaseGraph):
         return graph
 
     @classmethod
-    def random_er(cls, n: int, p: float, seed: int | None = None) -> DataGraph:
+    @_transition_to_rng
+    def random_er(cls, n: int, p: float, rng: np.random.Generator | int | None = None) -> DataGraph:
         """Constructs an Erdős-Rényi random graph.
 
         Arguments:
             n: number of nodes.
             p: probability that any two nodes connect.
-            seed: random seed.
+            rng: random generator that draws the edges. When None, a new
+                [`numpy.random.Generator`][numpy.random.Generator] is created using
+                entropy from the operating system. Types other than
+                `numpy.random.Generator`, like an integer seed, are passed to
+                [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate
+                a `Generator`. An integer gives a different graph than with `seed`
+                before v1.9.
         """
-        base_graph = nx.erdos_renyi_graph(n, p, seed)
+        # Normalize `rng` as the other functions do, so that None draws from a new generator
+        # and not from Python's global random state. Before v1.9, `seed` was passed as is to
+        # networkx, which turned an integer into a `random.Random` and None into the global
+        # random state: the same integer now gives a different graph.
+        base_graph = nx.erdos_renyi_graph(n, p, np.random.default_rng(rng))
         graph = DataGraph.from_nodes(list(base_graph.nodes))
         graph.add_edges_from(base_graph.edges)
         return graph
