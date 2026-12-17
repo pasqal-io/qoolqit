@@ -8,7 +8,7 @@ description = "A Python library for developing algorithms in the Rydberg Analog 
 readme = "README.md"
 version = "1.8.0"
 requires-python = ">=3.11"
-license = { text = "MIT-derived" }
+license = { text = "Pasqal Open-Source Software License 2026 (MIT-derived)" }
 keywords = ["quantum"]
 authors = [
   { name = "Alessandro Santini", email = "alessandro.santini@pasqal.com" },
