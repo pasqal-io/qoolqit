@@ -541,7 +541,7 @@ def _blade(  # noqa: C901
     compute_ratio_step_factors: Callable[[float], float] = default_compute_ratio_step_factors,
     ratio_rerun: int = default_ratio_rerun,
     count_symmetric_terms_twice: bool = False,
-    rng: np.random.Generator | None = None,
+    rng: np.random.Generator | int | None = None,
     draw_steps: bool | list[int] = False,
     draw_weighted_graph: bool = False,
     draw_differences: bool = False,
@@ -610,9 +610,13 @@ def _blade(  # noqa: C901
             is `matrix[i, j] + matrix[j, i]` as in the QUBO convention x^T Q x. By
             default, they are counted once: a symmetric `matrix` is the interaction
             matrix itself. It has no effect on a triangular `matrix`.
-        rng: Random generator for the starting positions and the values of added
-            dimensions. If None, a fresh unseeded generator is used and results
-            differ between runs.
+        rng: Random generator that draws the starting positions and the values of
+            added dimensions. When None, a new
+            [`numpy.random.Generator`][numpy.random.Generator] is created using
+            entropy from the operating system. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate
+            a `Generator`.
         draw_steps: If it is a boolean, it defines whether to globally enable
             drawing and traces for nodes and forces (for all steps). If it is a
             list of integers, it defines a subset of steps to enable such drawing.
@@ -640,7 +644,7 @@ def _blade(  # noqa: C901
     )
     target_distances = normalized_best_dist(matrix)
 
-    rng = rng or np.random.default_rng()
+    rng = np.random.default_rng(rng)
 
     if starting_positions is None:
         positions = generate_random_positions(
@@ -852,12 +856,15 @@ class BladeConfig(EmbedderConfig):
     the minimum pairwise distance between atoms.
     """
 
-    rng: np.random.Generator | None = None
-    """Random generator for the starting positions and the values of added dimensions.
+    rng: np.random.Generator | int | None = None
+    """Random generator that draws the starting positions and the values of added dimensions.
 
-    If None, a fresh unseeded generator is used and results differ between runs.
-    The embedder passes a copy of the config, so the generator itself does not
-    advance: embedding twice with the same config gives the same result.
+    When None, a new [`numpy.random.Generator`][numpy.random.Generator] is created using
+    entropy from the operating system. Types other than `numpy.random.Generator`, like an
+    integer seed, are passed to [`numpy.random.default_rng`][numpy.random.default_rng] to
+    instantiate a `Generator`.
+    The embedder passes a copy of the config, so a `Generator` does not advance:
+    embedding twice with the same config gives the same result.
     """
 
     def __post_init__(self, device: Device | None) -> None:
