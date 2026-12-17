@@ -51,6 +51,24 @@ If you wish to install directly from the source, for example, if you are develop
    source .venv/bin/activate
    ```
 
+## Citing QoolQit
+
+If you use QoolQit in your work, please cite the [QoolQit paper](https://arxiv.org/abs/2612.26233):
+
+```bibtex
+@misc{santini2026qoolqit,
+  title={QoolQit: a Python library for algorithm development in the Rydberg analog model},
+  author={Alessandro Santini and Stefano Grava and Francesco Ferrulli and Vittorio Vitale},
+  year={2026},
+  eprint={2612.26233},
+  archivePrefix={arXiv},
+  primaryClass={quant-ph},
+  url={https://arxiv.org/abs/2612.26233},
+}
+```
+
+Please also cite the QoolQit version you used. Each release has its own DOI on [Zenodo](https://doi.org/10.5281/zenodo.24505634): the link opens the latest one, select yours under "Versions" and export its BibTeX.
+
 ## Getting in touch
 
 - [Pasqal Community Portal](https://community.pasqal.com/) (forums, chat, tutorials, examples, code library).
