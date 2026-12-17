@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,7 +30,7 @@ except ImportError:
     _has_torch = False
 
 
-def _is_torch(val: Any) -> TypeIs[torch.Tensor]:
+def _is_torch(val: object) -> TypeIs[torch.Tensor]:
     return _has_torch and isinstance(val, torch.Tensor)
 
 

@@ -244,7 +244,9 @@ class TestBackend:
         def validate_sequence(sequence: PulserSequence, mimic_qpu: bool = False) -> None:
             pass
 
-        def __init__(self, sequence: PulserSequence, *, config: EmulationConfig | None = None):
+        def __init__(
+            self, sequence: PulserSequence, *, config: EmulationConfig | None = None
+        ) -> None:
             super().__init__(sequence, config=config)
             self.init_sequence = sequence
 

@@ -164,7 +164,7 @@ class _DMMAdder:
         wf_converter: _WaveformConverter,
         pulser_register: PulserRegister,
         pulser_sequence: PulserSequence,
-    ):
+    ) -> None:
         """Initialize the DMM adder.
 
         Args:
