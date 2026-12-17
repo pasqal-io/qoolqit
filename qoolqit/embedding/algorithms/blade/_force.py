@@ -154,5 +154,4 @@ class Force:
                 coefficients @ self.positions
                 - np.sum(coefficients, axis=1)[:, np.newaxis] * self.positions
             )
-        else:
-            return coefficients[:, np.newaxis] * self.positions
+        return coefficients[:, np.newaxis] * self.positions

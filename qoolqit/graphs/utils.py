@@ -45,8 +45,7 @@ def scale_coords(coords: dict, scaling: float) -> dict:
         coords: dictionary of node coordinates.
         scaling: value to scale by.
     """
-    scaled_coords = {i: (c[0] * scaling, c[1] * scaling) for i, c in coords.items()}
-    return scaled_coords
+    return {i: (c[0] * scaling, c[1] * scaling) for i, c in coords.items()}
 
 
 def space_coords(coords: dict, spacing: float) -> dict:

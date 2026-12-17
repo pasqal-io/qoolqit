@@ -201,17 +201,16 @@ class QuantumProgram:
                 raise ValueError(
                     "Program has not been compiled. Please call program.compile_to(device)."
                 )
-            else:
-                self.compiled_sequence._plot(
-                    draw_phase_area=False,
-                    draw_interp_pts=True,
-                    draw_phase_shifts=False,
-                    draw_register=False,
-                    draw_input=True,
-                    draw_modulation=True,
-                    draw_phase_curve=True,
-                    draw_detuning_maps=False,
-                    draw_qubit_amp=False,
-                    draw_qubit_det=False,
-                    phase_modulated=False,
-                )
+            self.compiled_sequence._plot(
+                draw_phase_area=False,
+                draw_interp_pts=True,
+                draw_phase_shifts=False,
+                draw_register=False,
+                draw_input=True,
+                draw_modulation=True,
+                draw_phase_curve=True,
+                draw_detuning_maps=False,
+                draw_qubit_amp=False,
+                draw_qubit_det=False,
+                phase_modulated=False,
+            )

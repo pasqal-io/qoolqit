@@ -22,7 +22,7 @@ from ._helpers import normalized_interaction
 def eformat(f: float) -> str:
     if 1 <= abs(f) < 1000:
         return f"{np.round(f, decimals=1)}"
-    elif abs(f) >= 0.01:
+    if abs(f) >= 0.01:
         return f"{np.round(f, decimals=2)}"
     if f == 0:
         return "0"

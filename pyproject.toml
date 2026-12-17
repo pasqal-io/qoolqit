@@ -161,6 +161,7 @@ select = [
     "C4", # flake8-comprehensions
     "B", # flake8-bugbear
     "SIM", # flake8-simplify
+    "RET", # flake8-return
     "PIE", # flake8-pie
     "ISC", # flake8-implicit-str-concat
     "I", # isort

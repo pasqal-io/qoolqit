@@ -350,8 +350,7 @@ class BaseGraph(nx.Graph):
             elif len(edge_list) == 0:
                 raise ValueError("Trying to compute distances for an empty edge list.")
             return distances(self.coords, edge_list)
-        else:
-            raise AttributeError("Trying to compute distances for a graph without coordinates.")
+        raise AttributeError("Trying to compute distances for a graph without coordinates.")
 
     def interactions(self) -> dict:
         """Rydberg model interaction 1/r^6 between pair of nodes."""
@@ -420,15 +419,13 @@ class BaseGraph(nx.Graph):
             if n_edges == 0:
                 # If the graph is empty and has coordinates
                 return (0.0, self.min_distance(connected=False))
-            elif n_edges == len(self.all_node_pairs):
+            if n_edges == len(self.all_node_pairs):
                 # If the graph is fully connected
                 return (self.max_distance(connected=True), float("inf"))
-            elif self.max_distance(connected=True) < self.min_distance(connected=False):
+            if self.max_distance(connected=True) < self.min_distance(connected=False):
                 return (self.max_distance(connected=True), self.min_distance(connected=False))
-            else:
-                raise ValueError("Graph is not unit disk.")
-        else:
-            raise AttributeError("Checking if graph is unit disk is not valid without coordinates.")
+            raise ValueError("Graph is not unit disk.")
+        raise AttributeError("Checking if graph is unit disk is not valid without coordinates.")
 
     def is_ud_graph(self) -> bool:
         """Check if the graph is unit-disk."""
