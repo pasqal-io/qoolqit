@@ -142,6 +142,7 @@ markdown_description = "QoolQit is a Python library for programming neutral-atom
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["qoolqit"]
+inventories = ["https://numpy.org/doc/stable/objects.inv"]
 
 [project.plugins.mkdocstrings.handlers.python.options]
 backlinks = "tree"

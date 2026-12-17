@@ -200,11 +200,23 @@ def test_basegraph_interactions(n_nodes: int) -> None:
     np.testing.assert_allclose(graph.interaction_matrix(), expected_interaction_matrix, atol=1e-8)
 
 
+def test_random_coords_reproducible_with_rng() -> None:
+    seed = 3868599972
+    side = 3.0
+    coords = random_coords(20, side, rng=np.random.default_rng(seed))
+
+    np.testing.assert_array_equal(
+        coords, random_coords(20, side, rng=np.random.default_rng(seed)), strict=True
+    )
+    np.testing.assert_array_less(np.abs(coords), side / 2)
+
+
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
 def test_basegraph_constructors(n_nodes: int) -> None:
+    rng = np.random.default_rng()
     scale = ((n_nodes**0.5) ** 0.5) / 2
-    node_set = set(np.random.randint(1, 1000, size=n_nodes).tolist())
-    coords = dict(zip(node_set, random_coords(len(node_set), scale), strict=True))
+    node_set = set(rng.integers(1, 1000, size=n_nodes).tolist())
+    coords = dict(zip(node_set, random_coords(len(node_set), scale, rng=rng), strict=True))
 
     graph1 = BaseGraph.from_nodes(node_set)
     graph2 = BaseGraph.from_coordinates(coords)
@@ -227,7 +239,7 @@ def test_basegraph_constructors(n_nodes: int) -> None:
         assert np.isclose(graph1.min_distance(connected), graph2.min_distance(connected))
         assert np.isclose(graph1.max_distance(connected), graph2.max_distance(connected))
 
-    radius = np.random.uniform(0.0, 1.0)
+    radius = rng.uniform(0.0, 1.0)
 
     assert graph1.ud_edges(radius) == graph2.ud_edges(radius)
 
@@ -263,8 +275,7 @@ def test_basegraph_constructors(n_nodes: int) -> None:
 
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
 def test_from_matrix(n_nodes: int) -> None:
-    np.random.seed(0)
-    data = np.random.rand(n_nodes, n_nodes)
+    data = np.random.default_rng(0).random((n_nodes, n_nodes))
 
     with pytest.raises(ValueError):
         # Matrix is not symmetric
@@ -339,8 +350,9 @@ def test_to_matrix_unweighted(n_nodes: int) -> None:
 def test_to_matrix_weighted(n_nodes: int) -> None:
     graph = BaseGraph.from_nodes(range(n_nodes))
     graph.add_edges_from(random_edge_list(range(n_nodes), k=2 * n_nodes))
-    graph.node_weights = {i: np.random.rand() for i in graph.nodes}
-    graph.edge_weights = {e: np.random.rand() for e in graph.sorted_edges}
+    rng = np.random.default_rng()
+    graph.node_weights = {i: rng.random() for i in graph.nodes}
+    graph.edge_weights = {e: rng.random() for e in graph.sorted_edges}
 
     matrix = graph.to_matrix()
 
