@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-from typing import Any
-
 import numpy as np
 
 
-def shrink_dimensions(*, positions: np.ndarray, dimensions_lengths: np.ndarray) -> Any:
+def shrink_dimensions(*, positions: np.ndarray, dimensions_lengths: np.ndarray) -> np.ndarray:
     _, space_dimension = positions.shape
     assert (space_dimension,) == dimensions_lengths.shape
 
@@ -17,14 +15,14 @@ def shrink_dimensions(*, positions: np.ndarray, dimensions_lengths: np.ndarray) 
     new_minima = minima_per_dim + lengths_to_remove / 2
     new_maxima = maxima_per_dim - lengths_to_remove / 2
     shrinked_positions = np.clip(positions, min=new_minima, max=new_maxima)
-    normalized_positions = shrinked_positions - np.median(shrinked_positions, axis=0)
+    normalized_positions: np.ndarray = shrinked_positions - np.median(shrinked_positions, axis=0)
     assert np.all(np.isfinite(normalized_positions))
 
     return normalized_positions
 
 
 class DimensionShrinker:
-    def __init__(self, dimensions_to_remove: int, steps: int):
+    def __init__(self, dimensions_to_remove: int, steps: int) -> None:
         self._dimensions_to_remove = dimensions_to_remove
         self._next_lengths_steps: list = []
         self._steps = steps

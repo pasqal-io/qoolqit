@@ -13,7 +13,7 @@ def compute_target_weights_by_dist_limit(
     distances: np.ndarray,
     target_distances: np.ndarray,
     max_distance_to_walk: float,
-) -> Any:
+) -> np.ndarray:
     distances_to_walk = (distances - target_distances) / 2
 
     modulated_distances_to_walk = np.minimum(
@@ -44,7 +44,7 @@ def compute_target_weights_distances_by_weight_diff_limit(
     current_weights: np.ndarray,
     target_weights: np.ndarray,
     weight_relative_threshold: float,
-) -> Any:
+) -> tuple[np.ndarray, np.ndarray]:
     weight_differences = target_weights - current_weights
 
     max_non_overflowing_value = 0.9 * np.sqrt(np.finfo(weight_differences.dtype).max)

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import dataclasses
-from typing import Any
 
 import numpy as np
 
@@ -14,7 +13,7 @@ def compute_best_scaling_for_qubo(
     embedded_interactions: np.ndarray,
     filter_differences: bool = True,
     draw_differences: bool = False,
-) -> Any:
+) -> float:
     """Computes the best scaling factor on the positions.
 
     The best scaling factor minimizes the distance between the target and
@@ -53,7 +52,7 @@ def compute_best_scaling_for_qubo(
     assert np.isfinite(best_scaling)
     assert best_scaling > 0
 
-    return best_scaling
+    return float(best_scaling)
 
 
 def compute_best_scaling_for_pos(
@@ -61,7 +60,7 @@ def compute_best_scaling_for_pos(
     positions: np.ndarray,
     draw_differences: bool = False,
     distance_matrix: np.ndarray | None = None,
-) -> Any:
+) -> float:
     """Computes the best scaling factor on the positions.
 
     The best scaling factor minimizes the distance between the target
@@ -116,6 +115,7 @@ class DistancesConstraintsCalculator:
             return 1, None, None
 
         assert self.starting_ratio is not None
+        assert self.current_min is not None
 
         step_ratio = self.final_ratio + (1 - step_cursor) * (self.starting_ratio - self.final_ratio)
 

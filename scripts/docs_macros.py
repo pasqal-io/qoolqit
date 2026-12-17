@@ -12,7 +12,7 @@ import hashlib
 import mimetypes
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 import matplotlib
 import nbformat
@@ -24,8 +24,11 @@ from traitlets.config import Config
 # backends (TkAgg locally), as on headless CI
 matplotlib.use("agg")
 
+if TYPE_CHECKING:
+    from zensical.extensions.macros import MacroEnv
 
-def define_env(env: Any) -> None:
+
+def define_env(env: MacroEnv) -> None:
     """Register the macros; called by Zensical."""
     root = Path(env.conf.get("root_dir", "."))
     docs_dir = root / env.conf.get("docs_dir", "docs")

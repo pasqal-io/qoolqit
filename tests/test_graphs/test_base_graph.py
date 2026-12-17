@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
-
 import networkx as nx
 import numpy as np
 import pytest
@@ -403,13 +401,13 @@ def test_to_matrix_custom_node_labels_and_none_weights() -> None:
 
 
 @pytest.mark.parametrize("input", ["hello", Data()])
-def test_from_nx_wrong_input(input: Any) -> None:
+def test_from_nx_wrong_input(input: object) -> None:
     with pytest.raises(TypeError, match="Input must be a networkx Graph"):
         BaseGraph.from_nx(input)
 
 
 @pytest.mark.parametrize("wrong_node_attr", [{"hello": 1.0}, {"pos": (1.0, 1.0), "world": 3.0}])
-def test_from_wrong_node_attrs_name(wrong_node_attr: Any) -> None:
+def test_from_wrong_node_attrs_name(wrong_node_attr: dict[str, object]) -> None:
     G = nx.Graph()
     G.add_node(0, **wrong_node_attr)
     G.add_node(1, **wrong_node_attr)
@@ -418,7 +416,7 @@ def test_from_wrong_node_attrs_name(wrong_node_attr: Any) -> None:
 
 
 @pytest.mark.parametrize("wrong_edge_attr", [{"hello": 1.0}, {"weight": (1.0, 1.0), "world": 3.0}])
-def test_from_wrong_edge_attrs_name(wrong_edge_attr: Any) -> None:
+def test_from_wrong_edge_attrs_name(wrong_edge_attr: dict[str, object]) -> None:
     G = nx.Graph()
     G.add_edge(0, 1, **wrong_edge_attr)
     G.add_edge(1, 2, **wrong_edge_attr)
@@ -501,7 +499,7 @@ def test_from_nx_not_all_pos() -> None:
 
 
 @pytest.mark.parametrize("wrong_node_weight", ["hello", [1, 2, 3], 2j])
-def test_from_nx_wrong_node_weight(wrong_node_weight: Any) -> None:
+def test_from_nx_wrong_node_weight(wrong_node_weight: object) -> None:
     """Test that non-numeric node weights raise TypeError."""
     G = nx.Graph()
     G.add_node(0, weight=wrong_node_weight)
@@ -516,7 +514,7 @@ def test_from_nx_wrong_node_weight(wrong_node_weight: Any) -> None:
 
 
 @pytest.mark.parametrize("wrong_edge_weight", ["hello", [1, 2, 3], 2j])
-def test_from_nx_edge_weight_type(wrong_edge_weight: Any) -> None:
+def test_from_nx_edge_weight_type(wrong_edge_weight: object) -> None:
     """Test that non-numeric node weights raise TypeError."""
     G = nx.Graph()
     G.add_node(0, weight=1.0)
@@ -534,7 +532,7 @@ def test_from_nx_edge_weight_type(wrong_edge_weight: Any) -> None:
 @pytest.mark.parametrize(
     "wrong_node_pos", ["hello", ("hello", "world"), (1.0, 2.0, 3.0), (1.0, 2.0j)]
 )
-def test_from_nx_wrong_pos_attr(wrong_node_pos: Any) -> None:
+def test_from_nx_wrong_pos_attr(wrong_node_pos: object) -> None:
     """Test that non-tuple/list positions raise TypeError."""
     G = nx.Graph()
     G.add_node(0, weight=1.0, pos=wrong_node_pos)

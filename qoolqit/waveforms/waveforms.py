@@ -258,7 +258,7 @@ class InterpolatedWaveform(Waveform):
         duration: float,
         values: ArrayLike,
         times: ArrayLike | None = None,
-    ):
+    ) -> None:
         """Initialize an Interpolated waveform.
 
         Args:

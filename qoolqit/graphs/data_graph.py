@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import networkx as nx
 import numpy as np
@@ -475,7 +475,7 @@ class DataGraph(BaseGraph):
 
     @staticmethod
     def _validate_weights_attr(
-        data: Any,
+        data: torch_geometric.data.Data,
         attr_name: str,
         expected_size: int,
         kind: str,
