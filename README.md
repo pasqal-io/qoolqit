@@ -20,7 +20,7 @@ On `pip`, for example:
 pip install qoolqit
 ```
 
-The `emu-sv` and `emu-mps` emulators, PyTorch and PyTorch Geometric support are optional:
+Some features need optional dependencies, such as the `emu-sv` and `emu-mps` emulators, or support for PyTorch and PyTorch Geometric. To install them all:
 
 ```sh
 pip install "qoolqit[extras]"
