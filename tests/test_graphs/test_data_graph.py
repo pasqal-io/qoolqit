@@ -13,6 +13,7 @@ from qoolqit.graphs import DataGraph
 @pytest.mark.parametrize("n_nodes", [10, 20, 30, 40, 50])
 def test_datagraph_unit_disk(n_nodes: int, graph_type: str) -> None:
 
+    rng = np.random.default_rng()
     spacing = 1.0
 
     if graph_type == "circle":
@@ -26,7 +27,7 @@ def test_datagraph_unit_disk(n_nodes: int, graph_type: str) -> None:
         assert graph.sorted_edges == line_edges
         assert np.isclose(graph.min_distance(), spacing)
     if graph_type == "random_ud":
-        graph = DataGraph.random_ud(n_nodes)
+        graph = DataGraph.random_ud(n_nodes, rng=rng)
 
     assert len(graph.node_weights) == graph.number_of_nodes()
     assert len(graph.edge_weights) == graph.number_of_edges()
@@ -35,7 +36,7 @@ def test_datagraph_unit_disk(n_nodes: int, graph_type: str) -> None:
 
     # Save a radius value where the graph is unit-disk
     rmin, rmax = graph.ud_radius_range()
-    radius = np.random.uniform(rmin, rmax)
+    radius = rng.uniform(rmin, rmax)
 
     original_edges = graph.sorted_edges
     graph.set_ud_edges(radius=0.0)
@@ -43,11 +44,20 @@ def test_datagraph_unit_disk(n_nodes: int, graph_type: str) -> None:
     graph.set_ud_edges(radius=radius)
     assert graph.sorted_edges == original_edges
 
-    graph.node_weights = {i: np.random.rand() for i in graph.nodes}
-    graph.edge_weights = {e: np.random.rand() for e in graph.sorted_edges}
+    graph.node_weights = {i: rng.random() for i in graph.nodes}
+    graph.edge_weights = {e: rng.random() for e in graph.sorted_edges}
 
     assert graph.has_node_weights
     assert graph.has_edge_weights
+
+
+def test_datagraph_random_ud_reproducible_with_rng() -> None:
+    seed = 1015614351
+    graph = DataGraph.random_ud(20, rng=np.random.default_rng(seed))
+    same_graph = DataGraph.random_ud(20, rng=np.random.default_rng(seed))
+
+    assert graph.coords == same_graph.coords
+    assert graph.sorted_edges == same_graph.sorted_edges
 
 
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])

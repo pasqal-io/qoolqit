@@ -8,7 +8,7 @@ description = "A Python library for developing algorithms in the Rydberg Analog 
 readme = "README.md"
 version = "1.8.0"
 requires-python = ">=3.11"
-license = { text = "MIT-derived" }
+license = { text = "Pasqal Open-Source Software License 2026 (MIT-derived)" }
 keywords = ["quantum"]
 authors = [
   { name = "Alessandro Santini", email = "alessandro.santini@pasqal.com" },
@@ -157,9 +157,12 @@ select = [
     "F", # Pyflakes
     "Q", # flake8-quotes
     "UP", # pyupgrade
+    "ANN", # flake8-annotations
     "C4", # flake8-comprehensions
     "B", # flake8-bugbear
     "SIM", # flake8-simplify
+    "RET", # flake8-return
+    "A", # flake8-builtins
     "PIE", # flake8-pie
     "ISC", # flake8-implicit-str-concat
     "I", # isort
@@ -180,13 +183,16 @@ select = [
     "G", # flake8-logging-format
     "FURB", # refurb
     "T10", # flake8-debugger
+    "NPY", # NumPy-specific rules
 ]
 allowed-confusables = ["σ"] # math notation in comments
 isort.required-imports = ["from __future__ import annotations"]
 pydocstyle.convention = "google"
+flake8-annotations.allow-star-arg-any = true  # Pass-through *args and **kwargs can stay Any
 
 [tool.ruff.lint.per-file-ignores]
 "*.ipynb" = [
+    "ANN", # Do not require type annotations in notebook examples
     "C408", # Examples keep matplotlib's dict(...) style
     "E402", # Cells can import next to the code that uses them
     "ERA001", # Examples can show commented-out code on purpose

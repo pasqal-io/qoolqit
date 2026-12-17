@@ -142,7 +142,7 @@ def test_weight_differences_discrepancy() -> None:
         ]
     )
 
-    target_interactions = normalized_interaction(target_pairwise_distances, format="triu")
+    target_interactions = normalized_interaction(target_pairwise_distances, fmt="triu")
     target_interactions += target_interactions.T
 
     for weight_relative_threshold in (0, 0.1, 0.9, 1):
@@ -201,7 +201,7 @@ def small_weight_difference_params() -> SimpleNamespace:
     target_pairwise_distances[0, 1] = pairs_target_dists[0]
     target_pairwise_distances[2, 3] = pairs_target_dists[1]
 
-    target_interactions = normalized_interaction(target_pairwise_distances, format="triu")
+    target_interactions = normalized_interaction(target_pairwise_distances, fmt="triu")
     target_interactions += target_interactions.T
 
     return SimpleNamespace(
@@ -542,7 +542,7 @@ def test_raises_distance_ratio_exception_when_ratio_cannot_be_met() -> None:
     size = 20
     impossible_required_ratio = 1.01
 
-    random_matrix = np.random.rand(size, size)
+    random_matrix = np.random.default_rng().random((size, size))
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
 
@@ -564,18 +564,15 @@ def test_embed_medium_dense_register() -> None:
 
     seed = 0
 
-    np.random.seed(seed)
-
-    random_matrix = np.random.rand(size, size)
+    random_matrix = np.random.default_rng(seed).random((size, size))
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
-
-    np.random.seed(seed)
 
     positions = _blade(
         random_symmetric,
         max_min_dist_ratio=expected_ratio,
         ratio_rerun=0,
+        rng=np.random.default_rng(seed),
     )
 
     distances = distance_matrix_from_positions(positions)
@@ -598,17 +595,14 @@ def test_embed_large_dense_register_from_hexagonal_lattice() -> None:
 
     seed = 0
 
-    np.random.seed(seed)
-
-    random_matrix = np.random.rand(size, size)
+    random_matrix = np.random.default_rng(seed).random((size, size))
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
-
-    np.random.seed(seed)
 
     positions = _blade(
         random_symmetric,
         max_min_dist_ratio=expected_ratio,
+        rng=np.random.default_rng(seed),
     )
 
     distances = distance_matrix_from_positions(positions)
@@ -618,6 +612,43 @@ def test_embed_large_dense_register_from_hexagonal_lattice() -> None:
     )
 
     assert ratio <= expected_ratio
+
+
+@pytest.mark.parametrize(
+    "starting_positions",
+    [None, np.arange(6.0)[:, np.newaxis]],
+    ids=["random-start", "augmented-start"],
+)
+def test_blade_reproducible_with_rng(starting_positions: np.ndarray | None) -> None:
+    seed = 3959872287
+    matrix = np.random.default_rng(seed).uniform(size=(6, 6))
+    matrix += matrix.T
+    np.fill_diagonal(matrix, 0)
+
+    def embed() -> np.ndarray:
+        return _blade(
+            matrix,
+            dimensions=(3, 2),
+            starting_positions=starting_positions,
+            steps_per_round=50,
+            rng=np.random.default_rng(seed),
+        )
+
+    np.testing.assert_array_equal(embed(), embed(), strict=True)
+
+
+def test_blade_embedder_with_rng_in_config_is_reproducible() -> None:
+    matrix = np.random.default_rng(1433102859).uniform(size=(6, 6))
+    matrix += matrix.T
+    np.fill_diagonal(matrix, 0)
+    # The embedder copies the config, so the generator does not advance between calls
+    embedder = Blade(BladeConfig(steps_per_round=50, rng=np.random.default_rng(1433102859)))
+
+    np.testing.assert_array_equal(
+        list(embedder.embed(matrix).coords.values()),
+        list(embedder.embed(matrix).coords.values()),
+        strict=True,
+    )
 
 
 def test_blade_init() -> None:
@@ -716,9 +747,8 @@ def test_symmetric_interaction_matrix_counting_symmetric_terms_twice(
 
 
 def _blade_positions(matrix: np.ndarray, **kwargs: Any) -> np.ndarray:
-    np.random.seed(0)
     try:
-        return _blade(matrix, steps_per_round=50, **kwargs)
+        return _blade(matrix, steps_per_round=50, rng=np.random.default_rng(0), **kwargs)
     except DistanceRatioException as exception:
         return exception.positions
 

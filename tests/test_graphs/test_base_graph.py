@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
-
 import networkx as nx
 import numpy as np
 import pytest
@@ -202,11 +200,23 @@ def test_basegraph_interactions(n_nodes: int) -> None:
     np.testing.assert_allclose(graph.interaction_matrix(), expected_interaction_matrix, atol=1e-8)
 
 
+def test_random_coords_reproducible_with_rng() -> None:
+    seed = 3868599972
+    side = 3.0
+    coords = random_coords(20, side, rng=np.random.default_rng(seed))
+
+    np.testing.assert_array_equal(
+        coords, random_coords(20, side, rng=np.random.default_rng(seed)), strict=True
+    )
+    np.testing.assert_array_less(np.abs(coords), side / 2)
+
+
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
 def test_basegraph_constructors(n_nodes: int) -> None:
+    rng = np.random.default_rng()
     scale = ((n_nodes**0.5) ** 0.5) / 2
-    node_set = set(np.random.randint(1, 1000, size=n_nodes).tolist())
-    coords = dict(zip(node_set, random_coords(len(node_set), scale), strict=True))
+    node_set = set(rng.integers(1, 1000, size=n_nodes).tolist())
+    coords = dict(zip(node_set, random_coords(len(node_set), scale, rng=rng), strict=True))
 
     graph1 = BaseGraph.from_nodes(node_set)
     graph2 = BaseGraph.from_coordinates(coords)
@@ -229,7 +239,7 @@ def test_basegraph_constructors(n_nodes: int) -> None:
         assert np.isclose(graph1.min_distance(connected), graph2.min_distance(connected))
         assert np.isclose(graph1.max_distance(connected), graph2.max_distance(connected))
 
-    radius = np.random.uniform(0.0, 1.0)
+    radius = rng.uniform(0.0, 1.0)
 
     assert graph1.ud_edges(radius) == graph2.ud_edges(radius)
 
@@ -265,8 +275,7 @@ def test_basegraph_constructors(n_nodes: int) -> None:
 
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
 def test_from_matrix(n_nodes: int) -> None:
-    np.random.seed(0)
-    data = np.random.rand(n_nodes, n_nodes)
+    data = np.random.default_rng(0).random((n_nodes, n_nodes))
 
     with pytest.raises(ValueError, match="Matrix must be symmetric"):
         # Matrix is not symmetric
@@ -341,8 +350,9 @@ def test_to_matrix_unweighted(n_nodes: int) -> None:
 def test_to_matrix_weighted(n_nodes: int) -> None:
     graph = BaseGraph.from_nodes(range(n_nodes))
     graph.add_edges_from(random_edge_list(range(n_nodes), k=2 * n_nodes))
-    graph.node_weights = {i: np.random.rand() for i in graph.nodes}
-    graph.edge_weights = {e: np.random.rand() for e in graph.sorted_edges}
+    rng = np.random.default_rng()
+    graph.node_weights = {i: rng.random() for i in graph.nodes}
+    graph.edge_weights = {e: rng.random() for e in graph.sorted_edges}
 
     matrix = graph.to_matrix()
 
@@ -402,14 +412,14 @@ def test_to_matrix_custom_node_labels_and_none_weights() -> None:
     np.testing.assert_equal(matrix, expected)
 
 
-@pytest.mark.parametrize("input", ["hello", Data()])
-def test_from_nx_wrong_input(input: Any) -> None:
+@pytest.mark.parametrize("wrong_input", ["hello", Data()])
+def test_from_nx_wrong_input(wrong_input: object) -> None:
     with pytest.raises(TypeError, match="Input must be a networkx Graph"):
-        BaseGraph.from_nx(input)
+        BaseGraph.from_nx(wrong_input)
 
 
 @pytest.mark.parametrize("wrong_node_attr", [{"hello": 1.0}, {"pos": (1.0, 1.0), "world": 3.0}])
-def test_from_wrong_node_attrs_name(wrong_node_attr: Any) -> None:
+def test_from_wrong_node_attrs_name(wrong_node_attr: dict[str, object]) -> None:
     G = nx.Graph()
     G.add_node(0, **wrong_node_attr)
     G.add_node(1, **wrong_node_attr)
@@ -418,7 +428,7 @@ def test_from_wrong_node_attrs_name(wrong_node_attr: Any) -> None:
 
 
 @pytest.mark.parametrize("wrong_edge_attr", [{"hello": 1.0}, {"weight": (1.0, 1.0), "world": 3.0}])
-def test_from_wrong_edge_attrs_name(wrong_edge_attr: Any) -> None:
+def test_from_wrong_edge_attrs_name(wrong_edge_attr: dict[str, object]) -> None:
     G = nx.Graph()
     G.add_edge(0, 1, **wrong_edge_attr)
     G.add_edge(1, 2, **wrong_edge_attr)
@@ -501,7 +511,7 @@ def test_from_nx_not_all_pos() -> None:
 
 
 @pytest.mark.parametrize("wrong_node_weight", ["hello", [1, 2, 3], 2j])
-def test_from_nx_wrong_node_weight(wrong_node_weight: Any) -> None:
+def test_from_nx_wrong_node_weight(wrong_node_weight: object) -> None:
     """Test that non-numeric node weights raise TypeError."""
     G = nx.Graph()
     G.add_node(0, weight=wrong_node_weight)
@@ -516,7 +526,7 @@ def test_from_nx_wrong_node_weight(wrong_node_weight: Any) -> None:
 
 
 @pytest.mark.parametrize("wrong_edge_weight", ["hello", [1, 2, 3], 2j])
-def test_from_nx_edge_weight_type(wrong_edge_weight: Any) -> None:
+def test_from_nx_edge_weight_type(wrong_edge_weight: object) -> None:
     """Test that non-numeric node weights raise TypeError."""
     G = nx.Graph()
     G.add_node(0, weight=1.0)
@@ -534,7 +544,7 @@ def test_from_nx_edge_weight_type(wrong_edge_weight: Any) -> None:
 @pytest.mark.parametrize(
     "wrong_node_pos", ["hello", ("hello", "world"), (1.0, 2.0, 3.0), (1.0, 2.0j)]
 )
-def test_from_nx_wrong_pos_attr(wrong_node_pos: Any) -> None:
+def test_from_nx_wrong_pos_attr(wrong_node_pos: object) -> None:
     """Test that non-tuple/list positions raise TypeError."""
     G = nx.Graph()
     G.add_node(0, weight=1.0, pos=wrong_node_pos)

@@ -20,7 +20,7 @@ On `pip`, for example:
 pip install qoolqit
 ```
 
-The `emu-sv` and `emu-mps` emulators, PyTorch and PyTorch Geometric support are optional:
+Some features need optional dependencies, such as the `emu-sv` and `emu-mps` emulators, or support for PyTorch and PyTorch Geometric. To install them all:
 
 ```sh
 pip install "qoolqit[extras]"
@@ -50,6 +50,24 @@ If you wish to install directly from the source, for example, if you are develop
    uv sync
    source .venv/bin/activate
    ```
+
+## Citing QoolQit
+
+If you use QoolQit in your work, please cite the [QoolQit paper](https://arxiv.org/abs/2612.26233):
+
+```bibtex
+@misc{santini2026qoolqit,
+  title={QoolQit: a Python library for algorithm development in the Rydberg analog model},
+  author={Alessandro Santini and Stefano Grava and Francesco Ferrulli and Vittorio Vitale},
+  year={2026},
+  eprint={2612.26233},
+  archivePrefix={arXiv},
+  primaryClass={quant-ph},
+  url={https://arxiv.org/abs/2612.26233},
+}
+```
+
+Please also cite the QoolQit version you used, to recognize its contributors' efforts. Each release has its own DOI on [Zenodo](https://doi.org/10.5281/zenodo.24505634): the link opens the latest one, select yours under "Versions" and export its BibTeX.
 
 ## Getting in touch
 

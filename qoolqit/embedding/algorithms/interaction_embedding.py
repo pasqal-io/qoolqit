@@ -116,6 +116,4 @@ def interaction_embedding(
 
     centered_coords = coords - np.median(coords, axis=0)
 
-    graph = DataGraph.from_coordinates(centered_coords.tolist())
-
-    return graph
+    return DataGraph.from_coordinates(centered_coords.tolist())

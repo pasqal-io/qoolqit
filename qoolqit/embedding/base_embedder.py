@@ -87,8 +87,7 @@ class BaseEmbedder(ABC, Generic[InDataType, OutDataType, ConfigType]):
         docstring: str | None = inspect.getdoc(self.algorithm)
         if docstring is None:
             raise ValueError("No information found for the embedding algorithm.")
-        else:
-            return header + docstring
+        return header + docstring
 
     @abstractmethod
     def validate_input(self, data: InDataType) -> None:
@@ -137,9 +136,8 @@ class BaseEmbedder(ABC, Generic[InDataType, OutDataType, ConfigType]):
 
     def __repr__(self) -> str:
         """Return the embedder name, algorithm and config."""
-        string = (
+        return (
             f"{self.__class__.__name__}:\n"
             f"| Algorithm: {self._algorithm.__name__}\n"
             f"| Config: {self._config.__repr__()}"
         )
-        return string

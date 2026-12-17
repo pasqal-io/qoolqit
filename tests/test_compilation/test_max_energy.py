@@ -50,8 +50,7 @@ class TestMaxEnergyCompilerProfile:
             amplitude = random_waveform_factory(0.0, max_amp, max_duration, seed=rng)
             detuning = random_waveform_factory(-max_abs_det, max_abs_det, max_duration, seed=rng)
             drive = Drive(amplitude=amplitude, detuning=detuning)
-            program = QuantumProgram(register, drive)
-            return program
+            return QuantumProgram(register, drive)
 
         return _generate_program
 

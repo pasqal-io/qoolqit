@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import dataclasses
 from functools import cached_property
-from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -128,7 +127,7 @@ class Force:
         assert np.all(maximum_temperatures > 0)
         return maximum_temperatures
 
-    def get_temperature(self) -> Any | int:
+    def get_temperature(self) -> float:
         maximum_temperatures = self.maximum_temperatures
 
         min_temperature = np.min(maximum_temperatures)
@@ -155,5 +154,4 @@ class Force:
                 coefficients @ self.positions
                 - np.sum(coefficients, axis=1)[:, np.newaxis] * self.positions
             )
-        else:
-            return coefficients[:, np.newaxis] * self.positions
+        return coefficients[:, np.newaxis] * self.positions

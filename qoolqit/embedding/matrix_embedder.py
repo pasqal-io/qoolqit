@@ -77,7 +77,21 @@ class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
 
 
 class Blade(MatrixToGraphEmbedder[BladeConfig]):
-    """A matrix to graph embedder using the BLaDE algorithm."""
+    """A matrix to graph embedder using the BLaDE algorithm.
+
+    Starting positions are random unless `starting_positions` is set in the config, and
+    so are the values of added dimensions. For reproducible results, set `rng` to a
+    seeded generator:
+
+    ```python
+    import numpy as np
+    from qoolqit.embedding import Blade, BladeConfig
+
+    matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+    embedder = Blade(BladeConfig(rng=np.random.default_rng(946191669)))
+    graph = embedder.embed(matrix)
+    ```
+    """
 
     def __init__(self, config: BladeConfig | None = None) -> None:
         """Inits Blade.
@@ -112,5 +126,4 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
         """
         self.validate_input(data)
         positions = self.algorithm(data, **self.config.dict())
-        graph = DataGraph.from_coordinates(positions.tolist())
-        return graph
+        return DataGraph.from_coordinates(positions.tolist())
