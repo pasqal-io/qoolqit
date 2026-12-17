@@ -944,7 +944,11 @@ Parameters:
 
 ```
 random_ud(
-    n: int, radius: float = 1.0, L: float | None = None
+    n: int,
+    radius: float = 1.0,
+    L: float | None = None,
+    *,
+    rng: Generator | int | None = None,
 ) -> DataGraph
 ```
 
@@ -963,6 +967,9 @@ Parameters:
 - **`L`** (`float | None`, default: `None` ) –
 
   size of the square on which to sample the node coordinates.
+- **`rng`** (`Generator | int | None`, default: `None` ) –
+
+  Random generator that draws the node coordinates. When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`.
 
 #### rescale\_coords
 
@@ -1175,7 +1182,12 @@ Parameters:
 ### random\_coords
 
 ```
-random_coords(n: int, L: float = 1.0) -> list
+random_coords(
+    n: int,
+    L: float = 1.0,
+    *,
+    rng: Generator | int | None = None,
+) -> list
 ```
 
 Generate a random set of node coordinates on a square of side L.
@@ -1188,6 +1200,9 @@ Parameters:
 - **`L`** (`float`, default: `1.0` ) –
 
   side of the square.
+- **`rng`** (`Generator | int | None`, default: `None` ) –
+
+  Random generator that draws the coordinates. When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`.
 
 ### random\_edge\_list
 

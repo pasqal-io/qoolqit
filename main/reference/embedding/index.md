@@ -202,6 +202,17 @@ Blade(config: BladeConfig | None = None)
 
 A matrix to graph embedder using the BLaDE algorithm.
 
+Starting positions are random unless `starting_positions` is set in the config, and so are the values of added dimensions. For reproducible results, set `rng` to a seeded generator:
+
+```
+import numpy as np
+from qoolqit.embedding import Blade, BladeConfig
+
+matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+embedder = Blade(BladeConfig(rng=np.random.default_rng(946191669)))
+graph = embedder.embed(matrix)
+```
+
 Parameters:
 
 - **`config`** (`BladeConfig`, default: `None` ) –
@@ -349,6 +360,7 @@ BladeConfig(
     ratio_rerun: int = default_ratio_rerun,
     count_symmetric_terms_twice: bool = False,
     device: InitVar[Device | None] = None,
+    rng: Generator | int | None = None,
 )
 ```
 
@@ -392,6 +404,9 @@ Attributes:
 - **`ratio_rerun`** (`int`) –
 
   Maximum number of retries when the distance ratio constraint is not met.
+- **`rng`** (`Generator | int | None`) –
+
+  Random generator that draws the starting positions and the values of added dimensions.
 - **`starting_positions`** (`ndarray | None`) –
 
   If provided, initial positions to start from.
@@ -496,6 +511,16 @@ ratio_rerun: int = default_ratio_rerun
 Maximum number of retries when the distance ratio constraint is not met.
 
 Defines how many additional computation steps the algorithm performs, putting priority on satisfying the constraint.
+
+#### rng
+
+```
+rng: Generator | int | None = None
+```
+
+Random generator that draws the starting positions and the values of added dimensions.
+
+When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`. The embedder passes a copy of the config, so a `Generator` does not advance: embedding twice with the same config gives the same result.
 
 #### starting\_positions
 

@@ -1898,6 +1898,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#qoolqit.embedding.BladeConfig.rng" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;rng
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#qoolqit.embedding.BladeConfig.starting_positions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3160,6 +3171,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;ratio_rerun
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qoolqit.embedding.BladeConfig.rng" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;rng
       </span>
     </span>
   </a>
@@ -4489,6 +4511,16 @@ for that embedder, an error should be raised.</p>
 
 
         <p>A matrix to graph embedder using the BLaDE algorithm.</p>
+<p>Starting positions are random unless <code>starting_positions</code> is set in the config, and
+so are the values of added dimensions. For reproducible results, set <code>rng</code> to a
+seeded generator:</p>
+<div class="highlight"><pre><span></span><code><a id="qoolqit.embedding.Blade--__codelineno-0-1" name="qoolqit.embedding.Blade--__codelineno-0-1" href="#qoolqit.embedding.Blade--__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="qoolqit.embedding.Blade--__codelineno-0-2" name="qoolqit.embedding.Blade--__codelineno-0-2" href="#qoolqit.embedding.Blade--__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.embedding</span><span class="w"> </span><span class="kn">import</span> <span class="n">Blade</span><span class="p">,</span> <span class="n">BladeConfig</span>
+<a id="qoolqit.embedding.Blade--__codelineno-0-3" name="qoolqit.embedding.Blade--__codelineno-0-3" href="#qoolqit.embedding.Blade--__codelineno-0-3"></a>
+<a id="qoolqit.embedding.Blade--__codelineno-0-4" name="qoolqit.embedding.Blade--__codelineno-0-4" href="#qoolqit.embedding.Blade--__codelineno-0-4"></a><span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
+<a id="qoolqit.embedding.Blade--__codelineno-0-5" name="qoolqit.embedding.Blade--__codelineno-0-5" href="#qoolqit.embedding.Blade--__codelineno-0-5"></a><span class="n">embedder</span> <span class="o">=</span> <span class="n">Blade</span><span class="p">(</span><span class="n">BladeConfig</span><span class="p">(</span><span class="n">rng</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">946191669</span><span class="p">)))</span>
+<a id="qoolqit.embedding.Blade--__codelineno-0-6" name="qoolqit.embedding.Blade--__codelineno-0-6" href="#qoolqit.embedding.Blade--__codelineno-0-6"></a><span class="n">graph</span> <span class="o">=</span> <span class="n">embedder</span><span class="o">.</span><span class="n">embed</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
+</code></pre></div>
 
 
 
@@ -4603,19 +4635,19 @@ for that embedder, an error should be raised.</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>qoolqit/embedding/matrix_embedder.py</code></summary>
-                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-82">82</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-83">83</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-84">84</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-85">85</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-86">86</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-87">87</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-88">88</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade--source--__codelineno-0-82" name="qoolqit.embedding.Blade--source--__codelineno-0-82"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">BladeConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-83" name="qoolqit.embedding.Blade--source--__codelineno-0-83"></a><span class="w">    </span><span class="sd">"""Inits Blade.</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-84" name="qoolqit.embedding.Blade--source--__codelineno-0-84"></a>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-85" name="qoolqit.embedding.Blade--source--__codelineno-0-85"></a><span class="sd">    Args:</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-86" name="qoolqit.embedding.Blade--source--__codelineno-0-86"></a><span class="sd">        config (BladeConfig): configuration object for the BLaDE algorithm.</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-87" name="qoolqit.embedding.Blade--source--__codelineno-0-87"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-88" name="qoolqit.embedding.Blade--source--__codelineno-0-88"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">_blade</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span> <span class="ow">or</span> <span class="n">BladeConfig</span><span class="p">())</span>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-102">102</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade--source--__codelineno-0-96" name="qoolqit.embedding.Blade--source--__codelineno-0-96"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">BladeConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-97" name="qoolqit.embedding.Blade--source--__codelineno-0-97"></a><span class="w">    </span><span class="sd">"""Inits Blade.</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-98" name="qoolqit.embedding.Blade--source--__codelineno-0-98"></a>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-99" name="qoolqit.embedding.Blade--source--__codelineno-0-99"></a><span class="sd">    Args:</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-100" name="qoolqit.embedding.Blade--source--__codelineno-0-100"></a><span class="sd">        config (BladeConfig): configuration object for the BLaDE algorithm.</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-101" name="qoolqit.embedding.Blade--source--__codelineno-0-101"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-102" name="qoolqit.embedding.Blade--source--__codelineno-0-102"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">_blade</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span> <span class="ow">or</span> <span class="n">BladeConfig</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -4753,7 +4785,7 @@ for that embedder, an error should be raised.</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">embed</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;DataGraph&lt;/span&gt; (&lt;code&gt;qoolqit.graphs.DataGraph&lt;/code&gt;)" href="../graphs/#qoolqit.graphs.DataGraph">DataGraph</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">embed</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;DataGraph&lt;/span&gt; (&lt;code&gt;qoolqit.graphs.DataGraph&lt;/code&gt;)" href="../graphs/#qoolqit.graphs.DataGraph">DataGraph</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4766,7 +4798,7 @@ for that embedder, an error should be raised.</p>
     <ul>
         <li class="doc-section-item field-body">
             <b><code>data</code></b>
-              (<code><span title="numpy.ndarray">ndarray</span></code>)
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></code>)
           –
           <div class="doc-md-description">
             <p>the matrix to embed into a DataGraph with coordinates.</p>
@@ -4778,27 +4810,27 @@ for that embedder, an error should be raised.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>qoolqit/embedding/matrix_embedder.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-105">105</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-106">106</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-107">107</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-108">108</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-109">109</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-110">110</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-111">111</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-112">112</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-113">113</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-114">114</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-115">115</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-105" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-105"></a><span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataGraph</span><span class="p">:</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-106" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-106"></a><span class="w">    </span><span class="sd">"""Return a DataGraph with coordinates that embeds the input matrix.</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-107" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-107"></a>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-108" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-108"></a><span class="sd">    Validates the input, runs the embedding algorithm, and validates the output.</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-109" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-109"></a>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-110" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-110"></a><span class="sd">    Args:</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-111" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-111"></a><span class="sd">        data (np.ndarray): the matrix to embed into a DataGraph with coordinates.</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-112" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-112"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-113" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-113"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-114" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-114"></a>    <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dict</span><span class="p">())</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-115" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-115"></a>    <span class="k">return</span> <span class="n">DataGraph</span><span class="o">.</span><span class="n">from_coordinates</span><span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-124">124</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-125">125</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-126">126</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-129">129</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-119" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-119"></a><span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataGraph</span><span class="p">:</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-120" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-120"></a><span class="w">    </span><span class="sd">"""Return a DataGraph with coordinates that embeds the input matrix.</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-121" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-121"></a>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-122" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-122"></a><span class="sd">    Validates the input, runs the embedding algorithm, and validates the output.</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-123" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-123"></a>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-124" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-124"></a><span class="sd">    Args:</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-125" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-125"></a><span class="sd">        data (np.ndarray): the matrix to embed into a DataGraph with coordinates.</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-126" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-126"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-127" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-127"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-128" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-128"></a>    <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dict</span><span class="p">())</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-129" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-129"></a>    <span class="k">return</span> <span class="n">DataGraph</span><span class="o">.</span><span class="n">from_coordinates</span><span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -4813,7 +4845,7 @@ for that embedder, an error should be raised.</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4843,33 +4875,33 @@ for that embedder, an error should be raised.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>qoolqit/embedding/matrix_embedder.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-90"> 90</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-91"> 91</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-92"> 92</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-93"> 93</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-94"> 94</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-95"> 95</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-96"> 96</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-97"> 97</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-98"> 98</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-99"> 99</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-100">100</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-101">101</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-102">102</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-103">103</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-90" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-90"></a><span class="nd">@override</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-91" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-91"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-92" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-92"></a><span class="w">    </span><span class="sd">"""Checks that the data is a square 2D numpy array, symmetric or triangular.</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-93" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-93"></a>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-94" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-94"></a><span class="sd">    Raises:</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-95" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-95"></a><span class="sd">        TypeError: if `data` is not a numpy array.</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-96" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-96"></a><span class="sd">        ValueError: if `data` is not square 2D, or neither symmetric nor triangular.</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-97" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-97"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-98" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-98"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-99" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-99"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-100" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-100"></a>            <span class="sa">f</span><span class="s2">"Data of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> not supported. </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> "</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-101" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-101"></a>            <span class="s2">"requires data to be a symmetric or triangular matrix of type np.ndarray."</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-102" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-102"></a>        <span class="p">)</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-103" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-103"></a>    <span class="n">_symmetric_interaction_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106">106</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-110">110</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-111">111</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117">117</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-104" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-104"></a><span class="nd">@override</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-105" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-105"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106"></a><span class="w">    </span><span class="sd">"""Checks that the data is a square 2D numpy array, symmetric or triangular.</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107"></a>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108"></a><span class="sd">    Raises:</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109"></a><span class="sd">        TypeError: if `data` is not a numpy array.</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-110" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-110"></a><span class="sd">        ValueError: if `data` is not square 2D, or neither symmetric nor triangular.</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-111" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-111"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-112" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-112"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-113" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-113"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114"></a>            <span class="sa">f</span><span class="s2">"Data of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> not supported. </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> "</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115"></a>            <span class="s2">"requires data to be a symmetric or triangular matrix of type np.ndarray."</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116"></a>        <span class="p">)</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117"></a>    <span class="n">_symmetric_interaction_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -4973,7 +5005,7 @@ for that embedder, an error should be raised.</p>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">BladeConfig</span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">max_min_dist_ratio</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">dimensions</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n"><span title="qoolqit.embedding.algorithms.blade.blade.default_dimensions">default_dimensions</span></span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">starting_positions</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">starting_positions</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">pca</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="n"><span title="qoolqit.embedding.algorithms.blade.blade.default_pca">default_pca</span></span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">steps_per_round</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="qoolqit.embedding.algorithms.blade.blade.default_steps_per_round">default_steps_per_round</span></span><span class="p">,</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">compute_weight_relative_threshold</span><span class="p">:</span> <span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[</span>
@@ -4991,7 +5023,8 @@ for that embedder, an error should be raised.</p>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">ratio_rerun</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="qoolqit.embedding.algorithms.blade.blade.default_ratio_rerun">default_ratio_rerun</span></span><span class="p">,</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">count_symmetric_terms_twice</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">device</span><span class="p">:</span> <span class="n"><span title="dataclasses.InitVar">InitVar</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;Device&lt;/span&gt; (&lt;code&gt;qoolqit.devices.device.Device&lt;/code&gt;)" href="../devices/#qoolqit.devices.Device">Device</a></span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">rng</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.random.Generator&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator">Generator</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5189,6 +5222,20 @@ for that embedder, an error should be raised.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;rng&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-class-attribute&quot;&gt;&lt;code&gt;class-attribute&lt;/code&gt;&lt;/small&gt;
+      &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;qoolqit.embedding.BladeConfig.rng&lt;/code&gt;)" href="./#qoolqit.embedding.BladeConfig.rng">rng</a></code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.random.Generator&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator">Generator</a> | <span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Random generator that draws the starting positions and the values of added dimensions.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
           <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;starting_positions&lt;/span&gt;
 
 
@@ -5196,7 +5243,7 @@ for that embedder, an error should be raised.</p>
       &lt;small class=&quot;doc doc-label doc-label-class-attribute&quot;&gt;&lt;code&gt;class-attribute&lt;/code&gt;&lt;/small&gt;
       &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;qoolqit.embedding.BladeConfig.starting_positions&lt;/code&gt;)" href="./#qoolqit.embedding.BladeConfig.starting_positions">starting_positions</a></code></b>
-              (<code><span title="numpy.ndarray">ndarray</span> | None</code>)
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a> | None</code>)
           –
           <div class="doc-md-description">
             <p>If provided, initial positions to start from.</p>
@@ -5505,6 +5552,38 @@ putting priority on satisfying the constraint.</p>
 
 
 
+<h4 id="qoolqit.embedding.BladeConfig.rng" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">rng</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+</h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">rng</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.random.Generator&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator">Generator</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Random generator that draws the starting positions and the values of added dimensions.</p>
+<p>When None, a new <a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator"><code>numpy.random.Generator</code></a> is created using
+entropy from the operating system. Types other than <code>numpy.random.Generator</code>, like an
+integer seed, are passed to <a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng"><code>numpy.random.default_rng</code></a> to
+instantiate a <code>Generator</code>.
+The embedder passes a copy of the config, so a <code>Generator</code> does not advance:
+embedding twice with the same config gives the same result.</p>
+
+          
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h4 id="qoolqit.embedding.BladeConfig.starting_positions" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">starting_positions</span>
 
@@ -5515,7 +5594,7 @@ putting priority on satisfying the constraint.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">starting_positions</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">starting_positions</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5596,43 +5675,43 @@ radial distance and the minimum pairwise distance between atoms.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>qoolqit/embedding/algorithms/blade/blade.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-842">842</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-843">843</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-844">844</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-845">845</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-846">846</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-847">847</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-848">848</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-849">849</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-850">850</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-851">851</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-852">852</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-853">853</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-854">854</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-855">855</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-856">856</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-857">857</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-858">858</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-859">859</a></span>
-<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-860">860</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-842" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-842"></a><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">Device</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-843" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-843"></a><span class="w">    </span><span class="sd">"""Post initialization of the `BladeConfig` dataclass.</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-844" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-844"></a>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-845" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-845"></a><span class="sd">    Set the `max_min_dist_ratio` argument of the `blade_embedding` algorithm</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-846" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-846"></a><span class="sd">    based on the specification of the selected device.</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-847" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-847"></a>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-848" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-848"></a><span class="sd">    Args:</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-849" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-849"></a><span class="sd">        device (Device): the QoolQit device to use to set the maximum ratio between the maximum</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-850" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-850"></a><span class="sd">            radial distance and the minimum pairwise distance between atoms.</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-851" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-851"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-852" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-852"></a>    <span class="k">if</span> <span class="n">device</span><span class="p">:</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-853" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-853"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_min_dist_ratio</span><span class="p">:</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-854" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-854"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-855" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-855"></a>                <span class="s2">"`max_min_dist_ratio` and `device` attributes should not be set simultaneously."</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-856" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-856"></a>            <span class="p">)</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-857" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-857"></a>        <span class="n">min_distance</span> <span class="o">=</span> <span class="n">device</span><span class="o">.</span><span class="n">_min_distance</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-858" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-858"></a>        <span class="n">max_radial_distance</span> <span class="o">=</span> <span class="n">device</span><span class="o">.</span><span class="n">_max_radial_distance</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-859" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-859"></a>        <span class="k">if</span> <span class="n">max_radial_distance</span> <span class="ow">and</span> <span class="n">min_distance</span><span class="p">:</span>
-<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-860" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-860"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">max_min_dist_ratio</span> <span class="o">=</span> <span class="n">max_radial_distance</span> <span class="o">/</span> <span class="n">min_distance</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-870">870</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-871">871</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-872">872</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-873">873</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-874">874</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-875">875</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-876">876</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-877">877</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-878">878</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-879">879</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-880">880</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-881">881</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-882">882</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-883">883</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-884">884</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-885">885</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-886">886</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-887">887</a></span>
+<span class="normal"><a href="#qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-888">888</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-870" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-870"></a><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">Device</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-871" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-871"></a><span class="w">    </span><span class="sd">"""Post initialization of the `BladeConfig` dataclass.</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-872" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-872"></a>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-873" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-873"></a><span class="sd">    Set the `max_min_dist_ratio` argument of the `blade_embedding` algorithm</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-874" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-874"></a><span class="sd">    based on the specification of the selected device.</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-875" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-875"></a>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-876" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-876"></a><span class="sd">    Args:</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-877" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-877"></a><span class="sd">        device (Device): the QoolQit device to use to set the maximum ratio between the maximum</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-878" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-878"></a><span class="sd">            radial distance and the minimum pairwise distance between atoms.</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-879" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-879"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-880" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-880"></a>    <span class="k">if</span> <span class="n">device</span><span class="p">:</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-881" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-881"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_min_dist_ratio</span><span class="p">:</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-882" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-882"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-883" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-883"></a>                <span class="s2">"`max_min_dist_ratio` and `device` attributes should not be set simultaneously."</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-884" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-884"></a>            <span class="p">)</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-885" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-885"></a>        <span class="n">min_distance</span> <span class="o">=</span> <span class="n">device</span><span class="o">.</span><span class="n">_min_distance</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-886" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-886"></a>        <span class="n">max_radial_distance</span> <span class="o">=</span> <span class="n">device</span><span class="o">.</span><span class="n">_max_radial_distance</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-887" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-887"></a>        <span class="k">if</span> <span class="n">max_radial_distance</span> <span class="ow">and</span> <span class="n">min_distance</span><span class="p">:</span>
+<a id="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-888" name="qoolqit.embedding.BladeConfig.__post_init__--source--__codelineno-0-888"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">max_min_dist_ratio</span> <span class="o">=</span> <span class="n">max_radial_distance</span> <span class="o">/</span> <span class="n">min_distance</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -6812,7 +6891,7 @@ results, set <code>seed</code> to an integer:</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -6979,7 +7058,7 @@ for that embedder, an error should be raised.</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">method</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s2">"Nelder-Mead"</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">maxiter</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">200000</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">tol</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">1e-08</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">x0</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">x0</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">seed</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
 </code></pre></div>
@@ -7038,7 +7117,7 @@ for that embedder, an error should be raised.</p>
         </li>
         <li class="doc-section-item field-body">
           <b><code><span title="qoolqit.embedding.InteractionEmbedderConfig.x0">x0</span></code></b>
-              (<code><span title="numpy.ndarray">ndarray</span> | None</code>)
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a> | None</code>)
           –
           <div class="doc-md-description">
             <p>initial node positions, of shape (N, 2) for an N x N matrix, or flattened to (2N,).
@@ -7624,7 +7703,7 @@ inheriting from EmbedderConfig.</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><span title="numpy.ndarray">ndarray</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">

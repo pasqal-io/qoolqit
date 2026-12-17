@@ -1266,18 +1266,18 @@ We can try it out with the default configuration by generating a random symmetri
 ```
 import numpy as np
 
-A = np.random.rand(6, 6)
+A = np.random.default_rng().random((6, 6))
 A += A.T
 print(A)
 ```
 
 ```
-[[0.0219109  0.79793926 1.15074555 1.25493286 1.37702879 0.05125573]
- [0.79793926 1.40871267 0.67865821 1.14129307 1.02800463 0.9112456 ]
- [1.15074555 0.67865821 0.9537425  1.41470574 1.04667731 1.3709846 ]
- [1.25493286 1.14129307 1.41470574 1.10324645 1.4235436  1.42377215]
- [1.37702879 1.02800463 1.04667731 1.4235436  0.19633246 1.1533721 ]
- [0.05125573 0.9112456  1.3709846  1.42377215 1.1533721  1.70782703]]
+[[0.18922657 1.54783402 0.35791575 0.99071498 1.80261715 1.82886548]
+ [1.54783402 0.40583157 0.90149028 0.92408206 1.35019676 1.18993662]
+ [0.35791575 0.90149028 1.77656739 0.91317777 1.0167616  1.31089389]
+ [0.99071498 0.92408206 0.91317777 0.9210884  1.05018799 0.26604737]
+ [1.80261715 1.35019676 1.0167616  1.05018799 1.96359083 1.13493715]
+ [1.82886548 1.18993662 1.31089389 0.26604737 1.13493715 1.98493673]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1314,8 +1314,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0071', '0.0169', '0.0183', '0.0194', '0.0311', '0.0516', '0.2030', '0.6937', '0.7992', '0.9332', '1.0709', '1.1509', '1.3905', '1.4345', '1.4554']
-['0.0513', '0.6787', '0.7979', '0.9112', '1.0280', '1.0467', '1.1413', '1.1507', '1.1534', '1.2549', '1.3710', '1.3770', '1.4147', '1.4235', '1.4238']
+['0.0034', '0.0092', '0.0227', '0.0256', '0.0403', '0.0469', '0.4406', '0.7944', '0.9611', '1.0332', '1.0372', '1.1366', '1.4730', '1.5106', '1.9373']
+['0.2660', '0.3579', '0.9015', '0.9132', '0.9241', '0.9907', '1.0168', '1.0502', '1.1349', '1.1899', '1.3109', '1.3502', '1.5478', '1.8026', '1.8289']
 ```
 
 ### Spring-layout embedder
@@ -1445,9 +1445,10 @@ While defining a graph, weights can also be directly assigned to edges.
 
 ```
 n = 6
+rng = np.random.default_rng()
 graph_2 = DataGraph.circle(n)
 for e in graph_2.edge_weights:
-    graph_2.edge_weights[e] = np.random.rand()
+    graph_2.edge_weights[e] = rng.random()
 
 embedded_graph_2 = embedder.embed(graph_2)
 
@@ -1580,14 +1581,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 816,
-         '011': 68,
-         '110': 61,
-         '101': 45,
+Counter({'111': 821,
+         '011': 58,
+         '101': 57,
+         '110': 54,
          '010': 4,
          '100': 3,
-         '000': 2,
-         '001': 1})
+         '001': 3})
 ```
 
 ### Emulation configuration
@@ -2106,7 +2106,7 @@ Loading an adjacency matrix into a graph is also possible.
 import numpy as np
 
 n_nodes = 5
-data = np.random.rand(n_nodes, n_nodes)
+data = np.random.default_rng().random((n_nodes, n_nodes))
 
 # Matrix must be symmetric
 data = data + data.T
@@ -2849,8 +2849,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - param1
     - graph
+    - param1
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -3029,8 +3029,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '01': 1})
-Noisy: Counter({'00': 47636, '10': 9407, '01': 6807, '11': 150})
+Ideal: Counter({'00': 1000})
+Noisy: Counter({'00': 46591, '01': 9695, '10': 7360, '11': 354})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3994,7 +3994,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 77.90%
+P(0110) = 80.40%
 ```
 
 png
@@ -4232,7 +4232,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 153, '00111': 146, '00110': 103, '10000': 91, '01001': 87, '00101': 82, '01010': 76, '10001': 56, '10010': 55, '00100': 53, '00011': 32, '01000': 31, '10011': 20, '00001': 8, '00010': 6, '11000': 1})
+Counter({'00111': 167, '01011': 160, '10000': 101, '00110': 96, '01001': 88, '00101': 76, '01010': 73, '10010': 53, '00011': 48, '10001': 44, '00100': 38, '01000': 29, '10011': 14, '00010': 8, '00001': 4, '00000': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -5695,6 +5695,17 @@ Blade(config: BladeConfig | None = None)
 
 A matrix to graph embedder using the BLaDE algorithm.
 
+Starting positions are random unless `starting_positions` is set in the config, and so are the values of added dimensions. For reproducible results, set `rng` to a seeded generator:
+
+```
+import numpy as np
+from qoolqit.embedding import Blade, BladeConfig
+
+matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+embedder = Blade(BladeConfig(rng=np.random.default_rng(946191669)))
+graph = embedder.embed(matrix)
+```
+
 Parameters:
 
 - **`config`** (`BladeConfig`, default: `None` ) –
@@ -5842,6 +5853,7 @@ BladeConfig(
     ratio_rerun: int = default_ratio_rerun,
     count_symmetric_terms_twice: bool = False,
     device: InitVar[Device | None] = None,
+    rng: Generator | int | None = None,
 )
 ```
 
@@ -5885,6 +5897,9 @@ Attributes:
 - **`ratio_rerun`** (`int`) –
 
   Maximum number of retries when the distance ratio constraint is not met.
+- **`rng`** (`Generator | int | None`) –
+
+  Random generator that draws the starting positions and the values of added dimensions.
 - **`starting_positions`** (`ndarray | None`) –
 
   If provided, initial positions to start from.
@@ -5989,6 +6004,16 @@ ratio_rerun: int = default_ratio_rerun
 Maximum number of retries when the distance ratio constraint is not met.
 
 Defines how many additional computation steps the algorithm performs, putting priority on satisfying the constraint.
+
+#### rng
+
+```
+rng: Generator | int | None = None
+```
+
+Random generator that draws the starting positions and the values of added dimensions.
+
+When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`. The embedder passes a copy of the config, so a `Generator` does not advance: embedding twice with the same config gives the same result.
 
 #### starting\_positions
 
@@ -10228,7 +10253,11 @@ Parameters:
 
 ```
 random_ud(
-    n: int, radius: float = 1.0, L: float | None = None
+    n: int,
+    radius: float = 1.0,
+    L: float | None = None,
+    *,
+    rng: Generator | int | None = None,
 ) -> DataGraph
 ```
 
@@ -10247,6 +10276,9 @@ Parameters:
 - **`L`** (`float | None`, default: `None` ) –
 
   size of the square on which to sample the node coordinates.
+- **`rng`** (`Generator | int | None`, default: `None` ) –
+
+  Random generator that draws the node coordinates. When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`.
 
 #### rescale\_coords
 
@@ -10459,7 +10491,12 @@ Parameters:
 ### random\_coords
 
 ```
-random_coords(n: int, L: float = 1.0) -> list
+random_coords(
+    n: int,
+    L: float = 1.0,
+    *,
+    rng: Generator | int | None = None,
+) -> list
 ```
 
 Generate a random set of node coordinates on a square of side L.
@@ -10472,6 +10509,9 @@ Parameters:
 - **`L`** (`float`, default: `1.0` ) –
 
   side of the square.
+- **`rng`** (`Generator | int | None`, default: `None` ) –
+
+  Random generator that draws the coordinates. When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`.
 
 ### random\_edge\_list
 

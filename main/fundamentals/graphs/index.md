@@ -289,7 +289,7 @@ Loading an adjacency matrix into a graph is also possible.
 import numpy as np
 
 n_nodes = 5
-data = np.random.rand(n_nodes, n_nodes)
+data = np.random.default_rng().random((n_nodes, n_nodes))
 
 # Matrix must be symmetric
 data = data + data.T
