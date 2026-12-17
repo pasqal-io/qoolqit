@@ -400,10 +400,10 @@ def test_to_matrix_custom_node_labels_and_none_weights() -> None:
     np.testing.assert_equal(matrix, expected)
 
 
-@pytest.mark.parametrize("input", ["hello", Data()])
-def test_from_nx_wrong_input(input: object) -> None:
+@pytest.mark.parametrize("wrong_input", ["hello", Data()])
+def test_from_nx_wrong_input(wrong_input: object) -> None:
     with pytest.raises(TypeError, match="Input must be a networkx Graph"):
-        BaseGraph.from_nx(input)
+        BaseGraph.from_nx(wrong_input)
 
 
 @pytest.mark.parametrize("wrong_node_attr", [{"hello": 1.0}, {"pos": (1.0, 1.0), "world": 3.0}])

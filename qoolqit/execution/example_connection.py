@@ -17,6 +17,7 @@ from pulser.backend.remote import (
 )
 from pulser.backend.results import Results
 from pulser.sequence import Sequence as PulserSequence
+from typing_extensions import override
 
 # From this register size on, QuTiP emulation becomes intractable.
 _QUBIT_LIMIT = 15
@@ -58,6 +59,7 @@ class ExampleConnection(RemoteConnection):
         """Instantiate a connection with no submitted batch."""
         self._batches: dict[str, Results] = {}
 
+    @override
     def submit(
         self,
         sequence: PulserSequence,
@@ -93,10 +95,12 @@ class ExampleConnection(RemoteConnection):
         self._batches[batch_id] = backend.run()
         return RemoteResults(batch_id, self)
 
+    @override
     def supports_open_batch(self) -> bool:
         """Return whether open batches are supported, which they are not."""
         return False
 
+    @override
     def _fetch_result(self, batch_id: str, job_ids: list[str] | None) -> Sequence[Results]:
         """Return the results of a batch, whose only job `job_ids` must match."""
         results = self._batch(batch_id)
@@ -104,14 +108,17 @@ class ExampleConnection(RemoteConnection):
             raise RemoteResultsError(f"Batch {batch_id!r} does not contain jobs {job_ids}.")
         return (results,)
 
+    @override
     def _query_job_progress(self, batch_id: str) -> Mapping[str, tuple[JobStatus, Results | None]]:
         """Return the status and results of the batch's single job, always done."""
         return {self._job_id(batch_id): (JobStatus.DONE, self._batch(batch_id))}
 
+    @override
     def _get_batch_status(self, batch_id: str) -> BatchStatus:
         """Return whether the batch is known to this connection."""
         return BatchStatus.DONE if batch_id in self._batches else BatchStatus.ERROR
 
+    @override
     def _get_job_ids(self, batch_id: str) -> list[str]:
         """Return the ID of the batch's single job, rejecting an unknown batch."""
         # Fabricating an ID for an unknown batch would let it pass the

@@ -199,17 +199,17 @@ class Drive:
         else:
             det_repr = "detuning: \n" + self.detuning._repr_header() + self.detuning._repr_content()
 
-        repr = amp_repr + "\n" + det_repr
+        text = amp_repr + "\n" + det_repr
 
         if self.phase.value != 0:
             phase_repr = "phase: \n" + self.phase._repr_header() + self.phase._repr_content()
-            repr += "\n" + phase_repr
+            text += "\n" + phase_repr
 
         if self.dmm is not None:
-            dmm_repr = "dmm: \n" + self.dmm.__repr__()
-            repr += "\n" + dmm_repr
+            dmm_repr = "dmm: \n" + repr(self.dmm)
+            text += "\n" + dmm_repr
 
-        return repr
+        return text
 
     def draw(self, fig: FigureBase | None = None) -> None:
         """Draw the amplitude, detuning, phase and DMM of the Drive.

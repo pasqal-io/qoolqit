@@ -10,14 +10,14 @@ Value = TypeVar("Value", float, np.ndarray)
 FormatType = Literal["full", "triu", "sym"]
 
 
-def _format_return(input: Value, ret: np.ndarray, *, format: FormatType) -> Value:
-    if isinstance(input, (float, int)):
+def _format_return(value: Value, ret: np.ndarray, *, fmt: FormatType) -> Value:
+    if isinstance(value, (float, int)):
         return float(ret)
 
-    if input.ndim == 1:
+    if value.ndim == 1:
         return ret
 
-    match format:
+    match fmt:
         case "full":
             return ret
         case "triu":
@@ -26,15 +26,15 @@ def _format_return(input: Value, ret: np.ndarray, *, format: FormatType) -> Valu
             np.fill_diagonal(ret, 0)
             return ret
         case _:
-            raise ValueError(f"Invalid format: {format}")
+            raise ValueError(f"Invalid format: {fmt}")
 
 
-def normalized_interaction(dist: Value, *, format: FormatType = "sym") -> Value:
+def normalized_interaction(dist: Value, *, fmt: FormatType = "sym") -> Value:
     """Convert pairwise distances into interactions.
 
     Args:
         dist: Pairwise distances between nodes.
-        format: Format of the output if `dist` is a numpy array. Can be "full"
+        fmt: Format of the output if `dist` is a numpy array. Can be "full"
         (all values), "triu" (upper triangle without diagonal), or "sym"
         (upper and lower triangles without diagonal).
     """
@@ -46,15 +46,15 @@ def normalized_interaction(dist: Value, *, format: FormatType = "sym") -> Value:
         where=(dist != 0),
     )
 
-    return _format_return(input=dist, ret=interactions, format=format)
+    return _format_return(value=dist, ret=interactions, fmt=fmt)
 
 
-def normalized_best_dist(weight: Value, *, format: FormatType = "sym") -> Value:
+def normalized_best_dist(weight: Value, *, fmt: FormatType = "sym") -> Value:
     """Convert pairwise interactions into distances.
 
     Args:
         weight: Pairwise interactions between nodes.
-        format: Format of the output if `weight` is a numpy array. Can be "full"
+        fmt: Format of the output if `weight` is a numpy array. Can be "full"
         (all values), "triu" (upper triangle without diagonal), or "sym"
         (upper and lower triangles without diagonal).
     """
@@ -65,7 +65,7 @@ def normalized_best_dist(weight: Value, *, format: FormatType = "sym") -> Value:
         where=(weight != 0),
     )
 
-    return _format_return(input=weight, ret=dists, format=format)
+    return _format_return(value=weight, ret=dists, fmt=fmt)
 
 
 def distance_matrix_from_positions(positions: np.ndarray) -> npt.NDArray[np.float64]:
@@ -91,4 +91,4 @@ def symmetric_matrix_from_pairs(values: np.ndarray, pairs: np.ndarray, n: int) -
 
 
 def interaction_matrix_from_positions(positions: np.ndarray) -> np.ndarray:
-    return normalized_interaction(distance_matrix_from_positions(positions), format="triu")
+    return normalized_interaction(distance_matrix_from_positions(positions), fmt="triu")
