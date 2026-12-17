@@ -13,7 +13,10 @@ from qoolqit.graphs import DataGraph
 
 def test_custom_embedders() -> None:
 
-    def some_embedding_algo(data: DataGraph, param1: float) -> DataGraph:
+    def some_embedding_algo(
+        data: DataGraph,
+        param1: float,  # noqa: ARG001 (matches the config fields below)
+    ) -> DataGraph:
         return data
 
     # Config does not inherit from EmbedderConfig
@@ -41,8 +44,8 @@ def test_custom_embedders() -> None:
     class SomeConfig(EmbedderConfig):
         param1: float = 1.0
 
-    def some_wrong_embedding_algo(data: DataGraph, param1: float) -> float:
-        return 2.0
+    def some_wrong_embedding_algo(_data: DataGraph, param1: float) -> float:
+        return param1  # Not a DataGraph
 
     embedder_g2g = GraphToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
     with pytest.raises(TypeError):

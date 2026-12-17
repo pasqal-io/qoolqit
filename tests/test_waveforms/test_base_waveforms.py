@@ -11,6 +11,7 @@ import pytest
 from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
 from pulser.waveforms import Waveform as PulserWaveform
+from typing_extensions import override
 
 from qoolqit.waveforms import (
     CompositeWaveform,
@@ -124,6 +125,7 @@ class TestWaveform:
 
     def test_call_returns_float64_when_function_returns_int(self) -> None:
         class IntWaveform(TestWaveform.MockWaveform):
+            @override
             def function(self, t: float) -> float:
                 return 1
 
