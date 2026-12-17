@@ -57,10 +57,12 @@ class _WaveformConverter:
         """Return the new duration of the converted pulser waveform, in ns."""
         # µs -> Pulser's ns
         converted_duration = round(waveform.duration * (self._time * 1000))
+        # Round up to a multiple of the clock period
         cp = self._clock_period
-        rm = converted_duration % cp
-        pulser_duration = converted_duration + (cp - rm) if rm != 0 else converted_duration
-        return pulser_duration
+        remainder = converted_duration % cp
+        if remainder == 0:
+            return converted_duration
+        return converted_duration + cp - remainder
 
     def convert(self, waveform: Waveform) -> PulserWaveform:
         """Convert a QoolQit waveform into a equivalent Pulser waveform."""

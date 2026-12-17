@@ -177,8 +177,7 @@ class Device:
     def _target_amp(self) -> float:
         """Return the target maximum amplitude in Pulser units."""
         # avoid round-off errors
-        target_amp = math.floor(self._upper_amp * 1e12) / 1e12
-        return target_amp
+        return math.floor(self._upper_amp * 1e12) / 1e12
 
     @property
     def _target_amp_adim(self) -> float:

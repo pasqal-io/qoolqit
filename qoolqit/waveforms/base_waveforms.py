@@ -126,8 +126,7 @@ class Waveform(ABC):
             params_list = [f"{value:.2f}" for value in self.params.values()]
             string = ", ".join(params_list)
             return self.__class__.__name__ + "(t, " + string + ")"
-        else:
-            return self.__class__.__name__ + "(t)"
+        return self.__class__.__name__ + "(t)"
 
     def __repr__(self) -> str:
         """Return the time interval and the waveform with its parameters."""

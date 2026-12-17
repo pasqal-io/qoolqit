@@ -112,5 +112,4 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
         """
         self.validate_input(data)
         positions = self.algorithm(data, **self.config.dict())
-        graph = DataGraph.from_coordinates(positions.tolist())
-        return graph
+        return DataGraph.from_coordinates(positions.tolist())

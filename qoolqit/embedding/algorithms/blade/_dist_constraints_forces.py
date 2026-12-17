@@ -20,15 +20,13 @@ def compute_min_dist_constraint_forces(
         if min_dist is not None
         else np.full_like(distances, 0)
     )
-    min_force = Force(
+    return Force(
         weights=-min_distances_to_walk,
         distances_to_walk=min_distances_to_walk,
         positions=positions,
         distances=distances,
         pairs=pairs,
     )
-
-    return min_force
 
 
 def compute_max_dist_constraint_forces(
@@ -43,11 +41,9 @@ def compute_max_dist_constraint_forces(
         if max_radius is not None
         else np.full_like(distances_from_center, 0)
     )
-    max_force = Force(
+    return Force(
         weights=-max_distances_to_walk,
         distances_to_walk=max_distances_to_walk,
         positions=positions,
         distances=distances_from_center,
     )
-
-    return max_force
