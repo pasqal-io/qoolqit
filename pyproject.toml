@@ -8,7 +8,7 @@ description = "A Python library for developing algorithms in the Rydberg Analog 
 readme = "README.md"
 version = "1.8.0"
 requires-python = ">=3.11"
-license = { text = "MIT-derived" }
+license = { text = "Pasqal Open-Source Software License 2026 (MIT-derived)" }
 keywords = ["quantum"]
 authors = [
   { name = "Alessandro Santini", email = "alessandro.santini@pasqal.com" },
@@ -183,6 +183,7 @@ select = [
     "G", # flake8-logging-format
     "FURB", # refurb
     "T10", # flake8-debugger
+    "NPY", # NumPy-specific rules
 ]
 allowed-confusables = ["σ"] # math notation in comments
 isort.required-imports = ["from __future__ import annotations"]

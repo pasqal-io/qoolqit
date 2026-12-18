@@ -225,6 +225,8 @@ class DataGraph(BaseGraph):
         n: int,
         radius: float = 1.0,
         L: float | None = None,
+        *,
+        rng: np.random.Generator | int | None = None,
     ) -> DataGraph:
         """Constructs a random unit-disk graph.
 
@@ -237,10 +239,16 @@ class DataGraph(BaseGraph):
             n: number of nodes.
             radius: radius to use for defining the unit-disk edges.
             L: size of the square on which to sample the node coordinates.
+            rng: Random generator that draws the node coordinates. When None, a new
+                [`numpy.random.Generator`][numpy.random.Generator] is created using
+                entropy from the operating system. Types other than
+                `numpy.random.Generator`, like an integer seed, are passed to
+                [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate
+                a `Generator`.
         """
         if L is None:
             L = (radius / 2) * ((np.pi * n) ** 0.5)
-        coords = random_coords(n, L)
+        coords = random_coords(n, L, rng=rng)
         graph = cls.from_coordinates(coords)
         edges = graph.ud_edges(radius)
         graph.add_edges_from(edges)

@@ -54,7 +54,7 @@ def test_custom_embedders() -> None:
 
     embedder_m2g = MatrixToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
     with pytest.raises(TypeError):
-        matrix = np.random.rand(5, 5)
+        matrix = np.random.default_rng().random((5, 5))
         matrix = matrix + matrix.T
         embedder_m2g.embed(matrix)
 
