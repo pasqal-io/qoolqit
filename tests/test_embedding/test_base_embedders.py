@@ -21,7 +21,7 @@ def test_custom_embedders() -> None:
     class WrongTypeConfig:
         param1: float = 1.0
 
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="inheriting from EmbedderConfig"):
         GraphToGraphEmbedder(some_embedding_algo, WrongTypeConfig())  # type: ignore[type-var]
 
     # Config params don't match algo params
@@ -45,19 +45,19 @@ def test_custom_embedders() -> None:
         return 2.0
 
     embedder_g2g = GraphToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
-    with pytest.raises(TypeError):
-        graph = DataGraph.random_er(5, 0.5)
+    graph = DataGraph.random_er(5, 0.5)
+    with pytest.raises(TypeError, match="Expected embedding result to be of type DataGraph"):
         embedder_g2g.embed(graph)
 
     embedder_m2g = MatrixToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
-    with pytest.raises(TypeError):
-        matrix = np.random.default_rng().random((5, 5))
-        matrix = matrix + matrix.T
+    matrix = np.random.default_rng().random((5, 5))
+    matrix = matrix + matrix.T
+    with pytest.raises(TypeError, match="Expected embedding result to be of type DataGraph"):
         embedder_m2g.embed(matrix)
 
 
 @pytest.mark.parametrize(
-    ("data", "error", "match"),
+    "data, error, match",
     [
         (np.ones(3), ValueError, "Data must be a 2D matrix"),
         (np.array([[0.0, 1.0], [2.0, 0.0]]), ValueError, "Data must be a symmetric matrix"),
