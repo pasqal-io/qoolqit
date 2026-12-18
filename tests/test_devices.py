@@ -55,11 +55,9 @@ def test_unit_converter() -> None:
     converter.factors = converter.factors_from_distance(10.0 * random.random())
 
     with pytest.raises(ValueError, match="requires 3 values"):
-        # Wrong number of factors provided
         converter.factors = (random.random(), random.random())
 
     with pytest.raises(ValueError, match="Invalid set of factors"):
-        # Factors that violate the invariants
         converter.factors = (random.random(), random.random(), random.random())
 
 

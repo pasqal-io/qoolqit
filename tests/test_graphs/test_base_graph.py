@@ -278,7 +278,6 @@ def test_from_matrix(n_nodes: int) -> None:
     data = np.random.default_rng(0).random((n_nodes, n_nodes))
 
     with pytest.raises(ValueError, match="Matrix must be symmetric"):
-        # Matrix is not symmetric
         graph = BaseGraph.from_matrix(data)
 
     data = data + data.T
