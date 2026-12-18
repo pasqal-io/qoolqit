@@ -13,6 +13,7 @@ from pulser.backend.config import BackendConfig
 from pulser.backend.qpu import QPUBackend
 from pulser.backend.remote import JobParams, RemoteBackend, RemoteConnection, RemoteResults
 from pulser.sequence import Sequence as PulserSequence
+from typing_extensions import override
 
 from qoolqit.execution import (
     QPU,
@@ -43,6 +44,7 @@ class TestBackends:
         def validate_sequence(sequence: PulserSequence, mimic_qpu: bool = False) -> None:
             pass
 
+        @override
         def run(self) -> Results | Sequence[Results]:
             self.run_calls += 1
             return MagicMock(spec=Results)
@@ -55,6 +57,7 @@ class TestBackends:
         def validate_sequence(sequence: PulserSequence, mimic_qpu: bool = False) -> None:
             pass
 
+        @override
         def run(
             self, job_params: list[JobParams] | None = None, wait: bool = False
         ) -> RemoteResults:
