@@ -206,6 +206,7 @@ flake8-annotations.allow-star-arg-any = true  # Pass-through *args and **kwargs 
 
 [tool.ruff.lint.flake8-pytest-style]
 parametrize-names-type = "csv"  # Match the "a, b" style of our tests
+raises-extend-require-match-for = ["TypeError"]  # TypeError is as broad as ValueError
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 # Go through pulser.backends instead of importing emulators or cloud clients directly:
