@@ -32,6 +32,10 @@ def _mod_2pi(x: float) -> float:
 class DetuningMapModulator:
     """A weighted detuning for the Detuning Map Modulator (DMM).
 
+    Not every device has a DMM channel: compiling a drive with a DMM to a device without
+    one raises a [`CompilationError`][qoolqit.exceptions.CompilationError], see
+    [`Device.has_dmm`][qoolqit.devices.Device.has_dmm].
+
     Args:
         waveform: The waveform for this detuning. Must be negative for all times.
         weights: A dictionary associating detuning weights to qubits.
@@ -86,6 +90,9 @@ class Drive:
                 detuning (Delay waveform) for the duration of the amplitude.
             dmm: DetuningMapModulator instance for additional negative detuning waveform Δ(t) ≤ 0
                 applied to individual qubits as specified by its `weights` attribute εᵢ.
+                Compiling to a device without a DMM channel raises a
+                [`CompilationError`][qoolqit.exceptions.CompilationError], see
+                [`Device.has_dmm`][qoolqit.devices.Device.has_dmm].
             phase: Global phase φ applied to the amplitude term in the Hamiltonian.
                 Defaults to 0.0 (no phase). Normalized to [0, 2π) and stored as a
                 ConstantWaveform spanning the full duration of the drive.

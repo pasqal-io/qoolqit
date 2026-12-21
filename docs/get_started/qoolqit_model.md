@@ -37,6 +37,7 @@ With this convention, the drive term of one atom is $\frac{\tilde{\Omega}}{2}\le
 The drive couples $|g\rangle$ to $|r\rangle$ on all atoms, and its phase $\phi$ sets the axis in the $x$–$y$ plane of the Bloch sphere around which it rotates each atom.
 The detuning has a global part $\tilde{\delta}$ and an optional local part $\epsilon_i\tilde{\Delta}$.
 The local part has a time dependence $\tilde{\Delta}(\tilde{t}) \leq 0$ common to all atoms and a spatial pattern fixed by the weights $\epsilon_i \in [0, 1]$, so it can only lower the detuning.
+It is set by the [Detuning Map Modulator](../fundamentals/quantum_program.md#detuning-map-modulator) (DMM), which needs a device with a DMM channel: not every device has one.
 
 The evolution starts from $|0\rangle^{\otimes N}$, with all $N$ atoms in the ground state.
 At the end, all atoms are measured in the computational basis, and each run returns a bitstring $x = x_0 x_1 \dots x_{N-1}$, with $x_i \in \{0, 1\}$ the outcome of the $i$-th atom of the register.
