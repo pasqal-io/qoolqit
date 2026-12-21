@@ -198,12 +198,12 @@ flake8-annotations.allow-star-arg-any = true  # Pass-through *args and **kwargs 
     "E402", # Cells can import next to the code that uses them
     "ERA001", # Examples can show commented-out code on purpose
     "I002", # Examples don't need `from __future__ import annotations`
+    "TID251", # Notebooks show users how to import pasqal_cloud
 ]
 "tests/**" = [
     "D", # Test functions don't get docstrings
     "TID251", # Tests exercise the optional dependencies
 ]
-"docs/**" = ["TID251"]  # Docs show users how to use the optional dependencies
 
 [tool.ruff.lint.flake8-pytest-style]
 parametrize-names-type = "csv"  # Match the "a, b" style of our tests
