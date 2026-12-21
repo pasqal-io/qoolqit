@@ -357,7 +357,7 @@ DetuningMapModulator(waveform=0.00 ≤ t ≤ 10.00: ConstantWaveform(t, -1.00), 
 
 png
 
-Finally, note that this feature is not available on all devices and the defined DMM waveform must be negative at all times.
+Finally, note that the DMM waveform must be negative at all times, and that compiling a drive with a DMM needs a device with a DMM channel. Among the built-in devices, `AnalogDeviceWithDMM`, `MockDevice` and `DigitalAnalogDevice` have one, while `AnalogDevice` has none. Check it with `device.has_dmm`: compiling to a device without a DMM channel raises a `CompilationError` (see [Initializing a quantum device](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/device_and_compilation/index.md#initializing-a-quantum-device>)).
 
 ## Defining a quantum program
 

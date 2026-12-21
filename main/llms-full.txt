@@ -399,7 +399,7 @@ Here, the \\(\\hat{\\sigma}^{x,y,z}\_i\\) are the Pauli operators of atom \\(i\\
 
 \\\[ \\hat{\\sigma}^x=\\begin{pmatrix} 0 & 1 \\\\ 1 & 0\\end{pmatrix}, \\qquad \\hat{\\sigma}^y=\\begin{pmatrix} 0 & -i \\\\ i & 0\\end{pmatrix}, \\qquad \\hat{\\sigma}^z=\\begin{pmatrix} 1 & 0 \\\\ 0 & -1\\end{pmatrix} = |g\\rangle\\langle g| - |r\\rangle\\langle r|, \\\]
 
-and \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i) = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation operator of atom \\(i\\). With this convention, the drive term of one atom is \\(\\frac{\\tilde{\\Omega}}{2}\\left(e^{i\\phi}|r\\rangle\\langle g| + e^{-i\\phi}|g\\rangle\\langle r|\\right)\\). The drive couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms, and its phase \\(\\phi\\) sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which it rotates each atom. The detuning has a global part \\(\\tilde{\\delta}\\) and an optional local part \\(\\epsilon\_i\\tilde{\\Delta}\\). The local part has a time dependence \\(\\tilde{\\Delta}(\\tilde{t}) \\leq 0\\) common to all atoms and a spatial pattern fixed by the weights \\(\\epsilon\_i \\in \[0, 1\]\\), so it can only lower the detuning.
+and \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i) = |r\\rangle\\langle r|\_i\\) is the Rydberg occupation operator of atom \\(i\\). With this convention, the drive term of one atom is \\(\\frac{\\tilde{\\Omega}}{2}\\left(e^{i\\phi}|r\\rangle\\langle g| + e^{-i\\phi}|g\\rangle\\langle r|\\right)\\). The drive couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms, and its phase \\(\\phi\\) sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which it rotates each atom. The detuning has a global part \\(\\tilde{\\delta}\\) and an optional local part \\(\\epsilon\_i\\tilde{\\Delta}\\). The local part has a time dependence \\(\\tilde{\\Delta}(\\tilde{t}) \\leq 0\\) common to all atoms and a spatial pattern fixed by the weights \\(\\epsilon\_i \\in \[0, 1\]\\), so it can only lower the detuning. It is set by the [Detuning Map Modulator](<https://pasqal-io.github.io/qoolqit/main/fundamentals/quantum_program/index.md#detuning-map-modulator>) (DMM), which needs a device with a DMM channel: not every device has one.
 
 The evolution starts from \\(|0\\rangle^{\\otimes N}\\), with all \\(N\\) atoms in the ground state. At the end, all atoms are measured in the computational basis, and each run returns a bitstring \\(x = x\_0 x\_1 \\dots x\_{N-1}\\), with \\(x\_i \\in \\{0, 1\\}\\) the outcome of the \\(i\\)-th atom of the register.
 
@@ -754,7 +754,7 @@ device_ideal = MockDevice()
 device_real = AnalogDevice()
 
 # An example of a real device with a DMM channel.
-device_real_digital = AnalogDeviceWithDMM()
+device_real_dmm = AnalogDeviceWithDMM()
 ```
 
 The updated list of available devices is given below:
@@ -788,6 +788,22 @@ MockDevice: A virtual device for unconstrained prototyping.
  └── max_radial_distance: None
 ```
 
+Not every device has a [Detuning Map Modulator](<https://pasqal-io.github.io/qoolqit/main/fundamentals/quantum_program/index.md#detuning-map-modulator>) (DMM) channel, and compiling a drive with a DMM to a device without one raises a `CompilationError`. A device fetched from a connection or built from a Pulser device may or may not have one: check it with `has_dmm`.
+
+```
+from qoolqit import AnalogDevice, AnalogDeviceWithDMM, DigitalAnalogDevice, MockDevice
+
+for device in (AnalogDevice(), AnalogDeviceWithDMM(), MockDevice(), DigitalAnalogDevice()):
+    print(f"{device.name}: {device.has_dmm}")
+```
+
+```
+AnalogDevice: False
+AnalogDeviceWithDMM: True
+MockDevice: True
+DigitalAnalogDevice: True
+```
+
 Besides available default devices, relevant for QPU emulation, new QPU devices can be: - imported remotely - created from custom Pulser devices
 
 #### Fetching a QoolQit device from a connection
@@ -814,12 +830,7 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
-
-
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -829,6 +840,7 @@ FRESNEL:
 
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1277,12 +1289,12 @@ print(A)
 ```
 
 ```
-[[1.9840728  1.65317113 1.4653762  0.195732   1.38224303 0.39874707]
- [1.65317113 0.36669674 1.51004908 0.89154666 1.45944239 0.74429908]
- [1.4653762  1.51004908 0.03227339 1.04477182 1.45464089 0.82062558]
- [0.195732   0.89154666 1.04477182 1.7113034  0.31563567 1.08589098]
- [1.38224303 1.45944239 1.45464089 0.31563567 1.64395356 1.2673428 ]
- [0.39874707 0.74429908 0.82062558 1.08589098 1.2673428  1.61301424]]
+[[1.54766669 0.41147001 1.1687769  1.06411088 0.83728986 0.82592119]
+ [0.41147001 1.20063383 0.91076994 1.11968591 0.32709239 0.7090753 ]
+ [1.1687769  0.91076994 1.59412754 1.17843735 0.80149442 1.12112255]
+ [1.06411088 1.11968591 1.17843735 1.2927255  1.38456648 0.48728263]
+ [0.83728986 0.32709239 0.80149442 1.38456648 1.43560911 1.11166432]
+ [0.82592119 0.7090753  1.12112255 0.48728263 1.11166432 0.56909892]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1319,8 +1331,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0131', '0.0143', '0.0223', '0.0253', '0.0420', '0.0526', '0.3364', '0.4635', '0.7589', '0.8158', '1.1011', '1.2868', '1.4781', '1.5428', '1.6669']
-['0.1957', '0.3156', '0.3987', '0.7443', '0.8206', '0.8915', '1.0448', '1.0859', '1.2673', '1.3822', '1.4546', '1.4594', '1.4654', '1.5100', '1.6532']
+['0.0031', '0.0156', '0.0165', '0.0296', '0.0308', '0.0522', '0.4375', '0.6967', '0.7918', '0.8500', '0.9341', '1.1278', '1.1378', '1.1933', '1.3907']
+['0.3271', '0.4115', '0.4873', '0.7091', '0.8015', '0.8259', '0.8373', '0.9108', '1.0641', '1.1117', '1.1197', '1.1211', '1.1688', '1.1784', '1.3846']
 ```
 
 ### Spring-layout embedder
@@ -1586,13 +1598,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 827,
-         '011': 54,
-         '101': 51,
-         '110': 50,
-         '010': 8,
-         '001': 5,
-         '100': 5})
+Counter({'111': 802,
+         '110': 74,
+         '011': 56,
+         '101': 55,
+         '001': 6,
+         '100': 4,
+         '010': 3})
 ```
 
 ### Emulation configuration
@@ -2541,7 +2553,7 @@ DetuningMapModulator(waveform=0.00 ≤ t ≤ 10.00: ConstantWaveform(t, -1.00), 
 
 png
 
-Finally, note that this feature is not available on all devices and the defined DMM waveform must be negative at all times.
+Finally, note that the DMM waveform must be negative at all times, and that compiling a drive with a DMM needs a device with a DMM channel. Among the built-in devices, `AnalogDeviceWithDMM`, `MockDevice` and `DigitalAnalogDevice` have one, while `AnalogDevice` has none. Check it with `device.has_dmm`: compiling to a device without a DMM channel raises a `CompilationError` (see [Initializing a quantum device](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/device_and_compilation/index.md#initializing-a-quantum-device>)).
 
 ## Defining a quantum program
 
@@ -3033,8 +3045,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '10': 1})
-Noisy: Counter({'00': 50291, '01': 8561, '10': 5012, '11': 136})
+Ideal: Counter({'00': 999, '01': 1})
+Noisy: Counter({'00': 49354, '01': 8381, '10': 6151, '11': 114})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3998,7 +4010,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 78.60%
+P(0110) = 80.10%
 ```
 
 png
@@ -4236,7 +4248,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 164, '01011': 139, '10000': 111, '00101': 93, '01001': 87, '01010': 85, '00110': 82, '10010': 58, '10001': 46, '00100': 39, '00011': 32, '01000': 31, '10011': 20, '00010': 6, '00001': 5, '01110': 1, '11010': 1})
+Counter({'01011': 164, '00111': 164, '01001': 96, '10000': 90, '00110': 88, '01010': 81, '00101': 79, '10010': 55, '10001': 49, '01000': 39, '00100': 32, '00011': 26, '10011': 19, '00010': 9, '00001': 7, '01111': 1, '10100': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
@@ -5302,6 +5314,8 @@ DetuningMapModulator(
 
 A weighted detuning for the Detuning Map Modulator (DMM).
 
+Not every device has a DMM channel: compiling a drive with a DMM to a device without one raises a [`CompilationError`](<https://pasqal-io.github.io/qoolqit/main/reference/exceptions/index.md#qoolqit.exceptions.CompilationError> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">CompilationError</span>"), see [`Device.has_dmm`](<https://pasqal-io.github.io/qoolqit/main/reference/devices/index.md#qoolqit.devices.Device.has_dmm> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-attribute\"></code>            <span class=\"doc doc-object-name doc-attribute-name\">has_dmm</span>     <span class=\"doc doc-labels\">       <small class=\"doc doc-label doc-label-property\"><code>property</code></small>   </span>").
+
 Parameters:
 
 - **`waveform`** (`Waveform`) –
@@ -5357,7 +5371,7 @@ Parameters:
   Time-dependent detuning waveform δ(t) representing the energy offset of the Rydberg state relative to resonance. If None, defaults to zero detuning (Delay waveform) for the duration of the amplitude.
 - **`dmm`** (`DetuningMapModulator | None`, default: `None` ) –
 
-  DetuningMapModulator instance for additional negative detuning waveform Δ(t) ≤ 0 applied to individual qubits as specified by its `weights` attribute εᵢ.
+  DetuningMapModulator instance for additional negative detuning waveform Δ(t) ≤ 0 applied to individual qubits as specified by its `weights` attribute εᵢ. Compiling to a device without a DMM channel raises a [`CompilationError`](<https://pasqal-io.github.io/qoolqit/main/reference/exceptions/index.md#qoolqit.exceptions.CompilationError> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">CompilationError</span>"), see [`Device.has_dmm`](<https://pasqal-io.github.io/qoolqit/main/reference/devices/index.md#qoolqit.devices.Device.has_dmm> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-attribute\"></code>            <span class=\"doc doc-object-name doc-attribute-name\">has_dmm</span>     <span class=\"doc doc-labels\">       <small class=\"doc doc-label doc-label-property\"><code>property</code></small>   </span>").
 - **`phase`** (`float`, default: `0.0` ) –
 
   Global phase φ applied to the amplitude term in the Hamiltonian. Defaults to 0.0 (no phase). Normalized to \[0, 2π) and stored as a ConstantWaveform spanning the full duration of the drive.
@@ -12368,7 +12382,7 @@ Parameters:
   Time-dependent detuning waveform δ(t) representing the energy offset of the Rydberg state relative to resonance. If None, defaults to zero detuning (Delay waveform) for the duration of the amplitude.
 - **`dmm`** (`DetuningMapModulator | None`, default: `None` ) –
 
-  DetuningMapModulator instance for additional negative detuning waveform Δ(t) ≤ 0 applied to individual qubits as specified by its `weights` attribute εᵢ.
+  DetuningMapModulator instance for additional negative detuning waveform Δ(t) ≤ 0 applied to individual qubits as specified by its `weights` attribute εᵢ. Compiling to a device without a DMM channel raises a [`CompilationError`](<https://pasqal-io.github.io/qoolqit/main/reference/exceptions/index.md#qoolqit.exceptions.CompilationError> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">CompilationError</span>"), see [`Device.has_dmm`](<https://pasqal-io.github.io/qoolqit/main/reference/devices/index.md#qoolqit.devices.Device.has_dmm> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-attribute\"></code>            <span class=\"doc doc-object-name doc-attribute-name\">has_dmm</span>     <span class=\"doc doc-labels\">       <small class=\"doc doc-label doc-label-property\"><code>property</code></small>   </span>").
 - **`phase`** (`float`, default: `0.0` ) –
 
   Global phase φ applied to the amplitude term in the Hamiltonian. Defaults to 0.0 (no phase). Normalized to \[0, 2π) and stored as a ConstantWaveform spanning the full duration of the drive.

@@ -1457,7 +1457,7 @@ Parameters:
   Time-dependent detuning waveform δ(t) representing the energy offset of the Rydberg state relative to resonance. If None, defaults to zero detuning (Delay waveform) for the duration of the amplitude.
 - **`dmm`** (`DetuningMapModulator | None`, default: `None` ) –
 
-  DetuningMapModulator instance for additional negative detuning waveform Δ(t) ≤ 0 applied to individual qubits as specified by its `weights` attribute εᵢ.
+  DetuningMapModulator instance for additional negative detuning waveform Δ(t) ≤ 0 applied to individual qubits as specified by its `weights` attribute εᵢ. Compiling to a device without a DMM channel raises a [`CompilationError`](<https://pasqal-io.github.io/qoolqit/main/reference/exceptions/index.md#qoolqit.exceptions.CompilationError> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-class\"></code>            <span class=\"doc doc-object-name doc-class-name\">CompilationError</span>"), see [`Device.has_dmm`](<https://pasqal-io.github.io/qoolqit/main/reference/devices/index.md#qoolqit.devices.Device.has_dmm> "<code class=\"doc-symbol doc-symbol-heading doc-symbol-attribute\"></code>            <span class=\"doc doc-object-name doc-attribute-name\">has_dmm</span>     <span class=\"doc doc-labels\">       <small class=\"doc doc-label doc-label-property\"><code>property</code></small>   </span>").
 - **`phase`** (`float`, default: `0.0` ) –
 
   Global phase φ applied to the amplitude term in the Hamiltonian. Defaults to 0.0 (no phase). Normalized to \[0, 2π) and stored as a ConstantWaveform spanning the full duration of the drive.

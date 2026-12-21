@@ -12,7 +12,7 @@ device_ideal = MockDevice()
 device_real = AnalogDevice()
 
 # An example of a real device with a DMM channel.
-device_real_digital = AnalogDeviceWithDMM()
+device_real_dmm = AnalogDeviceWithDMM()
 ```
 
 The updated list of available devices is given below:
@@ -46,6 +46,22 @@ MockDevice: A virtual device for unconstrained prototyping.
  └── max_radial_distance: None
 ```
 
+Not every device has a [Detuning Map Modulator](<https://pasqal-io.github.io/qoolqit/main/fundamentals/quantum_program/index.md#detuning-map-modulator>) (DMM) channel, and compiling a drive with a DMM to a device without one raises a `CompilationError`. A device fetched from a connection or built from a Pulser device may or may not have one: check it with `has_dmm`.
+
+```
+from qoolqit import AnalogDevice, AnalogDeviceWithDMM, DigitalAnalogDevice, MockDevice
+
+for device in (AnalogDevice(), AnalogDeviceWithDMM(), MockDevice(), DigitalAnalogDevice()):
+    print(f"{device.name}: {device.has_dmm}")
+```
+
+```
+AnalogDevice: False
+AnalogDeviceWithDMM: True
+MockDevice: True
+DigitalAnalogDevice: True
+```
+
 Besides available default devices, relevant for QPU emulation, new QPU devices can be: - imported remotely - created from custom Pulser devices
 
 #### Fetching a QoolQit device from a connection
@@ -72,12 +88,7 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
-
-
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -87,6 +98,7 @@ FRESNEL:
 
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
