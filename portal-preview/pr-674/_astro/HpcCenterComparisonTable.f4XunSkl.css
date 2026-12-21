@@ -1,0 +1,1 @@
+.Link{color:var(--text-brand-primary);text-decoration:underline}.Link:hover{color:var(--text-brand-secondary)}.Link--withoutUnderline{text-decoration:none}.Link--withCurrentColor,.Link--withCurrentColor:hover{color:currentColor}
