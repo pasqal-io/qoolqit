@@ -814,12 +814,7 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
-
-
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -829,6 +824,7 @@ FRESNEL:
 
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1272,12 +1268,12 @@ print(A)
 ```
 
 ```
-[[1.99544019 0.65285799 0.48432932 0.94396935 0.56751493 0.84155582]
- [0.65285799 0.38171353 0.73802981 0.75934988 0.78558173 0.74202703]
- [0.48432932 0.73802981 1.04008275 1.34442291 1.15836751 1.87978511]
- [0.94396935 0.75934988 1.34442291 0.71643338 0.48205117 1.28820586]
- [0.56751493 0.78558173 1.15836751 0.48205117 0.81747218 0.85007047]
- [0.84155582 0.74202703 1.87978511 1.28820586 0.85007047 0.27617153]]
+[[0.0388282  1.63863178 1.56444874 0.85511567 1.10927406 1.07474809]
+ [1.63863178 1.51040751 0.70131208 0.87276466 0.30457211 0.82134603]
+ [1.56444874 0.70131208 0.98335005 0.34165679 0.46517166 0.97616372]
+ [0.85511567 0.87276466 0.34165679 0.39082222 0.38764323 1.02244755]
+ [1.10927406 0.30457211 0.46517166 0.38764323 1.08962367 0.72975463]
+ [1.07474809 0.82134603 0.97616372 1.02244755 0.72975463 1.80008591]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1314,8 +1310,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0031', '0.0145', '0.0178', '0.0244', '0.0385', '0.0470', '0.5866', '0.5886', '0.7683', '0.7833', '0.8578', '0.8652', '0.9271', '1.3859', '1.9115']
-['0.4821', '0.4843', '0.5675', '0.6529', '0.7380', '0.7420', '0.7593', '0.7856', '0.8416', '0.8501', '0.9440', '1.1584', '1.2882', '1.3444', '1.8798']
+['0.0022', '0.0082', '0.0143', '0.0219', '0.0235', '0.0442', '0.3765', '0.4081', '0.4482', '0.7421', '0.7543', '0.7916', '1.0047', '1.1039', '1.6516']
+['0.3046', '0.3417', '0.3876', '0.4652', '0.7013', '0.7298', '0.8213', '0.8551', '0.8728', '0.9762', '1.0224', '1.0747', '1.1093', '1.5644', '1.6386']
 ```
 
 ### Spring-layout embedder
@@ -1581,13 +1577,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 802,
-         '110': 67,
-         '101': 62,
-         '011': 56,
-         '001': 8,
-         '010': 3,
-         '100': 2})
+Counter({'111': 815,
+         '110': 68,
+         '011': 63,
+         '101': 45,
+         '100': 4,
+         '001': 4,
+         '010': 1})
 ```
 
 ### Emulation configuration
@@ -1627,7 +1623,7 @@ results.get_result("occupation", time=1.0)
 
 
 
-[0.9475514709504983, 0.9475514709504983, 0.9473211058528458]
+[0.9475515120093726, 0.9475515120093726, 0.9473211464793527]
 ```
 
 The key parameters of `EmulationConfig` are:
@@ -1759,8 +1755,6 @@ connection.fetch_available_devices()
 ```
 /home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
   return self._client.get_device_specs_dict()
-
-
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
@@ -2849,8 +2843,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - param1
     - graph
+    - param1
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -3030,7 +3024,7 @@ print(
 
 ```
 Ideal: Counter({'00': 1000})
-Noisy: Counter({'00': 46449, '10': 9388, '01': 8015, '11': 148})
+Noisy: Counter({'00': 39579, '01': 14456, '10': 9804, '11': 161})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3994,7 +3988,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 79.30%
+P(0110) = 77.00%
 ```
 
 png
@@ -4232,7 +4226,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 175, '01011': 174, '00101': 89, '10000': 88, '01001': 87, '00110': 77, '01010': 77, '10001': 50, '10010': 46, '00100': 36, '00011': 34, '01000': 32, '10011': 17, '00001': 9, '00010': 8, '00000': 1})
+Counter({'01011': 170, '00111': 156, '01001': 97, '00110': 95, '10000': 91, '00101': 88, '01010': 85, '10001': 55, '10010': 39, '00011': 34, '00100': 34, '01000': 28, '10011': 15, '00001': 7, '00010': 5, '10101': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
