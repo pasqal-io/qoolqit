@@ -160,13 +160,13 @@ def test_register_from_graph(n_nodes: int) -> None:
         assert q == v
         assert tuple(pos1) == tuple(pos2)
 
-    with pytest.raises(ValueError):
-        graph = DataGraph.random_er(n_nodes, 0.5)
+    graph = DataGraph.random_er(n_nodes, 0.5)
+    with pytest.raises(ValueError, match="requires node coordinates"):
         register = Register.from_graph(graph)
 
-    with pytest.raises(ValueError):
-        graph = DataGraph()
-        register = Register.from_graph(graph)
+    empty_graph = DataGraph()
+    with pytest.raises(ValueError, match="requires node coordinates"):
+        register = Register.from_graph(empty_graph)
 
 
 def test_radial_distances() -> None:

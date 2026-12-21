@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Generator
+from collections.abc import Callable
 from random import uniform
 
 import matplotlib
@@ -63,7 +63,7 @@ def random_waveform_factory() -> Callable[
 @pytest.fixture
 def dmm_program(
     random_linear_register_factory: Callable[[float, int | np.random.Generator], Register],
-) -> Generator[Callable[[], QuantumProgram]]:
+) -> Callable[[], QuantumProgram]:
     def _generate_program() -> QuantumProgram:
         rng = np.random.default_rng()
         register = random_linear_register_factory(1.0, rng)
@@ -76,4 +76,4 @@ def dmm_program(
         drive = Drive(amplitude=wf_amp, detuning=wf_det, dmm=dmm)
         return QuantumProgram(register, drive)
 
-    yield _generate_program
+    return _generate_program
