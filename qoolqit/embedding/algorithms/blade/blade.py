@@ -510,12 +510,12 @@ default_pca: Final[bool] = True
 default_steps_per_round: Final[int] = 200
 
 
-def default_compute_weight_relative_threshold(cursor: float) -> float:
+def default_compute_weight_relative_threshold(_progress: float) -> float:
     """Default function for a low constant weight relative threshold."""
     return 0.1
 
 
-def default_compute_regulation_cursor(progress: float) -> float:
+def default_compute_regulation_cursor(_progress: float) -> float:
     """Default function for a low constant regulation cursor."""
     return 0.1
 
@@ -734,7 +734,7 @@ def _blade(  # noqa: C901
                     dimensions=(dimensions[-1],) * 3,
                     starting_positions=positions,
                     steps_per_round=steps_per_round,
-                    compute_max_distance_to_walk=lambda x, max_radial_dist: 0,
+                    compute_max_distance_to_walk=lambda _progress, _max_radial_dist: 0,
                     compute_ratio_step_factors=lambda progress: np.interp(
                         progress, xp=[0, 1 / 2, 1], fp=[0.8, 0.9, 0.98]
                     ),

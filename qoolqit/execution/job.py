@@ -10,6 +10,7 @@ from abc import ABC, abstractmethod
 from typing import Generic, TypeAlias, TypeVar
 
 from pulser.backend import Results, remote
+from typing_extensions import override
 
 logger = logging.getLogger(__name__)
 
@@ -184,10 +185,12 @@ class _LocalJob(Job[Results]):
         super().__init__()
         self._result = result
 
+    @override
     def get_status(self) -> JobStatus:
         """Return ERROR if *result* is ``None``, otherwise DONE."""
         return JobStatus.ERROR if self._result is None else JobStatus.DONE
 
+    @override
     def job_id(self) -> str:
         """Return the job identifier.
 
@@ -200,10 +203,12 @@ class _LocalJob(Job[Results]):
         """
         return ""
 
+    @override
     def cancel(self) -> None:
         """No-op: local jobs complete synchronously and cannot be cancelled."""
         return
 
+    @override
     def results(self, timeout: float = math.inf) -> Results:
         """Return the local execution result immediately.
 
@@ -277,6 +282,7 @@ class _RemoteJob(Job[Results]):
         status, results = jobs[job_id]
         return status, results
 
+    @override
     def get_status(self) -> JobStatus:
         """Query the remote connection and return the current job status.
 
@@ -285,6 +291,7 @@ class _RemoteJob(Job[Results]):
         """
         return self._query_job_progress()[0]
 
+    @override
     def job_id(self) -> str:
         """Return the unique identifier of the remote job.
 
@@ -293,6 +300,7 @@ class _RemoteJob(Job[Results]):
         """
         return self._job_id
 
+    @override
     def cancel(self) -> None:
         """Request cancellation of the job.
 
@@ -353,6 +361,7 @@ class _RemoteJob(Job[Results]):
             time.sleep(wait)
             delay = min(2 * delay, _POLL_MAX_SECONDS)
 
+    @override
     def results(self, timeout: float = math.inf) -> Results:
         """Block until the remote job completes and return its result.
 

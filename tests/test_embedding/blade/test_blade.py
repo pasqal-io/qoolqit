@@ -307,7 +307,7 @@ def test_cancelled_priority_on_small_weight_difference(
         (
             {
                 "steps_per_round": 1000,
-                "compute_regulation_cursor": lambda progress: 0.1,
+                "compute_regulation_cursor": lambda _progress: 0.1,
                 "compute_max_distance_to_walk": lambda progress, max_radial_dist: (
                     max_radial_dist * (1 - np.sin(np.pi / 2 * progress))
                 ),
@@ -318,8 +318,8 @@ def test_cancelled_priority_on_small_weight_difference(
         (
             {
                 "steps_per_round": 1000,
-                "compute_regulation_cursor": lambda progress: 0.1,
-                "compute_max_distance_to_walk": lambda progress, max_radial_dist: np.inf,
+                "compute_regulation_cursor": lambda _progress: 0.1,
+                "compute_max_distance_to_walk": lambda _progress, _max_radial_dist: np.inf,
                 "dimensions": (2, 2),
             },
             1,
