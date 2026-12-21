@@ -2260,7 +2260,9 @@ The list of available ones can be fetched through the specific connection handle
 <p>For a Qaptiva managed cluster, you can similarly pass <code>PulserQLMConnection()</code>.</p>
 <h3 id="create-a-qoolqit-device-from-a-pulser-device">Create a QoolQit device from a Pulser device</h3>
 <p>A custom QoolQit device can also be built straight from any Pulser device, with any desired specification.
-Please refer to the <a href="https://docs.pasqal.com/pulser/tutorials/virtual_devices/">Pulser documentation</a> to learn how to make a custom device.</p>
+Please refer to the <a href="https://docs.pasqal.com/pulser/tutorials/virtual_devices/">Pulser documentation</a> to learn how to make a custom device.
+We suggest giving the modified device a new <code>name</code> to avoid confusing it with the original one.
+The printed specs are in QoolQit's dimensionless units (see <a href=".././rationale/#compiling-a-quantum-program">Compiling a quantum program</a>), so they differ from the physical values passed to Pulser.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pulser</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalogDevice</span> <span class="k">as</span> <span class="n">PulserAnalogDevice</span>
@@ -2270,13 +2272,18 @@ Please refer to the <a href="https://docs.pasqal.com/pulser/tutorials/virtual_de
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Converting the Pulser Device object into a VirtualDevice object</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">VirtualAnalog</span> <span class="o">=</span> <span class="n">PulserAnalogDevice</span><span class="o">.</span><span class="n">to_virtual</span><span class="p">()</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Replacing desired values</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">ModdedAnalogDevice</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">VirtualAnalog</span><span class="p">,</span> <span class="n">max_radial_distance</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_sequence_duration</span><span class="o">=</span><span class="mi">7000</span><span class="p">)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Wrap a Pulser device object into a QoolQit Device</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">mod_analog_device</span> <span class="o">=</span> <span class="n">Device</span><span class="p">(</span><span class="n">pulser_device</span><span class="o">=</span><span class="n">ModdedAnalogDevice</span><span class="p">)</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">mod_analog_device</span><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">ModdedAnalogDevice</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">VirtualAnalog</span><span class="p">,</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"ModdedAnalogDevice"</span><span class="p">,</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">max_radial_distance</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">max_sequence_duration</span><span class="o">=</span><span class="mi">7000</span><span class="p">,</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># Wrap a Pulser device object into a QoolQit Device</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">mod_analog_device</span> <span class="o">=</span> <span class="n">Device</span><span class="p">(</span><span class="n">pulser_device</span><span class="o">=</span><span class="n">ModdedAnalogDevice</span><span class="p">)</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">mod_analog_device</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">AnalogDevice</span><span class="p">:</span> 
+<div class="highlight"><pre><span></span><code><span class="n">ModdedAnalogDevice</span><span class="p">:</span> 
  <span class="err">└──</span> <span class="n">max_duration</span><span class="p">:</span> <span class="mf">387.84391296</span>
  <span class="err">└──</span> <span class="n">max_amplitude</span><span class="p">:</span> <span class="mf">0.22680411206965717</span>
  <span class="err">└──</span> <span class="n">max_abs_detuning</span><span class="p">:</span> <span class="mf">2.268041120696572</span>

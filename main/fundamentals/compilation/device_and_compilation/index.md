@@ -92,7 +92,7 @@ For a Qaptiva managed cluster, you can similarly pass `PulserQLMConnection()`.
 
 ### Create a QoolQit device from a Pulser device
 
-A custom QoolQit device can also be built straight from any Pulser device, with any desired specification. Please refer to the [Pulser documentation](<https://docs.pasqal.com/pulser/tutorials/virtual_devices/>) to learn how to make a custom device.
+A custom QoolQit device can also be built straight from any Pulser device, with any desired specification. Please refer to the [Pulser documentation](<https://docs.pasqal.com/pulser/tutorials/virtual_devices/>) to learn how to make a custom device. We suggest giving the modified device a new `name` to avoid confusing it with the original one. The printed specs are in QoolQit's dimensionless units (see [Compiling a quantum program](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/rationale/index.md#compiling-a-quantum-program>)), so they differ from the physical values passed to Pulser.
 
 ```
 from dataclasses import replace
@@ -104,7 +104,12 @@ from qoolqit import Device
 # Converting the Pulser Device object into a VirtualDevice object
 VirtualAnalog = PulserAnalogDevice.to_virtual()
 # Replacing desired values
-ModdedAnalogDevice = replace(VirtualAnalog, max_radial_distance=100, max_sequence_duration=7000)
+ModdedAnalogDevice = replace(
+    VirtualAnalog,
+    name="ModdedAnalogDevice",
+    max_radial_distance=100,
+    max_sequence_duration=7000,
+)
 
 # Wrap a Pulser device object into a QoolQit Device
 mod_analog_device = Device(pulser_device=ModdedAnalogDevice)
@@ -112,7 +117,7 @@ print(mod_analog_device)
 ```
 
 ```
-AnalogDevice: 
+ModdedAnalogDevice: 
  └── max_duration: 387.84391296
  └── max_amplitude: 0.22680411206965717
  └── max_abs_detuning: 2.268041120696572

@@ -834,7 +834,7 @@ For a Qaptiva managed cluster, you can similarly pass `PulserQLMConnection()`.
 
 ### Create a QoolQit device from a Pulser device
 
-A custom QoolQit device can also be built straight from any Pulser device, with any desired specification. Please refer to the [Pulser documentation](<https://docs.pasqal.com/pulser/tutorials/virtual_devices/>) to learn how to make a custom device.
+A custom QoolQit device can also be built straight from any Pulser device, with any desired specification. Please refer to the [Pulser documentation](<https://docs.pasqal.com/pulser/tutorials/virtual_devices/>) to learn how to make a custom device. We suggest giving the modified device a new `name` to avoid confusing it with the original one. The printed specs are in QoolQit's dimensionless units (see [Compiling a quantum program](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/rationale/index.md#compiling-a-quantum-program>)), so they differ from the physical values passed to Pulser.
 
 ```
 from dataclasses import replace
@@ -846,7 +846,12 @@ from qoolqit import Device
 # Converting the Pulser Device object into a VirtualDevice object
 VirtualAnalog = PulserAnalogDevice.to_virtual()
 # Replacing desired values
-ModdedAnalogDevice = replace(VirtualAnalog, max_radial_distance=100, max_sequence_duration=7000)
+ModdedAnalogDevice = replace(
+    VirtualAnalog,
+    name="ModdedAnalogDevice",
+    max_radial_distance=100,
+    max_sequence_duration=7000,
+)
 
 # Wrap a Pulser device object into a QoolQit Device
 mod_analog_device = Device(pulser_device=ModdedAnalogDevice)
@@ -854,7 +859,7 @@ print(mod_analog_device)
 ```
 
 ```
-AnalogDevice: 
+ModdedAnalogDevice: 
  └── max_duration: 387.84391296
  └── max_amplitude: 0.22680411206965717
  └── max_abs_detuning: 2.268041120696572
@@ -1268,12 +1273,12 @@ print(A)
 ```
 
 ```
-[[0.0388282  1.63863178 1.56444874 0.85511567 1.10927406 1.07474809]
- [1.63863178 1.51040751 0.70131208 0.87276466 0.30457211 0.82134603]
- [1.56444874 0.70131208 0.98335005 0.34165679 0.46517166 0.97616372]
- [0.85511567 0.87276466 0.34165679 0.39082222 0.38764323 1.02244755]
- [1.10927406 0.30457211 0.46517166 0.38764323 1.08962367 0.72975463]
- [1.07474809 0.82134603 0.97616372 1.02244755 0.72975463 1.80008591]]
+[[0.8854693  0.46173971 0.72193586 1.13816525 0.91375557 0.86486487]
+ [0.46173971 0.76291424 1.28976192 1.86103796 0.69926176 0.66374859]
+ [0.72193586 1.28976192 0.64907895 1.02067336 1.08709585 1.1690946 ]
+ [1.13816525 1.86103796 1.02067336 0.95796255 0.91628604 1.31920487]
+ [0.91375557 0.69926176 1.08709585 0.91628604 0.84112112 0.92331034]
+ [0.86486487 0.66374859 1.1690946  1.31920487 0.92331034 1.70133666]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1310,8 +1315,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0022', '0.0082', '0.0143', '0.0219', '0.0235', '0.0442', '0.3765', '0.4081', '0.4482', '0.7421', '0.7543', '0.7916', '1.0047', '1.1039', '1.6516']
-['0.3046', '0.3417', '0.3876', '0.4652', '0.7013', '0.7298', '0.8213', '0.8551', '0.8728', '0.9762', '1.0224', '1.0747', '1.1093', '1.5644', '1.6386']
+['0.0146', '0.0153', '0.0345', '0.0347', '0.0445', '0.0502', '0.4252', '0.7165', '0.9089', '0.9241', '0.9450', '1.0886', '1.1981', '1.2862', '1.3659']
+['0.4617', '0.6637', '0.6993', '0.7219', '0.8649', '0.9138', '0.9163', '0.9233', '1.0207', '1.0871', '1.1382', '1.1691', '1.2898', '1.3192', '1.8610']
 ```
 
 ### Spring-layout embedder
@@ -1577,13 +1582,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 815,
-         '110': 68,
-         '011': 63,
-         '101': 45,
-         '100': 4,
-         '001': 4,
-         '010': 1})
+Counter({'111': 803,
+         '011': 66,
+         '110': 63,
+         '101': 53,
+         '010': 6,
+         '001': 5,
+         '100': 4})
 ```
 
 ### Emulation configuration
@@ -3023,8 +3028,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 1000})
-Noisy: Counter({'00': 39579, '01': 14456, '10': 9804, '11': 161})
+Ideal: Counter({'00': 998, '10': 2})
+Noisy: Counter({'00': 48813, '01': 8946, '10': 6005, '11': 236})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3988,7 +3993,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 77.00%
+P(0110) = 80.10%
 ```
 
 png
@@ -4226,7 +4231,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 170, '00111': 156, '01001': 97, '00110': 95, '10000': 91, '00101': 88, '01010': 85, '10001': 55, '10010': 39, '00011': 34, '00100': 34, '01000': 28, '10011': 15, '00001': 7, '00010': 5, '10101': 1})
+Counter({'01011': 169, '00111': 164, '01010': 90, '00110': 88, '00101': 78, '10000': 75, '01001': 75, '10001': 62, '10010': 55, '01000': 36, '00011': 33, '00100': 27, '10011': 27, '00001': 10, '00010': 9, '01100': 1, '01111': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.
