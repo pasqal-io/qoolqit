@@ -31,28 +31,32 @@ Let's exemplify the case of defining a custom embedder in the family of graph to
 ```
 from dataclasses import dataclass
 
+import networkx as nx
+
 from qoolqit.embedding import EmbedderConfig, GraphToGraphEmbedder
 from qoolqit.graphs import DataGraph
 
 
-def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
-    """Some embedding function that manipulates the input graph.
+def my_embedding_function(graph: DataGraph, radius: float) -> DataGraph:
+    """Place the nodes evenly on a circle.
 
     This docstring should be clear on the embedding logic, because it will be
     directly accessed by the embedder.info property.
 
     Args:
         graph: the graph to embed.
-        param1: a useless parameter...
+        radius: the radius of the circle.
     """
-    return graph
+    embedded_graph = graph.copy()
+    embedded_graph.coords = nx.circular_layout(graph, scale=radius)
+    return embedded_graph
 
 
 @dataclass
 class MyEmbedderConfig(EmbedderConfig):
     """Configuration holding the parameters of `my_embedding_function`."""
 
-    param1: float = 1.0
+    radius: float = 1.0
 
 
 embedder = GraphToGraphEmbedder(my_embedding_function, MyEmbedderConfig())
@@ -62,7 +66,7 @@ print(embedder)
 ```
 GraphToGraphEmbedder:
 | Algorithm: my_embedding_function
-| Config: MyEmbedderConfig(param1=1.0)
+| Config: MyEmbedderConfig(radius=1.0)
 ```
 
 It can now be used like any other embedder.
@@ -70,7 +74,7 @@ It can now be used like any other embedder.
 ```
 print(embedder.info)
 
-embedder.config.param1 = 2.0
+embedder.config.radius = 2.0
 
 graph = DataGraph.random_er(5, 0.5)
 
@@ -80,14 +84,14 @@ embedded_graph = embedder.embed(graph)
 ```
 -- Embedding algorithm docstring:
 
-Some embedding function that manipulates the input graph.
+Place the nodes evenly on a circle.
 
 This docstring should be clear on the embedding logic, because it will be
 directly accessed by the embedder.info property.
 
 Args:
     graph: the graph to embed.
-    param1: a useless parameter...
+    radius: the radius of the circle.
 ```
 
 To share this embedder or potentially add it to the QoolQit codebase, we might want to create a concrete embedder wrapper that users can easily import.
@@ -106,11 +110,6 @@ class MyNewEmbedder(GraphToGraphEmbedder):
 To define a custom embedder, the extra arguments in the embedding function (besides the data) must match the fields in the configuration dataclass, otherwise an error will be raised.
 
 ```
-def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
-    """Example embedding algorithm: here we return the same graph for simplicity."""
-    return graph
-
-
 @dataclass
 class MyWrongConfig(EmbedderConfig):
     """Configuration whose parameters don't match the embedding function's signature."""
@@ -132,7 +131,7 @@ Config MyWrongConfig keys:
 
 Algorithm signature parameters:
     - graph
-    - param1
+    - radius
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -154,9 +153,9 @@ Embedding data of type <class 'float'> not supported by this embedder. GraphToGr
 The output of the embedding function must also be a `DataGraph`:
 
 ```
-def my_wrong_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
-    """Invalid embedding function: returns a float instead of a DataGraph."""
-    return param1  # Not a DataGraph
+def my_wrong_embedding_function(graph: DataGraph, radius: float) -> DataGraph:
+    """Invalid embedding function: returns the node positions instead of a DataGraph."""
+    return nx.circular_layout(graph, scale=radius)  # Not a DataGraph
 
 
 embedder = GraphToGraphEmbedder(my_wrong_embedding_function, MyEmbedderConfig())
@@ -169,5 +168,5 @@ except TypeError as error:
 ```
 
 ```
-Expected embedding result to be of type DataGraph, algorithm returned <class 'float'> instead.
+Expected embedding result to be of type DataGraph, algorithm returned <class 'dict'> instead.
 ```

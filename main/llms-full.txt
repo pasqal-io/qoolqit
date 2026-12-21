@@ -814,7 +814,12 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
+
+
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
+
+
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -824,7 +829,6 @@ FRESNEL:
 
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1273,12 +1277,12 @@ print(A)
 ```
 
 ```
-[[0.8854693  0.46173971 0.72193586 1.13816525 0.91375557 0.86486487]
- [0.46173971 0.76291424 1.28976192 1.86103796 0.69926176 0.66374859]
- [0.72193586 1.28976192 0.64907895 1.02067336 1.08709585 1.1690946 ]
- [1.13816525 1.86103796 1.02067336 0.95796255 0.91628604 1.31920487]
- [0.91375557 0.69926176 1.08709585 0.91628604 0.84112112 0.92331034]
- [0.86486487 0.66374859 1.1690946  1.31920487 0.92331034 1.70133666]]
+[[1.39220039 1.02446164 1.62292636 0.40733336 1.20564006 1.20297546]
+ [1.02446164 1.11764119 1.2877918  0.98791497 1.73130015 0.95010591]
+ [1.62292636 1.2877918  0.21844255 0.5628711  0.16440574 1.20498158]
+ [0.40733336 0.98791497 0.5628711  0.24891979 0.46803239 0.78373213]
+ [1.20564006 1.73130015 0.16440574 0.46803239 0.95746734 0.42120722]
+ [1.20297546 0.95010591 1.20498158 0.78373213 0.42120722 1.91689375]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1315,8 +1319,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0146', '0.0153', '0.0345', '0.0347', '0.0445', '0.0502', '0.4252', '0.7165', '0.9089', '0.9241', '0.9450', '1.0886', '1.1981', '1.2862', '1.3659']
-['0.4617', '0.6637', '0.6993', '0.7219', '0.8649', '0.9138', '0.9163', '0.9233', '1.0207', '1.0871', '1.1382', '1.1691', '1.2898', '1.3192', '1.8610']
+['0.0118', '0.0155', '0.0215', '0.0287', '0.0294', '0.0483', '0.4708', '0.5732', '0.8065', '0.9471', '1.0639', '1.2172', '1.2173', '1.2233', '1.3110']
+['0.1644', '0.4073', '0.4212', '0.4680', '0.5629', '0.7837', '0.9501', '0.9879', '1.0245', '1.2030', '1.2050', '1.2056', '1.2878', '1.6229', '1.7313']
 ```
 
 ### Spring-layout embedder
@@ -1582,13 +1586,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 803,
-         '011': 66,
-         '110': 63,
-         '101': 53,
-         '010': 6,
-         '001': 5,
-         '100': 4})
+Counter({'111': 805,
+         '110': 71,
+         '101': 56,
+         '011': 50,
+         '100': 9,
+         '010': 7,
+         '001': 2})
 ```
 
 ### Emulation configuration
@@ -1628,7 +1632,7 @@ results.get_result("occupation", time=1.0)
 
 
 
-[0.9475515120093726, 0.9475515120093726, 0.9473211464793527]
+[0.9475514709504983, 0.9475514709504983, 0.9473211058528458]
 ```
 
 The key parameters of `EmulationConfig` are:
@@ -1760,6 +1764,8 @@ connection.fetch_available_devices()
 ```
 /home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
   return self._client.get_device_specs_dict()
+
+
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
@@ -2748,28 +2754,32 @@ Let's exemplify the case of defining a custom embedder in the family of graph to
 ```
 from dataclasses import dataclass
 
+import networkx as nx
+
 from qoolqit.embedding import EmbedderConfig, GraphToGraphEmbedder
 from qoolqit.graphs import DataGraph
 
 
-def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
-    """Some embedding function that manipulates the input graph.
+def my_embedding_function(graph: DataGraph, radius: float) -> DataGraph:
+    """Place the nodes evenly on a circle.
 
     This docstring should be clear on the embedding logic, because it will be
     directly accessed by the embedder.info property.
 
     Args:
         graph: the graph to embed.
-        param1: a useless parameter...
+        radius: the radius of the circle.
     """
-    return graph
+    embedded_graph = graph.copy()
+    embedded_graph.coords = nx.circular_layout(graph, scale=radius)
+    return embedded_graph
 
 
 @dataclass
 class MyEmbedderConfig(EmbedderConfig):
     """Configuration holding the parameters of `my_embedding_function`."""
 
-    param1: float = 1.0
+    radius: float = 1.0
 
 
 embedder = GraphToGraphEmbedder(my_embedding_function, MyEmbedderConfig())
@@ -2779,7 +2789,7 @@ print(embedder)
 ```
 GraphToGraphEmbedder:
 | Algorithm: my_embedding_function
-| Config: MyEmbedderConfig(param1=1.0)
+| Config: MyEmbedderConfig(radius=1.0)
 ```
 
 It can now be used like any other embedder.
@@ -2787,7 +2797,7 @@ It can now be used like any other embedder.
 ```
 print(embedder.info)
 
-embedder.config.param1 = 2.0
+embedder.config.radius = 2.0
 
 graph = DataGraph.random_er(5, 0.5)
 
@@ -2797,14 +2807,14 @@ embedded_graph = embedder.embed(graph)
 ```
 -- Embedding algorithm docstring:
 
-Some embedding function that manipulates the input graph.
+Place the nodes evenly on a circle.
 
 This docstring should be clear on the embedding logic, because it will be
 directly accessed by the embedder.info property.
 
 Args:
     graph: the graph to embed.
-    param1: a useless parameter...
+    radius: the radius of the circle.
 ```
 
 To share this embedder or potentially add it to the QoolQit codebase, we might want to create a concrete embedder wrapper that users can easily import.
@@ -2823,11 +2833,6 @@ class MyNewEmbedder(GraphToGraphEmbedder):
 To define a custom embedder, the extra arguments in the embedding function (besides the data) must match the fields in the configuration dataclass, otherwise an error will be raised.
 
 ```
-def my_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
-    """Example embedding algorithm: here we return the same graph for simplicity."""
-    return graph
-
-
 @dataclass
 class MyWrongConfig(EmbedderConfig):
     """Configuration whose parameters don't match the embedding function's signature."""
@@ -2849,7 +2854,7 @@ Config MyWrongConfig keys:
 
 Algorithm signature parameters:
     - graph
-    - param1
+    - radius
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -2871,9 +2876,9 @@ Embedding data of type <class 'float'> not supported by this embedder. GraphToGr
 The output of the embedding function must also be a `DataGraph`:
 
 ```
-def my_wrong_embedding_function(graph: DataGraph, param1: float) -> DataGraph:
-    """Invalid embedding function: returns a float instead of a DataGraph."""
-    return param1  # Not a DataGraph
+def my_wrong_embedding_function(graph: DataGraph, radius: float) -> DataGraph:
+    """Invalid embedding function: returns the node positions instead of a DataGraph."""
+    return nx.circular_layout(graph, scale=radius)  # Not a DataGraph
 
 
 embedder = GraphToGraphEmbedder(my_wrong_embedding_function, MyEmbedderConfig())
@@ -2886,7 +2891,7 @@ except TypeError as error:
 ```
 
 ```
-Expected embedding result to be of type DataGraph, algorithm returned <class 'float'> instead.
+Expected embedding result to be of type DataGraph, algorithm returned <class 'dict'> instead.
 ```
 
 # Emulating device noise
@@ -3028,8 +3033,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 998, '10': 2})
-Noisy: Counter({'00': 48813, '01': 8946, '10': 6005, '11': 236})
+Ideal: Counter({'00': 1000})
+Noisy: Counter({'00': 43071, '01': 10969, '10': 9802, '11': 158})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3993,7 +3998,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 80.10%
+P(0110) = 79.70%
 ```
 
 png
@@ -4231,7 +4236,7 @@ print(counter)
 ```
 
 ```
-Counter({'01011': 169, '00111': 164, '01010': 90, '00110': 88, '00101': 78, '10000': 75, '01001': 75, '10001': 62, '10010': 55, '01000': 36, '00011': 33, '00100': 27, '10011': 27, '00001': 10, '00010': 9, '01100': 1, '01111': 1})
+Counter({'01011': 163, '00111': 156, '10000': 92, '01010': 92, '00101': 89, '00110': 86, '01001': 74, '10001': 48, '10010': 48, '00100': 36, '01000': 36, '00011': 35, '10011': 25, '00001': 12, '00010': 8})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

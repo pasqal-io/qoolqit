@@ -2363,13 +2363,13 @@ All execution methods (<code>LocalEmulator.run()</code>, <code>RemoteEmulator.ru
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">final_bitstrings</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">final_bitstrings</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">final_bitstrings</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">Counter</span><span class="p">({</span><span class="s1">'111'</span><span class="p">:</span> <span class="mi">803</span><span class="p">,</span>
-         <span class="s1">'011'</span><span class="p">:</span> <span class="mi">66</span><span class="p">,</span>
-         <span class="s1">'110'</span><span class="p">:</span> <span class="mi">63</span><span class="p">,</span>
-         <span class="s1">'101'</span><span class="p">:</span> <span class="mi">53</span><span class="p">,</span>
-         <span class="s1">'010'</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span>
-         <span class="s1">'001'</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
-         <span class="s1">'100'</span><span class="p">:</span> <span class="mi">4</span><span class="p">})</span>
+<div class="highlight"><pre><span></span><code><span class="n">Counter</span><span class="p">({</span><span class="s1">'111'</span><span class="p">:</span> <span class="mi">805</span><span class="p">,</span>
+         <span class="s1">'110'</span><span class="p">:</span> <span class="mi">71</span><span class="p">,</span>
+         <span class="s1">'101'</span><span class="p">:</span> <span class="mi">56</span><span class="p">,</span>
+         <span class="s1">'011'</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+         <span class="s1">'100'</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span>
+         <span class="s1">'010'</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
+         <span class="s1">'001'</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span>
 </code></pre></div>
 <h3 id="emulation-configuration">Emulation configuration</h3>
 <p>Here we discuss how to fully configure emulator backends to exploit all their possibilities.
@@ -2403,7 +2403,7 @@ Once instantiated, the configuration can then be passed to the emulator at insta
 
 
 
-<span class="p">[</span><span class="mf">0.9475515120093726</span><span class="p">,</span> <span class="mf">0.9475515120093726</span><span class="p">,</span> <span class="mf">0.9473211464793527</span><span class="p">]</span>
+<span class="p">[</span><span class="mf">0.9475514709504983</span><span class="p">,</span> <span class="mf">0.9475514709504983</span><span class="p">,</span> <span class="mf">0.9473211058528458</span><span class="p">]</span>
 </code></pre></div>
 <p>The key parameters of <code>EmulationConfig</code> are:</p>
 <table>
@@ -2527,6 +2527,8 @@ It is good practice to always check the status of the job before retrieving resu
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">runner</span><span class="o">/</span><span class="n">work</span><span class="o">/</span><span class="n">qoolqit</span><span class="o">/</span><span class="n">qoolqit</span><span class="o">/.</span><span class="n">venv</span><span class="o">/</span><span class="n">lib</span><span class="o">/</span><span class="n">python3</span><span class="mf">.14</span><span class="o">/</span><span class="n">site</span><span class="o">-</span><span class="n">packages</span><span class="o">/</span><span class="n">pasqal_cloud</span><span class="o">/</span><span class="n">pasqal_cloud_client</span><span class="o">.</span><span class="n">py</span><span class="p">:</span><span class="mi">915</span><span class="p">:</span> <span class="ne">UserWarning</span><span class="p">:</span> <span class="n">Not</span> <span class="n">logged</span> <span class="ow">in</span> <span class="n">to</span> <span class="n">fr</span><span class="p">,</span> <span class="n">run</span><span class="p">:</span> <span class="n">pasqal</span><span class="o">-</span><span class="n">cloud</span> <span class="n">auth</span> <span class="n">login</span> <span class="p">(</span><span class="n">add</span> <span class="o">--</span><span class="n">device</span> <span class="k">if</span> <span class="n">no</span> <span class="n">browser</span> <span class="ow">is</span> <span class="n">available</span><span class="p">)</span><span class="o">.</span> <span class="n">Returning</span> <span class="n">the</span> <span class="n">public</span> <span class="n">device</span> <span class="n">specs</span><span class="o">.</span>
   <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_client</span><span class="o">.</span><span class="n">get_device_specs_dict</span><span class="p">()</span>
+
+
 <span class="o">&lt;</span><span class="n">string</span><span class="o">&gt;</span><span class="p">:</span><span class="mi">26</span><span class="p">:</span> <span class="ne">DeprecationWarning</span><span class="p">:</span> <span class="n">Defining</span> <span class="n">the</span> <span class="n">number</span> <span class="n">of</span> <span class="n">emulation</span> <span class="n">trajectories</span> <span class="n">via</span> <span class="s1">'NoiseModel.runs'</span> <span class="ow">is</span> <span class="n">deprecated</span> <span class="n">since</span> <span class="n">pulser</span> <span class="n">v1</span><span class="mf">.7</span><span class="o">.</span> <span class="n">Please</span> <span class="n">favour</span> <span class="n">using</span> <span class="s1">'EmulationConfig.n_trajectories'</span> <span class="n">instead</span><span class="o">.</span>
 
 
