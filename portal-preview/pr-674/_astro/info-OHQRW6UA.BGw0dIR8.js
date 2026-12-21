@@ -1,1 +1,0 @@
-export{w as createInfoServices}from"./mermaid-parser.core.Bex1or3C.js";
