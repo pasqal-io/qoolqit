@@ -20,7 +20,9 @@ jobs:
     name: Run tests
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Ubuntu only for regular PRs. Pushes to main, tags, manual runs and
+        # automatic lock file maintenance PRs run on the full OS matrix.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && github.head_ref != 'renovate/lock-file-maintenance' && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
         python-version: ["3.11", "3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
