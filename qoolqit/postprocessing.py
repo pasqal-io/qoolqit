@@ -173,6 +173,7 @@ def bootstrap_error(
         )
         ```
     """
+    _check_seed(seed, rng, stacklevel=2)
     shots = sum(counts.values())
     if shots == 0:
         raise ValueError("counts cannot be empty")
@@ -180,7 +181,6 @@ def bootstrap_error(
         raise ValueError("n_resamples must be at least 2")
 
     probabilities = np.array(list(counts.values())) / shots
-    _check_seed(seed, rng, stacklevel=2)
     rng = np.random.default_rng(seed if rng is None else rng)
     resampled_observables = []
     for _ in range(n_resamples):

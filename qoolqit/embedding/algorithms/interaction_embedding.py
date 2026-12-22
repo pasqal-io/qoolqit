@@ -62,7 +62,24 @@ class InteractionEmbedderConfig(EmbedderConfig):
 
     def __post_init__(self) -> None:
         """Warn that `seed` is deprecated if it is set."""
-        _check_seed(self.seed, self.rng, stacklevel=3)
+        _check_seed(self.seed, self.rng, stacklevel=3)  # 3: through `__init__`
+
+    def dict(self) -> dict:
+        """Returns the arguments of `interaction_embedding`, passing `seed` as `rng`.
+
+        Raises:
+            TypeError: if both `seed` and `rng` are set.
+        """
+        # `seed` may be set after construction. The warning then points to the embedder,
+        # inside `qoolqit`, so Python hides it by default (pytest and `-W default` show it).
+        # TODO: on Python >= 3.12, pass `skip_file_prefixes` to `warnings.warn` instead
+        # of `stacklevel`, so that the warning points to the user's code.
+        _check_seed(self.seed, self.rng, stacklevel=2)
+        params = super().dict()
+        seed = params.pop("seed")
+        if seed is not None:
+            params["rng"] = seed  # `rng` gives the same results
+        return params
 
 
 def interaction_embedding(
@@ -71,7 +88,7 @@ def interaction_embedding(
     x0: np.ndarray | None,
     maxiter: int,
     tol: float,
-    seed: int | None = None,
+    *,
     rng: np.random.Generator | int | None = None,
 ) -> DataGraph:
     """Embed a matrix into the interaction term of the Rydberg analog model.
@@ -86,8 +103,6 @@ def interaction_embedding(
             If None, positions are drawn uniformly in [0, 1) by `rng`.
         maxiter: maximum number of optimizer iterations.
         tol: tolerance for termination.
-        seed: deprecated, use `rng` instead, which gives the same results. Ignored if
-            `rng` is set.
         rng: random generator that draws the initial positions, ignored if `x0` is set.
             When None, a new [`numpy.random.Generator`][numpy.random.Generator] is
             created using entropy from the operating system. Types other than
@@ -97,9 +112,6 @@ def interaction_embedding(
 
     Returns:
         DataGraph: graph with node coordinates centered on their median.
-
-    Raises:
-        TypeError: if both `seed` and `rng` are set.
     """
     matrix = np.asarray(matrix, dtype=np.float64)
 
@@ -111,9 +123,8 @@ def interaction_embedding(
         interactions = 1.0 / (squared_dist * squared_dist * squared_dist)
         return np.linalg.norm(matrix - interactions)
 
-    _check_seed(seed, rng, stacklevel=2)
     if x0 is None:
-        x0 = np.random.default_rng(seed if rng is None else rng).random(len(matrix) * 2)
+        x0 = np.random.default_rng(rng).random(len(matrix) * 2)
 
     x0 = np.asarray(x0, dtype=float).flatten()
 

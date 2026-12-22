@@ -5,6 +5,7 @@ import inspect
 import pkgutil
 import random
 import warnings
+from collections.abc import Callable
 
 import networkx as nx
 import numpy as np
@@ -17,7 +18,6 @@ from qoolqit.embedding import (
     SpringLayoutConfig,
     SpringLayoutEmbedder,
 )
-from qoolqit.embedding.algorithms import spring_layout_embedding
 from qoolqit.graphs import DataGraph
 from qoolqit.postprocessing import bootstrap_error, occupation_from_bitstrings
 from qoolqit.waveforms import (
@@ -143,14 +143,13 @@ def test_spring_layout_without_seed_draws_from_numpy_global_random_state() -> No
 
 
 @pytest.mark.usefixtures("restore_global_random_states")
-def test_spring_layout_embedding_accepts_an_explicit_seed_none() -> None:
+def test_spring_layout_config_accepts_an_explicit_seed_none() -> None:
     graph = DataGraph.random_er(6, 0.5, rng=1809858977)
     np.random.seed(2523840684)  # noqa: NPY002 (the global state under test)
     with warnings.catch_warnings():
         warnings.simplefilter("error")  # no DeprecationWarning for seed=None
-        embedded = spring_layout_embedding(
-            graph, iterations=10, threshold=1e-4, seed=None
-        ).coords_array
+        config = SpringLayoutConfig(iterations=10, threshold=1e-4, seed=None)
+        embedded = SpringLayoutEmbedder(config).embed(graph).coords_array
     np.random.seed(2523840684)  # noqa: NPY002 (the global state under test)
     positions = nx.spring_layout(graph, k=1, scale=None, iterations=10, threshold=1e-4)
     legacy = np.array(list(positions.values()))
@@ -192,15 +191,59 @@ def test_seed_set_on_a_config_after_construction_is_used() -> None:
     with_rng = InteractionEmbedder(config).embed(target).coords_array
     np.testing.assert_array_equal(with_seed, with_rng, strict=True)
 
+@pytest.mark.parametrize(
+    "call",
+    [
+        pytest.param(lambda: DataGraph.random_er(6, 0.5, seed=1697061322), id="random_er"),
+        pytest.param(lambda: DataGraph.random_er(6, 0.5, 1697061322), id="random_er_positional"),
+        pytest.param(lambda: DataGraph.random_er(6, 0.5, seed=0), id="random_er_zero"),
+        pytest.param(
+            lambda: bootstrap_error(
+                {"01": 3, "10": 2}, occupation_from_bitstrings, seed=1697061322
+            ),
+            id="bootstrap_error",
+        ),
+        pytest.param(lambda: InteractionEmbedderConfig(seed=1697061322), id="interaction_config"),
+        pytest.param(lambda: SpringLayoutConfig(seed=1697061322), id="spring_config"),
+    ],
+)
+def test_seed_deprecation_warning_points_to_the_caller(call: Callable[[], object]) -> None:
+    # Python only shows a DeprecationWarning by default when it points to `__main__`.
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated") as record:
+        call()
+    assert {warning.filename for warning in record} == {__file__}
+
+
+def test_seed_set_on_a_config_with_rng_is_rejected_when_embedding() -> None:
+    config = SpringLayoutConfig(rng=1697061322)
+    config.seed = 2178679261
+    graph = DataGraph.random_er(6, 0.5, rng=4200345668)
+
+    with pytest.raises(TypeError, match="`seed` and `rng` cannot both be set"):
+        SpringLayoutEmbedder(config).embed(graph)
+
+
+def test_bootstrap_error_seed_and_rng_are_checked_before_the_counts() -> None:
+    with pytest.raises(TypeError, match="`seed` and `rng` cannot both be set"):
+        bootstrap_error({}, occupation_from_bitstrings, seed=2178679261, rng=1697061322)
+
+
+def test_bootstrap_error_generator_as_seed_is_deprecated_and_still_used() -> None:
+    counts = {"01": 30, "10": 20, "11": 5}
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        with_seed = bootstrap_error(
+            counts, occupation_from_bitstrings, seed=np.random.default_rng(2178679261)
+        )
+    with_rng = bootstrap_error(counts, occupation_from_bitstrings, rng=2178679261)
+    np.testing.assert_array_equal(with_seed, with_rng, strict=True)
+
 
 # The only callables of `qoolqit` with a `seed` parameter, deprecated in favor of `rng`.
 # Remove them in v2, along with `qoolqit._rng`.
 ALLOWED_SEED_USERS = {
     "qoolqit._rng._check_seed",
     "qoolqit.embedding.algorithms.interaction_embedding.InteractionEmbedderConfig",
-    "qoolqit.embedding.algorithms.interaction_embedding.interaction_embedding",
     "qoolqit.embedding.algorithms.spring_layout_embedding.SpringLayoutConfig",
-    "qoolqit.embedding.algorithms.spring_layout_embedding.spring_layout_embedding",
     "qoolqit.graphs.data_graph.DataGraph.random_er",
     "qoolqit.postprocessing.bootstrap_error",
 }
@@ -224,7 +267,8 @@ def _seed_users() -> set[str]:
                 except (TypeError, ValueError):  # not callable, or no signature
                     continue
                 if "seed" in parameters:
-                    found.add(f"{module.__name__}.{member.__qualname__}")
+                    name = getattr(member, "__qualname__", repr(member))
+                    found.add(f"{module.__name__}.{name}")
     return found
 
 

@@ -583,3 +583,17 @@ def test_from_pyg_to_pyg_roundtrip_custom_weights_attr() -> None:
     )
     assert hasattr(roundtrip_data, "my_edge_w")
     assert roundtrip_data.my_edge_w.shape[0] == edge_index.shape[1]
+
+
+def test_datagraph_random_er_reproducible_with_rng() -> None:
+    seed = 3849513773
+    from_int = DataGraph.random_er(10, 0.5, rng=seed).to_matrix()
+    from_generator = DataGraph.random_er(10, 0.5, rng=np.random.default_rng(seed)).to_matrix()
+    np.testing.assert_array_equal(from_int, from_generator, strict=True)
+
+
+def test_datagraph_random_er_advances_the_generator() -> None:
+    rng = np.random.default_rng(1741135165)
+    first = DataGraph.random_er(10, 0.5, rng=rng).to_matrix()
+    second = DataGraph.random_er(10, 0.5, rng=rng).to_matrix()
+    assert not np.array_equal(first, second)

@@ -29,7 +29,8 @@ def _check_seed(
     if rng is not None:
         raise TypeError("`seed` and `rng` cannot both be set: pass `rng` only.")
     warnings.warn(
-        "`seed` is deprecated and will be removed in v2. Use `rng` instead.",
+        "`seed` is deprecated and will be removed in v2. Use `rng` instead, which can give"
+        " different results for the same integer: see the docstring.",
         DeprecationWarning,
         stacklevel=stacklevel + 1,
     )

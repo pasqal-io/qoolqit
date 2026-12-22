@@ -45,7 +45,7 @@ def test_interaction_embedding_converges_from_nearby_start(coords: list[list[flo
     np.testing.assert_allclose(graph.interaction_matrix(), target, rtol=1e-6)
 
 
-def test_interaction_embedding_x0_takes_precedence_over_seed() -> None:
+def test_interaction_embedding_x0_takes_precedence_over_rng() -> None:
     rng = np.random.default_rng(seed=1937604089)
     matrix = rng.random((4, 4))
     matrix = matrix + matrix.T
@@ -56,7 +56,7 @@ def test_interaction_embedding_x0_takes_precedence_over_seed() -> None:
     coords_1 = InteractionEmbedder(config_1).embed(matrix).coords_array
     coords_2 = InteractionEmbedder(config_2).embed(matrix).coords_array
 
-    # same result since seeds in config are ignored when x0 is provided in config
+    # same result since `rng` is ignored when x0 is provided in config
     np.testing.assert_allclose(coords_1, coords_2, atol=1e-6)
 
 
