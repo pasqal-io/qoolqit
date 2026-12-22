@@ -135,6 +135,22 @@ coords: dict
 
 Return a dictionary of node coordinates.
 
+#### coords\_array
+
+```
+coords_array: NDArray[float64]
+```
+
+Return the node coordinates as an array.
+
+Node ordering follows `self.nodes` insertion order.
+
+Returns:
+
+- `NDArray[float64]` –
+
+  N x 2 array of dtype float64, where N is the number of nodes.
+
 #### edge\_weights
 
 ```
@@ -544,6 +560,22 @@ coords: dict
 ```
 
 Return a dictionary of node coordinates.
+
+#### coords\_array
+
+```
+coords_array: NDArray[float64]
+```
+
+Return the node coordinates as an array.
+
+Node ordering follows `self.nodes` insertion order.
+
+Returns:
+
+- `NDArray[float64]` –
+
+  N x 2 array of dtype float64, where N is the number of nodes.
 
 #### edge\_weights
 
