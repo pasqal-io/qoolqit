@@ -130,8 +130,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - graph
     - radius
+    - graph
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
