@@ -335,6 +335,19 @@ class BaseGraph(nx.Graph):
             coords_dict = coords
         nx.set_node_attributes(self, coords_dict, "pos")
 
+    @property
+    def coords_array(self) -> npt.NDArray[np.float64]:
+        """Return the node coordinates as an array.
+
+        Node ordering follows `self.nodes` insertion order.
+
+        Returns:
+            N x 2 array of dtype float64, where N is the number of nodes.
+        """
+        if not self.has_coords:
+            raise ValueError("Trying to get the coordinates of a graph without coordinates.")
+        return np.array(list(self.coords.values()), dtype=np.float64)
+
     def distances(self, edge_list: Collection | None = None) -> dict:
         """Returns a dictionary of distances for a given set of edges.
 
