@@ -112,6 +112,19 @@ def test_node_coords_update() -> None:
     assert graph.coords == {0: (0.9, 1.0), 1: (0.5, 0.6), 2: (0.7, 0.8)}
 
 
+def test_coords_array_follows_node_insertion_order() -> None:
+    graph = BaseGraph.from_nodes(["b", "c", "a"])
+    graph.coords = {"a": (0.5, 0.6), "b": (0.1, 0.2), "c": (0.3, 0.4)}
+    expected = np.array([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]])
+    np.testing.assert_array_equal(graph.coords_array, expected, strict=True)
+
+
+def test_coords_array_without_coords() -> None:
+    graph = BaseGraph.from_nodes([0, 1, 2])
+    with pytest.raises(ValueError, match="graph without coordinates"):
+        _ = graph.coords_array
+
+
 def test_node_weights_update_missing_node() -> None:
     graph = BaseGraph.from_nodes([0, 1, 2])
     with pytest.raises(
