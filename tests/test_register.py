@@ -126,6 +126,7 @@ def test_from_coordinates_wrong_type() -> None:
         Register.from_coordinates({"a": (0.0, 0.0)})  # type: ignore [arg-type]
 
 
+@pytest.mark.usefixtures("restore_global_random_states")
 @pytest.mark.parametrize("n_qubits", [3, 4, 10])
 def test_register_from_coordinates(n_qubits: int) -> None:
     random.seed(0)  # Ensure reproducibility

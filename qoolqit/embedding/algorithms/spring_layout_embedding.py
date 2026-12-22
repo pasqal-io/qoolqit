@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import networkx as nx
 import numpy as np
 
+from qoolqit._rng import _check_seed
 from qoolqit.graphs import DataGraph
 
 from ..base_embedder import EmbedderConfig
@@ -14,18 +15,40 @@ from ..base_embedder import EmbedderConfig
 
 @dataclass
 class SpringLayoutConfig(EmbedderConfig):
-    """Configuration parameters for the spring-layout embedding."""
+    """Configuration parameters for the spring-layout embedding.
+
+    Attributes:
+        iterations: maximum number of iterations to take.
+        threshold: threshold for relative error in node position changes.
+        seed: deprecated, use `rng` instead. Passed as is to networkx: an integer
+            seeds a legacy `numpy.random.RandomState`, and None draws from NumPy's
+            global random state. For the same integer, `rng` gives different positions.
+        rng: random generator that draws the initial positions. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+            `Generator`. When both `seed` and `rng` are None, the positions are drawn
+            from NumPy's global random state, until v2, where a new `Generator` will be
+            created using entropy from the operating system. The embedder passes a copy
+            of the config, so a `Generator` does not advance: embedding twice with the
+            same config gives the same result.
+    """
 
     iterations: int = 100
     threshold: float = 1e-4
     seed: int | None = None
+    rng: np.random.Generator | int | None = None
+
+    def __post_init__(self) -> None:
+        """Warn that `seed` is deprecated if it is set."""
+        _check_seed(self.seed, self.rng, stacklevel=3)
 
 
 def spring_layout_embedding(
     graph: DataGraph,
     iterations: int,
     threshold: float,
-    seed: int | None,
+    seed: int | None = None,
+    rng: np.random.Generator | int | None = None,
 ) -> DataGraph:
     """Force-directed embedding, wrapping `nx.spring_layout`.
 
@@ -46,11 +69,22 @@ def spring_layout_embedding(
         iterations: maximum number of iterations to take.
         threshold: Threshold for relative error in node position changes.
             The iteration stops if force-displacement is below this threshold.
-        seed: random seed for reproducibility.
+        seed: deprecated, use `rng` instead. Passed as is to networkx, ignored if `rng`
+            is set.
+        rng: random generator that draws the initial positions. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+            `Generator`. When both `seed` and `rng` are None, the positions are drawn
+            from NumPy's global random state, until v2.
 
     Returns:
         DataGraph: graph with the node coordinates set according to the spring-layout embedding.
+
+    Raises:
+        TypeError: if both `seed` and `rng` are set.
     """
+    _check_seed(seed, rng, stacklevel=2)
+
     # Create a copy of the input graph to avoid modifying weights in-place
     graph_for_layout = graph.copy()
     # Modify edge weights to embed into wᵢⱼ=1/rᵢⱼ^6
@@ -58,9 +92,20 @@ def spring_layout_embedding(
         if weight is not None:
             graph_for_layout.edges[u, v]["weight"] = np.sqrt(weight)
 
+    # nx.spring_layout calls the legacy `RandomState` API, which a `Generator` lacks:
+    # wrap its bit generator, so that drawing advances the `Generator`.
+    random_state = (
+        seed if rng is None else np.random.RandomState(np.random.default_rng(rng).bit_generator)
+    )
+
     # Generate the positions using spring_layout with the modified edge weights
     positions = nx.spring_layout(
-        graph_for_layout, k=1, scale=None, iterations=iterations, threshold=threshold, seed=seed
+        graph_for_layout,
+        k=1,
+        scale=None,
+        iterations=iterations,
+        threshold=threshold,
+        seed=random_state,
     )
 
     # Create a new graph with the same nodes and edges as the original

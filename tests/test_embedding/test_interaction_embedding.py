@@ -24,7 +24,7 @@ def test_interaction_embedder_default_config() -> None:
 def test_interaction_embedding_recovers_interactions(coords: list[list[float]]) -> None:
     # Three nodes: from four on, Nelder-Mead often stops in a local minimum.
     target = DataGraph.from_coordinates(coords).interaction_matrix()
-    embedder = InteractionEmbedder(InteractionEmbedderConfig(seed=1668045428))
+    embedder = InteractionEmbedder(InteractionEmbedderConfig(rng=1668045428))
     graph = embedder.embed(target)
     np.testing.assert_allclose(graph.interaction_matrix(), target, rtol=1e-6)
 
@@ -51,10 +51,10 @@ def test_interaction_embedding_x0_takes_precedence_over_seed() -> None:
     matrix = matrix + matrix.T
     x0 = rng.random((4, 2))
 
-    config_1 = InteractionEmbedderConfig(x0=x0, seed=1668045428)
-    config_2 = InteractionEmbedderConfig(x0=x0, seed=3929213679)
-    coords_1 = np.array(list(InteractionEmbedder(config_1).embed(matrix).coords.values()))
-    coords_2 = np.array(list(InteractionEmbedder(config_2).embed(matrix).coords.values()))
+    config_1 = InteractionEmbedderConfig(x0=x0, rng=1668045428)
+    config_2 = InteractionEmbedderConfig(x0=x0, rng=3929213679)
+    coords_1 = InteractionEmbedder(config_1).embed(matrix).coords_array
+    coords_2 = InteractionEmbedder(config_2).embed(matrix).coords_array
 
     # same result since seeds in config are ignored when x0 is provided in config
     np.testing.assert_allclose(coords_1, coords_2, atol=1e-6)
@@ -70,7 +70,7 @@ def test_interaction_embedding_accepts_flat_x0() -> None:
 
 def test_interaction_embedding_same_seed_same_coords() -> None:
     matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
-    config = InteractionEmbedderConfig(seed=3083257284)
+    config = InteractionEmbedderConfig(rng=3083257284)
     embedder = InteractionEmbedder(config=config)
     graph_1 = embedder.embed(matrix)
     graph_2 = embedder.embed(matrix)
@@ -88,13 +88,13 @@ def test_interaction_embedding_passes_maxiter_to_minimize() -> None:
 
 def test_interaction_embedding_coords_centered_on_median() -> None:
     matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
-    embedder = InteractionEmbedder(InteractionEmbedderConfig(seed=3083257284))
-    coords = np.array(list(embedder.embed(matrix).coords.values()))
+    embedder = InteractionEmbedder(InteractionEmbedderConfig(rng=3083257284))
+    coords = embedder.embed(matrix).coords_array
     np.testing.assert_allclose(np.median(coords, axis=0), 0.0, atol=1e-12)
 
 
 def test_interaction_embedding_int_matrix() -> None:
-    config = InteractionEmbedderConfig(seed=2643948799)
+    config = InteractionEmbedderConfig(rng=2643948799)
     embedder = InteractionEmbedder(config=config)
     graph = embedder.embed(np.array([[0, 2, 1], [2, 0, 3], [1, 3, 0]]))
     assert all(isinstance(x, float) for coord in graph.coords.values() for x in coord)

@@ -9,6 +9,7 @@ import numpy.typing as npt
 from scipy.optimize import minimize
 from scipy.spatial.distance import cdist
 
+from qoolqit._rng import _check_seed
 from qoolqit.embedding.base_embedder import EmbedderConfig
 from qoolqit.graphs import DataGraph
 
@@ -27,22 +28,13 @@ class InteractionEmbedderConfig(EmbedderConfig):
     config = InteractionEmbedderConfig(x0=x0)
     ```
 
-    Random initial positions with a fixed seed:
-
-    ```python
-    from qoolqit.embedding import InteractionEmbedderConfig
-
-    config = InteractionEmbedderConfig(seed=3083257284)
-    ```
-
-    Initial positions from an external seeded generator:
+    Random initial positions from a seeded generator:
 
     ```python
     import numpy as np
     from qoolqit.embedding import InteractionEmbedderConfig
 
-    rng = np.random.default_rng(seed=2754767221)
-    config = InteractionEmbedderConfig(x0=rng.random((5, 2)))
+    config = InteractionEmbedderConfig(rng=np.random.default_rng(3083257284))
     ```
 
     Attributes:
@@ -50,9 +42,15 @@ class InteractionEmbedderConfig(EmbedderConfig):
         maxiter: maximum number of optimizer iterations.
         tol: tolerance for termination.
         x0: initial node positions, of shape (N, 2) for an N x N matrix, or flattened to (2N,).
-            If None, positions are drawn uniformly in [0, 1), seeded by `seed`.
-        seed: seed for the random initial positions, ignored if `x0` is set.
-            If None, results differ between runs.
+            If None, positions are drawn uniformly in [0, 1) by `rng`.
+        seed: deprecated, use `rng` instead, which gives the same results.
+        rng: random generator that draws the initial positions, ignored if `x0` is set.
+            When None, a new [`numpy.random.Generator`][numpy.random.Generator] is
+            created using entropy from the operating system. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+            `Generator`. The embedder passes a copy of the config, so a `Generator`
+            does not advance: embedding twice with the same config gives the same result.
     """
 
     method: str = "Nelder-Mead"
@@ -60,6 +58,11 @@ class InteractionEmbedderConfig(EmbedderConfig):
     tol: float = 1e-8
     x0: np.ndarray | None = None
     seed: int | None = None
+    rng: np.random.Generator | int | None = None
+
+    def __post_init__(self) -> None:
+        """Warn that `seed` is deprecated if it is set."""
+        _check_seed(self.seed, self.rng, stacklevel=3)
 
 
 def interaction_embedding(
@@ -69,6 +72,7 @@ def interaction_embedding(
     maxiter: int,
     tol: float,
     seed: int | None = None,
+    rng: np.random.Generator | int | None = None,
 ) -> DataGraph:
     """Embed a matrix into the interaction term of the Rydberg analog model.
 
@@ -79,14 +83,23 @@ def interaction_embedding(
         matrix: symmetric N x N target matrix to embed.
         method: optimization method passed to `scipy.optimize.minimize`.
         x0: initial node positions, of shape (N, 2) or flattened to (2N,).
-            If None, positions are drawn uniformly in [0, 1), seeded by `seed`.
+            If None, positions are drawn uniformly in [0, 1) by `rng`.
         maxiter: maximum number of optimizer iterations.
         tol: tolerance for termination.
-        seed: seed for the random initial positions, ignored if `x0` is set.
-            If None, results differ between runs.
+        seed: deprecated, use `rng` instead, which gives the same results. Ignored if
+            `rng` is set.
+        rng: random generator that draws the initial positions, ignored if `x0` is set.
+            When None, a new [`numpy.random.Generator`][numpy.random.Generator] is
+            created using entropy from the operating system. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+            `Generator`.
 
     Returns:
         DataGraph: graph with node coordinates centered on their median.
+
+    Raises:
+        TypeError: if both `seed` and `rng` are set.
     """
     matrix = np.asarray(matrix, dtype=np.float64)
 
@@ -98,9 +111,9 @@ def interaction_embedding(
         interactions = 1.0 / (squared_dist * squared_dist * squared_dist)
         return np.linalg.norm(matrix - interactions)
 
+    _check_seed(seed, rng, stacklevel=2)
     if x0 is None:
-        rng = np.random.default_rng(seed)
-        x0 = rng.random(len(matrix) * 2)
+        x0 = np.random.default_rng(seed if rng is None else rng).random(len(matrix) * 2)
 
     x0 = np.asarray(x0, dtype=float).flatten()
 

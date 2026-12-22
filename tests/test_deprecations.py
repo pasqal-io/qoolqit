@@ -1,8 +1,25 @@
 from __future__ import annotations
 
+import importlib
+import inspect
+import pkgutil
+import random
+import warnings
+
+import networkx as nx
+import numpy as np
 import pytest
 
 import qoolqit
+from qoolqit.embedding import (
+    InteractionEmbedder,
+    InteractionEmbedderConfig,
+    SpringLayoutConfig,
+    SpringLayoutEmbedder,
+)
+from qoolqit.embedding.algorithms import spring_layout_embedding
+from qoolqit.graphs import DataGraph
+from qoolqit.postprocessing import bootstrap_error, occupation_from_bitstrings
 from qoolqit.waveforms import (
     BlackmanWaveform,
     ConstantWaveform,
@@ -28,3 +45,189 @@ def test_waveforms_deprecation_warning(deprecated_name: str, expected_type: type
     with pytest.warns(DeprecationWarning, match=f"{deprecated_name} is deprecated"):
         cls = getattr(qoolqit, deprecated_name)
     assert cls is expected_type
+
+
+def test_interaction_embedding_seed_is_deprecated_and_gives_the_same_result_as_rng() -> None:
+    target = DataGraph.from_coordinates([[0.0, 0.0], [1.0, 0.0], [0.3, 0.8]]).interaction_matrix()
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        config = InteractionEmbedderConfig(maxiter=50, seed=1443407942)
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        with_seed = InteractionEmbedder(config).embed(target).coords_array
+    config = InteractionEmbedderConfig(maxiter=50, rng=1443407942)
+    with_rng = InteractionEmbedder(config).embed(target).coords_array
+    np.testing.assert_array_equal(with_seed, with_rng, strict=True)
+
+
+def test_bootstrap_error_seed_is_deprecated_and_gives_the_same_result_as_rng() -> None:
+    counts = {"01": 30, "10": 20, "11": 5}
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        with_seed = bootstrap_error(counts, occupation_from_bitstrings, seed=1443407942)
+    with_rng = bootstrap_error(counts, occupation_from_bitstrings, rng=1443407942)
+    np.testing.assert_array_equal(with_seed, with_rng, strict=True)
+
+
+# networkx seeds a `random.Random` with the integer, which accepts negative integers.
+@pytest.mark.parametrize("seed", [4018828468, -2065809644], ids=["positive", "negative"])
+def test_random_er_seed_is_deprecated_and_passed_as_is_to_networkx(seed: int) -> None:
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        with_seed = DataGraph.random_er(6, 0.5, seed=seed).to_matrix()
+    legacy = nx.to_numpy_array(nx.erdos_renyi_graph(6, 0.5, seed))
+    np.testing.assert_array_equal(with_seed, legacy, strict=True)
+
+
+def test_spring_layout_seed_is_deprecated_and_passed_as_is_to_networkx() -> None:
+    graph = DataGraph.random_er(6, 0.5, rng=1809858977)
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        config = SpringLayoutConfig(iterations=10, seed=3789045673)
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        with_seed = SpringLayoutEmbedder(config).embed(graph).coords_array
+    # The graph has no weights, so the embedding only wraps `nx.spring_layout`.
+    positions = nx.spring_layout(
+        graph, k=1, scale=None, iterations=10, threshold=1e-4, seed=3789045673
+    )
+    legacy = np.array(list(positions.values()))
+    np.testing.assert_array_equal(with_seed, legacy, strict=True)
+
+
+# Before `rng`, numpy already rejected negative seeds: networkx seeds a legacy
+# `RandomState` with the integer, and the others call `np.random.default_rng`.
+def test_interaction_embedding_negative_seed_is_still_rejected() -> None:
+    target = DataGraph.from_coordinates([[0.0, 0.0], [1.0, 0.0], [0.3, 0.8]]).interaction_matrix()
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        config = InteractionEmbedderConfig(maxiter=50, seed=-2741566349)
+    with (
+        pytest.warns(DeprecationWarning, match="`seed` is deprecated"),
+        pytest.raises(ValueError, match="non-negative"),
+    ):
+        InteractionEmbedder(config).embed(target)
+
+
+def test_spring_layout_negative_seed_is_still_rejected() -> None:
+    graph = DataGraph.random_er(6, 0.5, rng=1809858977)
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        config = SpringLayoutConfig(iterations=10, seed=-2741566349)
+    with (
+        pytest.warns(DeprecationWarning, match="`seed` is deprecated"),
+        pytest.raises(ValueError, match="between 0 and"),
+    ):
+        SpringLayoutEmbedder(config).embed(graph)
+
+
+def test_bootstrap_error_negative_seed_is_still_rejected() -> None:
+    with (
+        pytest.warns(DeprecationWarning, match="`seed` is deprecated"),
+        pytest.raises(ValueError, match="non-negative"),
+    ):
+        bootstrap_error({"01": 30, "10": 20, "11": 5}, occupation_from_bitstrings, seed=-2741566349)
+
+
+@pytest.mark.usefixtures("restore_global_random_states")
+def test_random_er_without_seed_draws_from_python_global_random_state() -> None:
+    random.seed(1274115523)
+    matrix = DataGraph.random_er(6, 0.5).to_matrix()
+    random.seed(1274115523)
+    legacy = nx.to_numpy_array(nx.erdos_renyi_graph(6, 0.5))
+    np.testing.assert_array_equal(matrix, legacy, strict=True)
+
+
+@pytest.mark.usefixtures("restore_global_random_states")
+def test_spring_layout_without_seed_draws_from_numpy_global_random_state() -> None:
+    graph = DataGraph.random_er(6, 0.5, rng=1809858977)
+    np.random.seed(3567890582)  # noqa: NPY002 (the global state under test)
+    embedded = SpringLayoutEmbedder(SpringLayoutConfig(iterations=10)).embed(graph).coords_array
+    np.random.seed(3567890582)  # noqa: NPY002 (the global state under test)
+    # The graph has no weights, so the embedding only wraps `nx.spring_layout`.
+    positions = nx.spring_layout(graph, k=1, scale=None, iterations=10, threshold=1e-4)
+    legacy = np.array(list(positions.values()))
+    np.testing.assert_array_equal(embedded, legacy, strict=True)
+
+
+@pytest.mark.usefixtures("restore_global_random_states")
+def test_spring_layout_embedding_accepts_an_explicit_seed_none() -> None:
+    graph = DataGraph.random_er(6, 0.5, rng=1809858977)
+    np.random.seed(2523840684)  # noqa: NPY002 (the global state under test)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # no DeprecationWarning for seed=None
+        embedded = spring_layout_embedding(
+            graph, iterations=10, threshold=1e-4, seed=None
+        ).coords_array
+    np.random.seed(2523840684)  # noqa: NPY002 (the global state under test)
+    positions = nx.spring_layout(graph, k=1, scale=None, iterations=10, threshold=1e-4)
+    legacy = np.array(list(positions.values()))
+    np.testing.assert_array_equal(embedded, legacy, strict=True)
+
+
+def test_random_er_seed_and_rng_cannot_both_be_set() -> None:
+    with pytest.raises(TypeError, match="`seed` and `rng` cannot both be set"):
+        DataGraph.random_er(6, 0.5, seed=3950963651, rng=770218663)
+
+
+def test_interaction_embedding_config_seed_and_rng_cannot_both_be_set() -> None:
+    with pytest.raises(TypeError, match="`seed` and `rng` cannot both be set"):
+        InteractionEmbedderConfig(seed=3950963651, rng=770218663)
+
+
+def test_spring_layout_config_seed_and_rng_cannot_both_be_set() -> None:
+    with pytest.raises(TypeError, match="`seed` and `rng` cannot both be set"):
+        SpringLayoutConfig(seed=3950963651, rng=770218663)
+
+
+def test_bootstrap_error_seed_and_rng_cannot_both_be_set() -> None:
+    with pytest.raises(TypeError, match="`seed` and `rng` cannot both be set"):
+        bootstrap_error(
+            {"01": 30, "10": 20, "11": 5},
+            occupation_from_bitstrings,
+            seed=3950963651,
+            rng=770218663,
+        )
+
+
+def test_seed_set_on_a_config_after_construction_is_used() -> None:
+    target = DataGraph.from_coordinates([[0.0, 0.0], [1.0, 0.0], [0.3, 0.8]]).interaction_matrix()
+    config = InteractionEmbedderConfig(maxiter=50)
+    config.seed = 38709824
+    with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
+        with_seed = InteractionEmbedder(config).embed(target).coords_array
+    config = InteractionEmbedderConfig(maxiter=50, rng=38709824)
+    with_rng = InteractionEmbedder(config).embed(target).coords_array
+    np.testing.assert_array_equal(with_seed, with_rng, strict=True)
+
+
+# The only callables of `qoolqit` with a `seed` parameter, deprecated in favor of `rng`.
+# Remove them in v2, along with `qoolqit._rng`.
+ALLOWED_SEED_USERS = {
+    "qoolqit._rng._check_seed",
+    "qoolqit.embedding.algorithms.interaction_embedding.InteractionEmbedderConfig",
+    "qoolqit.embedding.algorithms.interaction_embedding.interaction_embedding",
+    "qoolqit.embedding.algorithms.spring_layout_embedding.SpringLayoutConfig",
+    "qoolqit.embedding.algorithms.spring_layout_embedding.spring_layout_embedding",
+    "qoolqit.graphs.data_graph.DataGraph.random_er",
+    "qoolqit.postprocessing.bootstrap_error",
+}
+
+
+def _seed_users() -> set[str]:
+    """Qualified names of the functions, methods and classes of `qoolqit` taking `seed`."""
+    found = set()
+    for info in pkgutil.walk_packages(qoolqit.__path__, "qoolqit."):
+        module = importlib.import_module(info.name)
+        for obj in vars(module).values():
+            if not callable(obj) or getattr(obj, "__module__", None) != module.__name__:
+                continue
+            members = [obj]
+            if inspect.isclass(obj):
+                # The class signature already covers `__init__`.
+                members += [getattr(obj, name) for name in vars(obj) if name != "__init__"]
+            for member in members:
+                try:
+                    parameters = inspect.signature(member).parameters
+                except (TypeError, ValueError):  # not callable, or no signature
+                    continue
+                if "seed" in parameters:
+                    found.add(f"{module.__name__}.{member.__qualname__}")
+    return found
+
+
+def test_no_new_seed_parameter() -> None:
+    # New code takes `rng`, following SPEC 7: see `qoolqit._rng`.
+    assert _seed_users() == ALLOWED_SEED_USERS
