@@ -748,14 +748,16 @@ InteractionEmbedder(
 
 A matrix to graph embedder using the interaction embedding algorithm.
 
-Starting positions are random unless `x0` is set in the config. For reproducible results, set `seed` to an integer:
+Starting positions are random unless `x0` is set in the config. For reproducible results, set `rng` to a seeded generator:
 
 ```
 import numpy as np
 from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
 
 matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
-embedder = InteractionEmbedder(InteractionEmbedderConfig(seed=3083257284))
+embedder = InteractionEmbedder(
+    InteractionEmbedderConfig(rng=np.random.default_rng(3256389021))
+)
 graph = embedder.embed(matrix)
 ```
 
@@ -889,6 +891,7 @@ InteractionEmbedderConfig(
     tol: float = 1e-08,
     x0: ndarray | None = None,
     seed: int | None = None,
+    rng: Generator | int | None = None,
 )
 ```
 
@@ -904,22 +907,13 @@ x0 = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
 config = InteractionEmbedderConfig(x0=x0)
 ```
 
-Random initial positions with a fixed seed:
-
-```
-from qoolqit.embedding import InteractionEmbedderConfig
-
-config = InteractionEmbedderConfig(seed=3083257284)
-```
-
-Initial positions from an external seeded generator:
+Random initial positions from a seeded generator:
 
 ```
 import numpy as np
 from qoolqit.embedding import InteractionEmbedderConfig
 
-rng = np.random.default_rng(seed=2754767221)
-config = InteractionEmbedderConfig(x0=rng.random((5, 2)))
+config = InteractionEmbedderConfig(rng=np.random.default_rng(3083257284))
 ```
 
 Attributes:
@@ -935,16 +929,30 @@ Attributes:
   tolerance for termination.
 - **`x0`** (`ndarray | None`) –
 
-  initial node positions, of shape (N, 2) for an N x N matrix, or flattened to (2N,). If None, positions are drawn uniformly in \[0, 1), seeded by `seed`.
+  initial node positions, of shape (N, 2) for an N x N matrix, or flattened to (2N,). If None, positions are drawn uniformly in \[0, 1) by `rng`.
 - **`seed`** (`int | None`) –
 
-  seed for the random initial positions, ignored if `x0` is set. If None, results differ between runs.
+  deprecated, use `rng` instead, which gives the same results.
+- **`rng`** (`Generator | int | None`) –
+
+  random generator that draws the initial positions, ignored if `x0` is set. When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`. The embedder passes a copy of the config, so a `Generator` does not advance: embedding twice with the same config gives the same result.
 
 Methods:
 
+- **`__post_init__`** –
+
+  Warn that `seed` is deprecated if it is set.
 - **`dict`** –
 
-  Returns the dataclass as a dictionary.
+  Returns the arguments of `interaction_embedding`, passing `seed` as `rng`.
+
+#### \_\_post\_init\_\_
+
+```
+__post_init__() -> None
+```
+
+Warn that `seed` is deprecated if it is set.
 
 #### dict
 
@@ -952,7 +960,13 @@ Methods:
 dict() -> dict
 ```
 
-Returns the dataclass as a dictionary.
+Returns the arguments of `interaction_embedding`, passing `seed` as `rng`.
+
+Raises:
+
+- `TypeError` –
+
+  if both `seed` and `rng` are set.
 
 ### MatrixToGraphEmbedder
 
@@ -1099,16 +1113,43 @@ SpringLayoutConfig(
     iterations: int = 100,
     threshold: float = 0.0001,
     seed: int | None = None,
+    rng: Generator | int | None = None,
 )
 ```
 
 Configuration parameters for the spring-layout embedding.
 
+Attributes:
+
+- **`iterations`** (`int`) –
+
+  maximum number of iterations to take.
+- **`threshold`** (`float`) –
+
+  threshold for relative error in node position changes.
+- **`seed`** (`int | None`) –
+
+  deprecated, use `rng` instead. Passed as is to networkx: an integer seeds a legacy `numpy.random.RandomState`, and None draws from NumPy's global random state. For the same integer, `rng` gives different positions.
+- **`rng`** (`Generator | int | None`) –
+
+  random generator that draws the initial positions. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`. When both `seed` and `rng` are None, the positions are drawn from NumPy's global random state, until v2, where a new `Generator` will be created using entropy from the operating system. The embedder passes a copy of the config, so a `Generator` does not advance: embedding twice with the same config gives the same result.
+
 Methods:
 
+- **`__post_init__`** –
+
+  Warn that `seed` is deprecated if it is set.
 - **`dict`** –
 
-  Returns the dataclass as a dictionary.
+  Returns the arguments of `spring_layout_embedding`, passing `seed` as `rng`.
+
+#### \_\_post\_init\_\_
+
+```
+__post_init__() -> None
+```
+
+Warn that `seed` is deprecated if it is set.
 
 #### dict
 
@@ -1116,7 +1157,13 @@ Methods:
 dict() -> dict
 ```
 
-Returns the dataclass as a dictionary.
+Returns the arguments of `spring_layout_embedding`, passing `seed` as `rng`.
+
+Raises:
+
+- `TypeError` –
+
+  if both `seed` and `rng` are set.
 
 ### SpringLayoutEmbedder
 

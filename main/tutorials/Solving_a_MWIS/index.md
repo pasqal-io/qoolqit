@@ -139,7 +139,7 @@ We pass it the matrix \\(Q\\) (the embedder only looks at the off-diagonal entri
 from qoolqit import Register
 from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
 
-config = InteractionEmbedderConfig(seed=1)
+config = InteractionEmbedderConfig(rng=1)
 embedder = InteractionEmbedder(config)
 embedded_graph = embedder.embed(Q)  # DataGraph with optimized coordinates
 embedded_graph.draw(node_color=node_color, node_size=node_size, font_weight="bold")
@@ -342,7 +342,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 79.30%
+P(0110) = 80.30%
 ```
 
 png

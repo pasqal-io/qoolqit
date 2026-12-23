@@ -25,6 +25,7 @@ bootstrap_error(
     *,
     n_resamples: int = 100,
     seed: int | Generator | None = None,
+    rng: Generator | int | None = None,
 ) -> NDArray[float64]
 ```
 
@@ -45,7 +46,10 @@ Parameters:
   number of resamplings.
 - **`seed`** (`int | Generator | None`, default: `None` ) –
 
-  seed or generator of the resamplings, to reproduce the result.
+  deprecated, use `rng` instead, which gives the same results.
+- **`rng`** (`Generator | int | None`, default: `None` ) –
+
+  random generator that draws the resamplings. When None, a new [`numpy.random.Generator`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator>) is created using entropy from the operating system. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`.
 
 Returns:
 
@@ -58,6 +62,9 @@ Raises:
 - `ValueError` –
 
   If `counts` is empty or `n_resamples` is below 2.
+- `TypeError` –
+
+  If both `seed` and `rng` are set.
 
 > [!NOTE]
 >
@@ -87,7 +94,9 @@ def connected_correlations(counts):
 
 counts = results.final_bitstrings
 value = connected_correlations(counts)
-error = bootstrap_error(counts, connected_correlations, seed=0)
+error = bootstrap_error(
+    counts, connected_correlations, rng=np.random.default_rng(2531035777)
+)
 ```
 
 ### correlation\_matrix\_from\_bitstrings

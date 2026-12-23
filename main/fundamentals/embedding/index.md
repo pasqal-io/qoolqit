@@ -62,7 +62,7 @@ print(embedder)
 ```
 InteractionEmbedder:
 | Algorithm: interaction_embedding
-| Config: InteractionEmbedderConfig(method='Nelder-Mead', maxiter=200000, tol=1e-08, x0=None, seed=None)
+| Config: InteractionEmbedderConfig(method='Nelder-Mead', maxiter=200000, tol=1e-08, x0=None, seed=None, rng=None)
 ```
 
 Checking the `info` on the embedder, we see a few parameters are available for customization through the `config`. There are parameters that get passed to `scipy.minimize`, and their description can be found in the [SciPy documentation](<https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html>).
@@ -83,11 +83,15 @@ Args:
     matrix: symmetric N x N target matrix to embed.
     method: optimization method passed to `scipy.optimize.minimize`.
     x0: initial node positions, of shape (N, 2) or flattened to (2N,).
-        If None, positions are drawn uniformly in [0, 1), seeded by `seed`.
+        If None, positions are drawn uniformly in [0, 1) by `rng`.
     maxiter: maximum number of optimizer iterations.
     tol: tolerance for termination.
-    seed: seed for the random initial positions, ignored if `x0` is set.
-        If None, results differ between runs.
+    rng: random generator that draws the initial positions, ignored if `x0` is set.
+        When None, a new [`numpy.random.Generator`][numpy.random.Generator] is
+        created using entropy from the operating system. Types other than
+        `numpy.random.Generator`, like an integer seed, are passed to
+        [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+        `Generator`.
 
 Returns:
     DataGraph: graph with node coordinates centered on their median.
@@ -104,12 +108,12 @@ print(A)
 ```
 
 ```
-[[0.63412878 0.60475793 0.92763944 1.49321529 0.33563148 0.89905378]
- [0.60475793 1.24076488 0.74112382 1.66589837 1.325869   1.5438599 ]
- [0.92763944 0.74112382 0.58065486 0.96489246 1.00066106 1.08491767]
- [1.49321529 1.66589837 0.96489246 1.71911126 1.24931502 0.4127917 ]
- [0.33563148 1.325869   1.00066106 1.24931502 1.70796249 1.17851801]
- [0.89905378 1.5438599  1.08491767 0.4127917  1.17851801 0.97216305]]
+[[1.05915848 1.2804907  1.34977149 1.21513629 1.20968339 1.34951543]
+ [1.2804907  1.22679373 1.52484933 0.93210078 0.14046259 0.77662244]
+ [1.34977149 1.52484933 1.5703136  1.9068931  0.55416547 0.91900597]
+ [1.21513629 0.93210078 1.9068931  0.63165737 1.24091089 1.32137958]
+ [1.20968339 0.14046259 0.55416547 1.24091089 0.09236892 1.26379802]
+ [1.34951543 0.77662244 0.91900597 1.32137958 1.26379802 0.27268862]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -120,7 +124,7 @@ import matplotlib.pyplot as plt
 from qoolqit import Register
 from qoolqit.embedding import InteractionEmbedderConfig
 
-config = InteractionEmbedderConfig(seed=1)
+config = InteractionEmbedderConfig(rng=1)
 embedder = InteractionEmbedder(config)
 embedded_graph = embedder.embed(A)
 register = Register.from_graph(embedded_graph)
@@ -146,8 +150,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0163', '0.0217', '0.0305', '0.0320', '0.0411', '0.0652', '0.4714', '0.6240', '0.9035', '1.0037', '1.1150', '1.1937', '1.2578', '1.5040', '1.5726']
-['0.3356', '0.4128', '0.6048', '0.7411', '0.8991', '0.9276', '0.9649', '1.0007', '1.0849', '1.1785', '1.2493', '1.3259', '1.4932', '1.5439', '1.6659']
+['0.0161', '0.0209', '0.0333', '0.0338', '0.0528', '0.0573', '0.5479', '0.7772', '0.9889', '1.2376', '1.2778', '1.2866', '1.3723', '1.4032', '1.5301']
+['0.1405', '0.5542', '0.7766', '0.9190', '0.9321', '1.2097', '1.2151', '1.2409', '1.2638', '1.2805', '1.3214', '1.3495', '1.3498', '1.5248', '1.9069']
 ```
 
 ### Spring-layout embedder
@@ -166,7 +170,7 @@ print(embedder)
 ```
 SpringLayoutEmbedder:
 | Algorithm: spring_layout_embedding
-| Config: SpringLayoutConfig(iterations=100, threshold=0.0001, seed=None)
+| Config: SpringLayoutConfig(iterations=100, threshold=0.0001, seed=None, rng=None)
 ```
 
 As you can see above it holds an algorithm and a config with a set of default parameters. For information on the algorithm and parameters, you can use the `embedder.info` property.
@@ -197,7 +201,13 @@ Args:
     iterations: maximum number of iterations to take.
     threshold: Threshold for relative error in node position changes.
         The iteration stops if force-displacement is below this threshold.
-    seed: random seed for reproducibility.
+    rng: random generator that draws the initial positions. A legacy
+        `numpy.random.RandomState` is passed as is to networkx, for the deprecated
+        `seed` of `SpringLayoutConfig`. Other types than `numpy.random.Generator`,
+        like an integer seed, are passed to
+        [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+        `Generator`. When None, the positions are drawn from NumPy's global random
+        state, until v2.
 
 Returns:
     DataGraph: graph with the node coordinates set according to the spring-layout embedding.
@@ -207,14 +217,14 @@ In this case, the embedder is a direct wrapper on top of `nx.spring_layout`, and
 
 ```
 embedder.config.iterations = 100
-embedder.config.seed = 1
+embedder.config.rng = 1
 print(embedder)
 ```
 
 ```
 SpringLayoutEmbedder:
 | Algorithm: spring_layout_embedding
-| Config: SpringLayoutConfig(iterations=100, threshold=0.0001, seed=1)
+| Config: SpringLayoutConfig(iterations=100, threshold=0.0001, seed=None, rng=1)
 ```
 
 Finally, we can run the embedder with the `embed` method.
@@ -222,7 +232,7 @@ Finally, we can run the embedder with the `embed` method.
 ```
 from qoolqit.graphs import DataGraph
 
-graph_1 = DataGraph.random_er(n=7, p=0.3, seed=3)
+graph_1 = DataGraph.random_er(n=7, p=0.3, rng=3)
 embedded_graph_1 = embedder.embed(graph_1)
 
 fig, axs = plt.subplots(1, 2)
@@ -245,7 +255,7 @@ True
 In this case, the embedding was successful and we obtained a unit-disk graph. For more densely connected graphs, the spring layout algorithm tends to struggle with finding a unit-disk graph embedding, if it even exists.
 
 ```
-graph_2 = DataGraph.random_er(n=7, p=0.8, seed=3)
+graph_2 = DataGraph.random_er(n=7, p=0.8, rng=5)
 embedded_graph_2 = embedder.embed(graph_2)
 
 fig, axs = plt.subplots(1, 2)
@@ -254,6 +264,14 @@ embedded_graph_2.draw(ax=axs[1])
 ```
 
 png
+
+```
+embedded_graph_2.is_ud_graph()
+```
+
+```
+False
+```
 
 While the algorithm converged and assigned positions to each node, the resulting embedded graph fails the unit-disk graph test.
 

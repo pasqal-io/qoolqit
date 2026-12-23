@@ -954,7 +954,11 @@ Parameters:
 
 ```
 random_er(
-    n: int, p: float, seed: int | None = None
+    n: int,
+    p: float,
+    seed: int | None = None,
+    *,
+    rng: Generator | int | None = None,
 ) -> DataGraph
 ```
 
@@ -970,7 +974,16 @@ Parameters:
   probability that any two nodes connect.
 - **`seed`** (`int | None`, default: `None` ) –
 
-  random seed.
+  deprecated, use `rng` instead. Passed as is to networkx: an integer seeds a `random.Random`, and None draws from Python's global random state. For the same integer, `rng` gives a different graph.
+- **`rng`** (`Generator | int | None`, default: `None` ) –
+
+  random generator that draws the edges. Types other than `numpy.random.Generator`, like an integer seed, are passed to [`numpy.random.default_rng`](<https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng>) to instantiate a `Generator`. When both `seed` and `rng` are None, the edges are drawn from Python's global random state, until v2, where a new `Generator` will be created using entropy from the operating system.
+
+Raises:
+
+- `TypeError` –
+
+  if both `seed` and `rng` are set.
 
 #### random\_ud
 

@@ -41,7 +41,7 @@ from qoolqit import Register
 from qoolqit.embedding import SpringLayoutEmbedder
 from qoolqit.graphs import DataGraph
 
-graph = DataGraph.random_er(n=5, p=0.3, seed=3)
+graph = DataGraph.random_er(n=5, p=0.3, rng=3)
 embedded_graph = SpringLayoutEmbedder().embed(graph)
 register = Register.from_graph(embedded_graph)
 register.draw()

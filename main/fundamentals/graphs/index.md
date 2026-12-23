@@ -271,7 +271,7 @@ Other generic constructors are also available which have no information on node 
 A random Erdős–Rényi graph of n nodes.
 
 ```
-graph = DataGraph.random_er(n=10, p=0.5, seed=1)
+graph = DataGraph.random_er(n=10, p=0.5, rng=1)
 graph.draw()
 ```
 

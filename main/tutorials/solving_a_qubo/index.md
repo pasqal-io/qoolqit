@@ -87,7 +87,7 @@ The `InteractionEmbedder` maps a **matrix** to a **graph with node coordinates**
 ```
 from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
 
-config = InteractionEmbedderConfig(seed=1)
+config = InteractionEmbedderConfig(rng=1)
 embedder = InteractionEmbedder(config)
 embedded_graph = embedder.embed(Q)
 ```
@@ -211,7 +211,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 170, '01011': 148, '01001': 96, '00101': 95, '00110': 90, '01010': 90, '10000': 83, '10010': 56, '10001': 40, '00100': 36, '00011': 35, '01000': 34, '00001': 11, '10011': 9, '00010': 7})
+Counter({'01011': 193, '00111': 159, '01010': 94, '00110': 92, '00101': 78, '01001': 74, '10000': 74, '01000': 60, '10010': 44, '10001': 35, '00100': 34, '00011': 33, '10011': 15, '00001': 8, '00010': 7})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

@@ -2186,6 +2186,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#qoolqit.embedding.InteractionEmbedderConfig.__post_init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__post_init__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#qoolqit.embedding.InteractionEmbedderConfig.dict" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2306,6 +2317,17 @@
   
     <nav class="md-nav" aria-label="SpringLayoutConfig">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qoolqit.embedding.SpringLayoutConfig.__post_init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__post_init__
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#qoolqit.embedding.SpringLayoutConfig.dict" class="md-nav__link">
@@ -3466,6 +3488,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#qoolqit.embedding.InteractionEmbedderConfig.__post_init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__post_init__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#qoolqit.embedding.InteractionEmbedderConfig.dict" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3586,6 +3619,17 @@
   
     <nav class="md-nav" aria-label="SpringLayoutConfig">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qoolqit.embedding.SpringLayoutConfig.__post_init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__post_init__
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#qoolqit.embedding.SpringLayoutConfig.dict" class="md-nav__link">
@@ -4635,19 +4679,19 @@ seeded generator:</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>qoolqit/embedding/matrix_embedder.py</code></summary>
-                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-96"> 96</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-97"> 97</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-98"> 98</a></span>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-98"> 98</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-99"> 99</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-100">100</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-101">101</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-102">102</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade--source--__codelineno-0-96" name="qoolqit.embedding.Blade--source--__codelineno-0-96"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">BladeConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-97" name="qoolqit.embedding.Blade--source--__codelineno-0-97"></a><span class="w">    </span><span class="sd">"""Inits Blade.</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-98" name="qoolqit.embedding.Blade--source--__codelineno-0-98"></a>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-99" name="qoolqit.embedding.Blade--source--__codelineno-0-99"></a><span class="sd">    Args:</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-100" name="qoolqit.embedding.Blade--source--__codelineno-0-100"></a><span class="sd">        config (BladeConfig): configuration object for the BLaDE algorithm.</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-101" name="qoolqit.embedding.Blade--source--__codelineno-0-101"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.Blade--source--__codelineno-0-102" name="qoolqit.embedding.Blade--source--__codelineno-0-102"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">_blade</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span> <span class="ow">or</span> <span class="n">BladeConfig</span><span class="p">())</span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade--source--__codelineno-0-104">104</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade--source--__codelineno-0-98" name="qoolqit.embedding.Blade--source--__codelineno-0-98"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">BladeConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-99" name="qoolqit.embedding.Blade--source--__codelineno-0-99"></a><span class="w">    </span><span class="sd">"""Inits Blade.</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-100" name="qoolqit.embedding.Blade--source--__codelineno-0-100"></a>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-101" name="qoolqit.embedding.Blade--source--__codelineno-0-101"></a><span class="sd">    Args:</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-102" name="qoolqit.embedding.Blade--source--__codelineno-0-102"></a><span class="sd">        config (BladeConfig): configuration object for the BLaDE algorithm.</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-103" name="qoolqit.embedding.Blade--source--__codelineno-0-103"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.Blade--source--__codelineno-0-104" name="qoolqit.embedding.Blade--source--__codelineno-0-104"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">_blade</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span> <span class="ow">or</span> <span class="n">BladeConfig</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -4810,9 +4854,7 @@ seeded generator:</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>qoolqit/embedding/matrix_embedder.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-119">119</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-120">120</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-121">121</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-121">121</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-122">122</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-123">123</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-124">124</a></span>
@@ -4820,17 +4862,19 @@ seeded generator:</p>
 <span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-126">126</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-127">127</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-128">128</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-129">129</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-119" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-119"></a><span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataGraph</span><span class="p">:</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-120" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-120"></a><span class="w">    </span><span class="sd">"""Return a DataGraph with coordinates that embeds the input matrix.</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-121" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-121"></a>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-122" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-122"></a><span class="sd">    Validates the input, runs the embedding algorithm, and validates the output.</span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.embed--source--__codelineno-0-131">131</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-121" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-121"></a><span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataGraph</span><span class="p">:</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-122" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-122"></a><span class="w">    </span><span class="sd">"""Return a DataGraph with coordinates that embeds the input matrix.</span>
 <a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-123" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-123"></a>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-124" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-124"></a><span class="sd">    Args:</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-125" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-125"></a><span class="sd">        data (np.ndarray): the matrix to embed into a DataGraph with coordinates.</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-126" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-126"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-127" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-127"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-128" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-128"></a>    <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dict</span><span class="p">())</span>
-<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-129" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-129"></a>    <span class="k">return</span> <span class="n">DataGraph</span><span class="o">.</span><span class="n">from_coordinates</span><span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-124" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-124"></a><span class="sd">    Validates the input, runs the embedding algorithm, and validates the output.</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-125" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-125"></a>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-126" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-126"></a><span class="sd">    Args:</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-127" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-127"></a><span class="sd">        data (np.ndarray): the matrix to embed into a DataGraph with coordinates.</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-128" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-128"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-129" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-129"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">validate_input</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-130" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-130"></a>    <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">dict</span><span class="p">())</span>
+<a id="qoolqit.embedding.Blade.embed--source--__codelineno-0-131" name="qoolqit.embedding.Blade.embed--source--__codelineno-0-131"></a>    <span class="k">return</span> <span class="n">DataGraph</span><span class="o">.</span><span class="n">from_coordinates</span><span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -4875,9 +4919,7 @@ seeded generator:</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>qoolqit/embedding/matrix_embedder.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-104">104</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-105">105</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106">106</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106">106</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107">107</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108">108</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109">109</a></span>
@@ -4888,20 +4930,22 @@ seeded generator:</p>
 <span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114">114</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115">115</a></span>
 <span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116">116</a></span>
-<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117">117</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-104" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-104"></a><span class="nd">@override</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-105" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-105"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106"></a><span class="w">    </span><span class="sd">"""Checks that the data is a square 2D numpy array, symmetric or triangular.</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107"></a>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108"></a><span class="sd">    Raises:</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109"></a><span class="sd">        TypeError: if `data` is not a numpy array.</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-110" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-110"></a><span class="sd">        ValueError: if `data` is not square 2D, or neither symmetric nor triangular.</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-111" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-111"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-112" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-112"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-113" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-113"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114"></a>            <span class="sa">f</span><span class="s2">"Data of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> not supported. </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> "</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115"></a>            <span class="s2">"requires data to be a symmetric or triangular matrix of type np.ndarray."</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116"></a>        <span class="p">)</span>
-<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117"></a>    <span class="n">_symmetric_interaction_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#qoolqit.embedding.Blade.validate_input--source--__codelineno-0-119">119</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-106"></a><span class="nd">@override</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-107"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-108"></a><span class="w">    </span><span class="sd">"""Checks that the data is a square 2D numpy array, symmetric or triangular.</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-109"></a>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-110" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-110"></a><span class="sd">    Raises:</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-111" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-111"></a><span class="sd">        TypeError: if `data` is not a numpy array.</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-112" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-112"></a><span class="sd">        ValueError: if `data` is not square 2D, or neither symmetric nor triangular.</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-113" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-113"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-114"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-115"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-116"></a>            <span class="sa">f</span><span class="s2">"Data of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> not supported. </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> "</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-117"></a>            <span class="s2">"requires data to be a symmetric or triangular matrix of type np.ndarray."</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-118" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-118"></a>        <span class="p">)</span>
+<a id="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-119" name="qoolqit.embedding.Blade.validate_input--source--__codelineno-0-119"></a>    <span class="n">_symmetric_interaction_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -5773,26 +5817,6 @@ radial distance and the minimum pairwise distance between atoms.</p>
   </span>
 
       </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.InteractionEmbedderConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;InteractionEmbedderConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.InteractionEmbedderConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.SpringLayoutConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SpringLayoutConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.SpringLayoutConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
   </ul>
 
       </li>
@@ -5938,26 +5962,6 @@ embedding function it configures.</p>
 
             <span class="doc doc-backlink-crumb last">
       <a href="./#qoolqit.embedding.EmbedderConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.InteractionEmbedderConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;InteractionEmbedderConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.InteractionEmbedderConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.SpringLayoutConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SpringLayoutConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.SpringLayoutConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
   </span>
 
       </li>
@@ -6562,13 +6566,15 @@ for that embedder, an error should be raised.</p>
 
         <p>A matrix to graph embedder using the interaction embedding algorithm.</p>
 <p>Starting positions are random unless <code>x0</code> is set in the config. For reproducible
-results, set <code>seed</code> to an integer:</p>
+results, set <code>rng</code> to a seeded generator:</p>
 <div class="highlight"><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-1" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-1" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-2" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-2" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.embedding</span><span class="w"> </span><span class="kn">import</span> <span class="n">InteractionEmbedder</span><span class="p">,</span> <span class="n">InteractionEmbedderConfig</span>
 <a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-3" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-3" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-3"></a>
 <a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-4" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-4" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-4"></a><span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
-<a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-5" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-5" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-5"></a><span class="n">embedder</span> <span class="o">=</span> <span class="n">InteractionEmbedder</span><span class="p">(</span><span class="n">InteractionEmbedderConfig</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">3083257284</span><span class="p">))</span>
-<a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-6" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-6" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-6"></a><span class="n">graph</span> <span class="o">=</span> <span class="n">embedder</span><span class="o">.</span><span class="n">embed</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
+<a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-5" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-5" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-5"></a><span class="n">embedder</span> <span class="o">=</span> <span class="n">InteractionEmbedder</span><span class="p">(</span>
+<a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-6" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-6" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-6"></a>    <span class="n">InteractionEmbedderConfig</span><span class="p">(</span><span class="n">rng</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3256389021</span><span class="p">))</span>
+<a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-7" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-7" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-7"></a><span class="p">)</span>
+<a id="qoolqit.embedding.InteractionEmbedder--__codelineno-0-8" name="qoolqit.embedding.InteractionEmbedder--__codelineno-0-8" href="#qoolqit.embedding.InteractionEmbedder--__codelineno-0-8"></a><span class="n">graph</span> <span class="o">=</span> <span class="n">embedder</span><span class="o">.</span><span class="n">embed</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -6684,19 +6690,19 @@ results, set <code>seed</code> to an integer:</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>qoolqit/embedding/matrix_embedder.py</code></summary>
-                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-70">70</a></span>
-<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-71">71</a></span>
-<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-72">72</a></span>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-72">72</a></span>
 <span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-73">73</a></span>
 <span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-74">74</a></span>
 <span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-75">75</a></span>
-<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-76">76</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-70" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-70"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">InteractionEmbedderConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-71" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-71"></a><span class="w">    </span><span class="sd">"""Inits InteractionEmbedder.</span>
-<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-72" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-72"></a>
-<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-73" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-73"></a><span class="sd">    Args:</span>
-<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-74" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-74"></a><span class="sd">        config: configuration for the interaction embedding. Defaults are used if None.</span>
-<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-75" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-75"></a><span class="sd">    """</span>
-<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-76" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-76"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">interaction_embedding</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span> <span class="ow">or</span> <span class="n">InteractionEmbedderConfig</span><span class="p">())</span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-78">78</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-72" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-72"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">InteractionEmbedderConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-73" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-73"></a><span class="w">    </span><span class="sd">"""Inits InteractionEmbedder.</span>
+<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-74" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-74"></a>
+<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-75" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-75"></a><span class="sd">    Args:</span>
+<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-76" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-76"></a><span class="sd">        config: configuration for the interaction embedding. Defaults are used if None.</span>
+<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-77" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-77"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-78" name="qoolqit.embedding.InteractionEmbedder--source--__codelineno-0-78"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">interaction_embedding</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span> <span class="ow">or</span> <span class="n">InteractionEmbedderConfig</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
                   </details>
 
@@ -7060,7 +7066,8 @@ for that embedder, an error should be raised.</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">tol</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">1e-08</span><span class="p">,</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">x0</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">seed</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">rng</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.random.Generator&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator">Generator</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -7075,17 +7082,11 @@ for that embedder, an error should be raised.</p>
 <a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-0-4" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-0-4" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-0-4"></a><span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
 <a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-0-5" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-0-5" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-0-5"></a><span class="n">config</span> <span class="o">=</span> <span class="n">InteractionEmbedderConfig</span><span class="p">(</span><span class="n">x0</span><span class="o">=</span><span class="n">x0</span><span class="p">)</span>
 </code></pre></div>
-<p>Random initial positions with a fixed seed:</p>
-<div class="highlight"><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-1" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-1" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.embedding</span><span class="w"> </span><span class="kn">import</span> <span class="n">InteractionEmbedderConfig</span>
-<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-2" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-2" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-2"></a>
-<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-3" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-3" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-3"></a><span class="n">config</span> <span class="o">=</span> <span class="n">InteractionEmbedderConfig</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">3083257284</span><span class="p">)</span>
-</code></pre></div>
-<p>Initial positions from an external seeded generator:</p>
-<div class="highlight"><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-1" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-1" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-2" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-2" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.embedding</span><span class="w"> </span><span class="kn">import</span> <span class="n">InteractionEmbedderConfig</span>
-<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-3" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-3" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-3"></a>
-<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-4" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-4" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-4"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">2754767221</span><span class="p">)</span>
-<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-5" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-5" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-2-5"></a><span class="n">config</span> <span class="o">=</span> <span class="n">InteractionEmbedderConfig</span><span class="p">(</span><span class="n">x0</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span>
+<p>Random initial positions from a seeded generator:</p>
+<div class="highlight"><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-1" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-1" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-2" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-2" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.embedding</span><span class="w"> </span><span class="kn">import</span> <span class="n">InteractionEmbedderConfig</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-3" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-3" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-3"></a>
+<a id="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-4" name="qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-4" href="#qoolqit.embedding.InteractionEmbedderConfig--__codelineno-1-4"></a><span class="n">config</span> <span class="o">=</span> <span class="n">InteractionEmbedderConfig</span><span class="p">(</span><span class="n">rng</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3083257284</span><span class="p">))</span>
 </code></pre></div>
 
 
@@ -7121,7 +7122,7 @@ for that embedder, an error should be raised.</p>
           –
           <div class="doc-md-description">
             <p>initial node positions, of shape (N, 2) for an N x N matrix, or flattened to (2N,).
-If None, positions are drawn uniformly in [0, 1), seeded by <code>seed</code>.</p>
+If None, positions are drawn uniformly in [0, 1) by <code>rng</code>.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -7129,8 +7130,21 @@ If None, positions are drawn uniformly in [0, 1), seeded by <code>seed</code>.</
               (<code><span title="int">int</span> | None</code>)
           –
           <div class="doc-md-description">
-            <p>seed for the random initial positions, ignored if <code>x0</code> is set.
-If None, results differ between runs.</p>
+            <p>deprecated, use <code>rng</code> instead, which gives the same results.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="qoolqit.embedding.InteractionEmbedderConfig.rng">rng</span></code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.random.Generator&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator">Generator</a> | <span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>random generator that draws the initial positions, ignored if <code>x0</code> is set.
+When None, a new <a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator"><code>numpy.random.Generator</code></a> is
+created using entropy from the operating system. Types other than
+<code>numpy.random.Generator</code>, like an integer seed, are passed to
+<a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng"><code>numpy.random.default_rng</code></a> to instantiate a
+<code>Generator</code>. The embedder passes a copy of the config, so a <code>Generator</code>
+does not advance: embedding twice with the same config gives the same result.</p>
           </div>
         </li>
     </ul>
@@ -7177,10 +7191,17 @@ If None, results differ between runs.</p>
 <p><span class="doc-section-title">Methods:</span></p>
     <ul>
           <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;__post_init__&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.InteractionEmbedderConfig.__post_init__&lt;/code&gt;)" href="./#qoolqit.embedding.InteractionEmbedderConfig.__post_init__">__post_init__</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Warn that <code>seed</code> is deprecated if it is set.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dict&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.InteractionEmbedderConfig.dict&lt;/code&gt;)" href="./#qoolqit.embedding.InteractionEmbedderConfig.dict">dict</a></code></b>
             –
             <div class="doc-md-description">
-              <p>Returns the dataclass as a dictionary.</p>
+              <p>Returns the arguments of <code>interaction_embedding</code>, passing <code>seed</code> as <code>rng</code>.</p>
             </div>
           </li>
     </ul>
@@ -7204,17 +7225,59 @@ If None, results differ between runs.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="qoolqit.embedding.InteractionEmbedderConfig.__post_init__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">__post_init__</span>
+
+
+</h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__post_init__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Warn that <code>seed</code> is deprecated if it is set.</p>
+
+          
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qoolqit/embedding/algorithms/interaction_embedding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-65">65</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-63" name="qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-63"></a><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-64" name="qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-64"></a><span class="w">    </span><span class="sd">"""Warn that `seed` is deprecated if it is set."""</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-65" name="qoolqit.embedding.InteractionEmbedderConfig.__post_init__--source--__codelineno-0-65"></a>    <span class="n">_check_seed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 3: through `__init__`</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="qoolqit.embedding.InteractionEmbedderConfig.dict" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">dict</span>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dict</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dict&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.base_embedder.EmbedderConfig.dict&lt;/code&gt;)" href="./#qoolqit.embedding.BladeConfig.dict">dict</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dict</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dict&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.algorithms.interaction_embedding.InteractionEmbedderConfig.dict&lt;/code&gt;)" href="./#qoolqit.embedding.InteractionEmbedderConfig.dict">dict</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the dataclass as a dictionary.</p>
+        <p>Returns the arguments of <code>interaction_embedding</code>, passing <code>seed</code> as <code>rng</code>.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if both <code>seed</code> and <code>rng</code> are set.</p>
+          </div>
+        </li>
+    </ul>
 
           
 
@@ -7235,28 +7298,6 @@ If None, results differ between runs.</p>
       <a href="./#qoolqit.embedding"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;embedding</a>
   </span>
 
-            <ul class="doc doc-backlink-list">
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.BladeConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BladeConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.BladeConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.EmbedderConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;EmbedderConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.EmbedderConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
       <a href="./#qoolqit.embedding.InteractionEmbedderConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;InteractionEmbedderConfig</a>
   </span>
@@ -7266,31 +7307,44 @@ If None, results differ between runs.</p>
   </span>
 
       </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.SpringLayoutConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SpringLayoutConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.SpringLayoutConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-  </ul>
-
-      </li>
   </ul>
 
   </div>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>qoolqit/embedding/base_embedder.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-21">21</a></span>
-<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-22">22</a></span>
-<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-23">23</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-21" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-21"></a><span class="k">def</span><span class="w"> </span><span class="nf">dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-22" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-22"></a><span class="w">    </span><span class="sd">"""Returns the dataclass as a dictionary."""</span>
-<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-23" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-23"></a>    <span class="k">return</span> <span class="n">asdict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+              <summary>Source code in <code>qoolqit/embedding/algorithms/interaction_embedding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-77">77</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-78">78</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-79">79</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-82">82</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-67" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-67"></a><span class="k">def</span><span class="w"> </span><span class="nf">dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-68" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-68"></a><span class="w">    </span><span class="sd">"""Returns the arguments of `interaction_embedding`, passing `seed` as `rng`.</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-69" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-69"></a>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-70" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-70"></a><span class="sd">    Raises:</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-71" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-71"></a><span class="sd">        TypeError: if both `seed` and `rng` are set.</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-72" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-72"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-73" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-73"></a>    <span class="c1"># `seed` may be set after construction. The warning then points to the embedder,</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-74" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-74"></a>    <span class="c1"># inside `qoolqit`, so Python hides it by default (pytest and `-W default` show it).</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-75" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-75"></a>    <span class="c1"># TODO: on Python &gt;= 3.12, pass `skip_file_prefixes` to `warnings.warn` instead</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-76" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-76"></a>    <span class="c1"># of `stacklevel`, so that the warning points to the user's code.</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-77" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-77"></a>    <span class="n">_check_seed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-78" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-78"></a>    <span class="n">params</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">dict</span><span class="p">()</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-79" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-79"></a>    <span class="n">seed</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">)</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-80" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-80"></a>    <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-81" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-81"></a>        <span class="n">params</span><span class="p">[</span><span class="s2">"rng"</span><span class="p">]</span> <span class="o">=</span> <span class="n">seed</span>  <span class="c1"># `rng` gives the same results</span>
+<a id="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-82" name="qoolqit.embedding.InteractionEmbedderConfig.dict--source--__codelineno-0-82"></a>    <span class="k">return</span> <span class="n">params</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -7870,7 +7924,8 @@ for that embedder, an error should be raised.</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">iterations</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">threshold</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.0001</span><span class="p">,</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">seed</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">rng</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.random.Generator&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator">Generator</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -7878,6 +7933,52 @@ for that embedder, an error should be raised.</p>
 
 
         <p>Configuration parameters for the spring-layout embedding.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="qoolqit.embedding.SpringLayoutConfig.iterations">iterations</span></code></b>
+              (<code><span title="int">int</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>maximum number of iterations to take.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="qoolqit.embedding.SpringLayoutConfig.threshold">threshold</span></code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>threshold for relative error in node position changes.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="qoolqit.embedding.SpringLayoutConfig.seed">seed</span></code></b>
+              (<code><span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>deprecated, use <code>rng</code> instead. Passed as is to networkx: an integer
+seeds a legacy <code>numpy.random.RandomState</code>, and None draws from NumPy's
+global random state. For the same integer, <code>rng</code> gives different positions.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="qoolqit.embedding.SpringLayoutConfig.rng">rng</span></code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.random.Generator&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator">Generator</a> | <span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>random generator that draws the initial positions. Types other than
+<code>numpy.random.Generator</code>, like an integer seed, are passed to
+<a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng"><code>numpy.random.default_rng</code></a> to instantiate a
+<code>Generator</code>. When both <code>seed</code> and <code>rng</code> are None, the positions are drawn
+from NumPy's global random state, until v2, where a new <code>Generator</code> will be
+created using entropy from the operating system. The embedder passes a copy
+of the config, so a <code>Generator</code> does not advance: embedding twice with the
+same config gives the same result.</p>
+          </div>
+        </li>
+    </ul>
 
           
 
@@ -7921,10 +8022,17 @@ for that embedder, an error should be raised.</p>
 <p><span class="doc-section-title">Methods:</span></p>
     <ul>
           <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;__post_init__&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.SpringLayoutConfig.__post_init__&lt;/code&gt;)" href="./#qoolqit.embedding.SpringLayoutConfig.__post_init__">__post_init__</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Warn that <code>seed</code> is deprecated if it is set.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dict&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.SpringLayoutConfig.dict&lt;/code&gt;)" href="./#qoolqit.embedding.SpringLayoutConfig.dict">dict</a></code></b>
             –
             <div class="doc-md-description">
-              <p>Returns the dataclass as a dictionary.</p>
+              <p>Returns the arguments of <code>spring_layout_embedding</code>, passing <code>seed</code> as <code>rng</code>.</p>
             </div>
           </li>
     </ul>
@@ -7948,17 +8056,59 @@ for that embedder, an error should be raised.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="qoolqit.embedding.SpringLayoutConfig.__post_init__" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">__post_init__</span>
+
+
+</h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">__post_init__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Warn that <code>seed</code> is deprecated if it is set.</p>
+
+          
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qoolqit/embedding/algorithms/spring_layout_embedding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-43">43</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-41" name="qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-42" name="qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-42"></a><span class="w">    </span><span class="sd">"""Warn that `seed` is deprecated if it is set."""</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-43" name="qoolqit.embedding.SpringLayoutConfig.__post_init__--source--__codelineno-0-43"></a>    <span class="n">_check_seed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 3: through `__init__`</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="qoolqit.embedding.SpringLayoutConfig.dict" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">dict</span>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dict</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dict&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.base_embedder.EmbedderConfig.dict&lt;/code&gt;)" href="./#qoolqit.embedding.BladeConfig.dict">dict</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dict</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dict&lt;/span&gt; (&lt;code&gt;qoolqit.embedding.algorithms.spring_layout_embedding.SpringLayoutConfig.dict&lt;/code&gt;)" href="./#qoolqit.embedding.SpringLayoutConfig.dict">dict</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Returns the dataclass as a dictionary.</p>
+        <p>Returns the arguments of <code>spring_layout_embedding</code>, passing <code>seed</code> as <code>rng</code>.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if both <code>seed</code> and <code>rng</code> are set.</p>
+          </div>
+        </li>
+    </ul>
 
           
 
@@ -7979,38 +8129,6 @@ for that embedder, an error should be raised.</p>
       <a href="./#qoolqit.embedding"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;embedding</a>
   </span>
 
-            <ul class="doc doc-backlink-list">
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.BladeConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BladeConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.BladeConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.EmbedderConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;EmbedderConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.EmbedderConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
-            <span class="doc doc-backlink-crumb">
-      <a href="./#qoolqit.embedding.InteractionEmbedderConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;InteractionEmbedderConfig</a>
-  </span>
-
-            <span class="doc doc-backlink-crumb last">
-      <a href="./#qoolqit.embedding.InteractionEmbedderConfig.dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;dict</a>
-  </span>
-
-      </li>
-      <li class="doc doc-backlink">
             <span class="doc doc-backlink-crumb">
       <a href="./#qoolqit.embedding.SpringLayoutConfig"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SpringLayoutConfig</a>
   </span>
@@ -8022,19 +8140,44 @@ for that embedder, an error should be raised.</p>
       </li>
   </ul>
 
-      </li>
-  </ul>
-
   </div>
 
 
             <details class="mkdocstrings-source">
-              <summary>Source code in <code>qoolqit/embedding/base_embedder.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-21">21</a></span>
-<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-22">22</a></span>
-<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-23">23</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-21" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-21"></a><span class="k">def</span><span class="w"> </span><span class="nf">dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-22" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-22"></a><span class="w">    </span><span class="sd">"""Returns the dataclass as a dictionary."""</span>
-<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-23" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-23"></a>    <span class="k">return</span> <span class="n">asdict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+              <summary>Source code in <code>qoolqit/embedding/algorithms/spring_layout_embedding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-45">45</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-61">61</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-45" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-45"></a><span class="k">def</span><span class="w"> </span><span class="nf">dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-46" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-46"></a><span class="w">    </span><span class="sd">"""Returns the arguments of `spring_layout_embedding`, passing `seed` as `rng`.</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-47" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-47"></a>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-48" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-48"></a><span class="sd">    Raises:</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-49" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-49"></a><span class="sd">        TypeError: if both `seed` and `rng` are set.</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-50" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-50"></a><span class="sd">    """</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-51" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-51"></a>    <span class="c1"># `seed` may be set after construction. The warning then points to the embedder,</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-52" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-52"></a>    <span class="c1"># inside `qoolqit`, so Python hides it by default (pytest and `-W default` show it).</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-53" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-53"></a>    <span class="c1"># TODO: on Python &gt;= 3.12, pass `skip_file_prefixes` to `warnings.warn` instead</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-54" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-54"></a>    <span class="c1"># of `stacklevel`, so that the warning points to the user's code.</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-55" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-55"></a>    <span class="n">_check_seed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-56" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-56"></a>    <span class="n">params</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">dict</span><span class="p">()</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-57" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-57"></a>    <span class="n">seed</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">)</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-58" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-58"></a>    <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-59" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-59"></a>        <span class="c1"># The legacy results: networkx seeds a `RandomState` with an integer.</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-60" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-60"></a>        <span class="n">params</span><span class="p">[</span><span class="s2">"rng"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+<a id="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-61" name="qoolqit.embedding.SpringLayoutConfig.dict--source--__codelineno-0-61"></a>    <span class="k">return</span> <span class="n">params</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
