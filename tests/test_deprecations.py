@@ -191,6 +191,7 @@ def test_seed_set_on_a_config_after_construction_is_used() -> None:
     with_rng = InteractionEmbedder(config).embed(target).coords_array
     np.testing.assert_array_equal(with_seed, with_rng, strict=True)
 
+
 @pytest.mark.parametrize(
     "call",
     [
