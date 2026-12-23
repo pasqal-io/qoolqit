@@ -7,6 +7,8 @@ from collections.abc import Callable, Mapping
 import numpy as np
 import numpy.typing as npt
 
+from qoolqit._rng import _check_seed
+
 
 def occupation_from_bitstrings(
     counts: Mapping[str, int],
@@ -111,6 +113,7 @@ def bootstrap_error(
     *,
     n_resamples: int = 100,
     seed: int | np.random.Generator | None = None,
+    rng: np.random.Generator | int | None = None,
 ) -> npt.NDArray[np.float64]:
     """Estimate the shot-noise error of an observable computed from measured bitstrings.
 
@@ -121,13 +124,20 @@ def bootstrap_error(
         counts: measured bitstrings and their counts, e.g. `results.final_bitstrings`.
         observable: function of the counts, e.g. `occupation_from_bitstrings`.
         n_resamples: number of resamplings.
-        seed: seed or generator of the resamplings, to reproduce the result.
+        seed: deprecated, use `rng` instead, which gives the same results.
+        rng: random generator that draws the resamplings. When None, a new
+            [`numpy.random.Generator`][numpy.random.Generator] is created using
+            entropy from the operating system. Types other than
+            `numpy.random.Generator`, like an integer seed, are passed to
+            [`numpy.random.default_rng`][numpy.random.default_rng] to instantiate a
+            `Generator`.
 
     Returns:
         One standard deviation of the observable, as an array with the shape of its output.
 
     Raises:
         ValueError: If `counts` is empty or `n_resamples` is below 2.
+        TypeError: If both `seed` and `rng` are set.
 
     Note:
         The returned error is itself uncertain, because it is estimated from a finite number
@@ -158,9 +168,12 @@ def bootstrap_error(
 
         counts = results.final_bitstrings
         value = connected_correlations(counts)
-        error = bootstrap_error(counts, connected_correlations, seed=0)
+        error = bootstrap_error(
+            counts, connected_correlations, rng=np.random.default_rng(2531035777)
+        )
         ```
     """
+    _check_seed(seed, rng, stacklevel=2)
     shots = sum(counts.values())
     if shots == 0:
         raise ValueError("counts cannot be empty")
@@ -168,7 +181,7 @@ def bootstrap_error(
         raise ValueError("n_resamples must be at least 2")
 
     probabilities = np.array(list(counts.values())) / shots
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(seed if rng is None else rng)
     resampled_observables = []
     for _ in range(n_resamples):
         draw = rng.multinomial(shots, probabilities)

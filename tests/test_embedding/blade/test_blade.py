@@ -645,8 +645,8 @@ def test_blade_embedder_with_rng_in_config_is_reproducible() -> None:
     embedder = Blade(BladeConfig(steps_per_round=50, rng=np.random.default_rng(1433102859)))
 
     np.testing.assert_array_equal(
-        list(embedder.embed(matrix).coords.values()),
-        list(embedder.embed(matrix).coords.values()),
+        embedder.embed(matrix).coords_array,
+        embedder.embed(matrix).coords_array,
         strict=True,
     )
 

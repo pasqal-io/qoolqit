@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from scipy.spatial.distance import pdist, squareform
 
-from qoolqit.embedding import SpringLayoutEmbedder
+from qoolqit.embedding import SpringLayoutConfig, SpringLayoutEmbedder
 from qoolqit.embedding.algorithms.spring_layout_embedding import spring_layout_embedding
 from qoolqit.graphs import DataGraph
 
@@ -21,8 +21,8 @@ def test_spring_layout_embedding(n_qubits: int) -> None:
     assert embedded_graph.has_coords
 
     embedded_graph_2 = embedder.embed(graph)
-    coords_1 = np.array(list(embedded_graph.coords.values()))
-    coords_2 = np.array(list(embedded_graph_2.coords.values()))
+    coords_1 = embedded_graph.coords_array
+    coords_2 = embedded_graph_2.coords_array
 
     assert not np.array_equal(coords_1, coords_2)
 
@@ -58,9 +58,10 @@ def test_spring_layout_positions(coords: list | np.ndarray) -> None:
     # embed the graph and extract interactions
     threshold = 1e-4
     iterations = 500  # sufficiently high to do not stop before threshold
-    seed = 0  # for reproducibility
+    # A force-directed layout can converge to a local minimum, depending on the random
+    # start: this seed converges to the expected positions in all three cases.
     embedded_graph = spring_layout_embedding(
-        graph, iterations=iterations, threshold=threshold, seed=seed
+        graph, iterations=iterations, threshold=threshold, rng=1932091019
     )
     embedded_coords = list(embedded_graph.coords.values())
     embedded_distances = squareform(pdist(embedded_coords))
@@ -71,3 +72,31 @@ def test_spring_layout_positions(coords: list | np.ndarray) -> None:
 
     stress = np.linalg.norm(embedded_distances - expected_distances)
     np.testing.assert_allclose(stress, 0.0, atol=expected_tolerance, rtol=0.0)
+
+
+def test_spring_layout_embedding_reproducible_with_rng() -> None:
+    graph = DataGraph.random_er(6, 0.5, rng=4200345668)
+    seed = 2654175578
+    from_int = spring_layout_embedding(graph, iterations=10, threshold=1e-4, rng=seed)
+    from_generator = spring_layout_embedding(
+        graph, iterations=10, threshold=1e-4, rng=np.random.default_rng(seed)
+    )
+    np.testing.assert_array_equal(from_int.coords_array, from_generator.coords_array, strict=True)
+
+
+def test_spring_layout_embedding_advances_the_generator() -> None:
+    # The algorithm wraps the bit generator in a RandomState: drawing must advance `rng`.
+    graph = DataGraph.random_er(6, 0.5, rng=4200345668)
+    rng = np.random.default_rng(3524448365)
+    first = spring_layout_embedding(graph, iterations=10, threshold=1e-4, rng=rng).coords_array
+    second = spring_layout_embedding(graph, iterations=10, threshold=1e-4, rng=rng).coords_array
+    assert not np.array_equal(first, second)
+
+
+def test_spring_layout_embedder_with_rng_in_config_is_reproducible() -> None:
+    graph = DataGraph.random_er(6, 0.5, rng=4200345668)
+    config = SpringLayoutConfig(iterations=10, rng=np.random.default_rng(1730699461))
+    embedder = SpringLayoutEmbedder(config)
+    np.testing.assert_array_equal(
+        embedder.embed(graph).coords_array, embedder.embed(graph).coords_array, strict=True
+    )

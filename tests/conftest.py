@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+import random
+from collections.abc import Callable, Iterator
 from random import uniform
 
 import matplotlib
@@ -14,6 +15,16 @@ from qoolqit.drive import DetuningMapModulator, Drive
 from qoolqit.program import QuantumProgram
 from qoolqit.register import Register
 from qoolqit.waveforms import RampWaveform, Waveform
+
+
+@pytest.fixture
+def restore_global_random_states() -> Iterator[None]:
+    """Restore Python's and NumPy's global random states, for tests that seed them."""
+    py_state = random.getstate()
+    np_state = np.random.get_state()  # noqa: NPY002
+    yield
+    random.setstate(py_state)
+    np.random.set_state(np_state)  # noqa: NPY002
 
 
 @pytest.fixture
