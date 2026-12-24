@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 import pytest
 
-from qoolqit.embedding import EmbedderConfig
+from qoolqit.embedding.base_embedder import EmbedderConfig
 from qoolqit.embedding.graph_embedder import GraphToGraphEmbedder
 from qoolqit.embedding.matrix_embedder import MatrixToGraphEmbedder
 from qoolqit.graphs import DataGraph
@@ -14,10 +14,10 @@ from qoolqit.graphs import DataGraph
 def test_custom_embedders() -> None:
 
     def some_embedding_algo(
-        data: DataGraph,
+        data: np.ndarray,
         param1: float,  # noqa: ARG001 (matches the config fields below)
-    ) -> DataGraph:
-        return data
+    ) -> np.ndarray:
+        return np.zeros((len(data), 2))
 
     # Config does not inherit from EmbedderConfig
     @dataclass
@@ -44,18 +44,18 @@ def test_custom_embedders() -> None:
     class SomeConfig(EmbedderConfig):
         param1: float = 1.0
 
-    def some_wrong_embedding_algo(_data: DataGraph, param1: float) -> float:
-        return param1  # Not a DataGraph
+    def some_wrong_embedding_algo(_data: np.ndarray, param1: float) -> float:
+        return param1  # Not an array
 
     embedder_g2g = GraphToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
     graph = DataGraph.random_er(5, 0.5)
-    with pytest.raises(TypeError, match="Expected embedding result to be of type DataGraph"):
+    with pytest.raises(TypeError, match="to return a numpy array of coordinates"):
         embedder_g2g.embed(graph)
 
     embedder_m2g = MatrixToGraphEmbedder(some_wrong_embedding_algo, SomeConfig())
     matrix = np.random.default_rng().random((5, 5))
     matrix = matrix + matrix.T
-    with pytest.raises(TypeError, match="Expected embedding result to be of type DataGraph"):
+    with pytest.raises(TypeError, match="to return a numpy array of coordinates"):
         embedder_m2g.embed(matrix)
 
 
@@ -82,10 +82,38 @@ def test_embed_passes_config_to_algorithm() -> None:
 
     received = []
 
-    def some_embedding_algo(data: DataGraph, param1: float) -> DataGraph:
+    def some_embedding_algo(data: np.ndarray, param1: float) -> np.ndarray:
         received.append(param1)
-        return data
+        return np.zeros((len(data), 2))
 
     embedder = GraphToGraphEmbedder(some_embedding_algo, SomeConfig(param1=2.0))
     embedder.embed(DataGraph())
     assert received == [2.0]
+
+
+def test_embed_returns_a_copy_of_the_graph_with_coords() -> None:
+    graph = DataGraph()
+    graph.add_nodes_from(["c", "a", "b"])
+    graph.add_edges_from([("c", "a"), ("a", "b")])
+    graph.edge_weights = {("c", "a"): 0.5, ("a", "b"): 2.0}
+    received = []
+
+    def some_embedding_algo(matrix: np.ndarray) -> np.ndarray:
+        received.append(matrix)
+        return np.arange(6.0).reshape(3, 2)
+
+    embedded = GraphToGraphEmbedder(some_embedding_algo, EmbedderConfig()).embed(graph)
+
+    np.testing.assert_array_equal(received[0], graph.to_matrix())
+    assert list(embedded.nodes) == ["c", "a", "b"]
+    assert embedded.edge_weights == graph.edge_weights
+    assert embedded.coords == {"c": [0.0, 1.0], "a": [2.0, 3.0], "b": [4.0, 5.0]}
+    assert not graph.has_coords
+
+
+def test_embed_returns_the_matrix_as_a_graph_with_coords() -> None:
+    matrix = np.array([[1.0, 0.5, 0.0], [0.5, 0.0, 2.0], [0.0, 2.0, 3.0]])
+    coords = np.arange(6.0).reshape(3, 2)
+    embedded = MatrixToGraphEmbedder(lambda _: coords, EmbedderConfig()).embed(matrix)
+    np.testing.assert_array_equal(embedded.to_matrix(), matrix)
+    np.testing.assert_array_equal(embedded.coords_array, coords)

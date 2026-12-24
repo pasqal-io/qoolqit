@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import networkx as nx
 import numpy as np
 import pytest
 from scipy.spatial.distance import pdist, squareform
@@ -28,7 +27,7 @@ def test_spring_layout_embedding(n_qubits: int) -> None:
 
     matrix = np.random.default_rng().random((n_qubits, n_qubits))
     with pytest.raises(TypeError, match="requires data of type DataGraph"):
-        embedder.embed(matrix)  # type: ignore[arg-type]
+        embedder.embed(matrix)
 
 
 @pytest.mark.parametrize(
@@ -46,24 +45,18 @@ def test_spring_layout_embedding(n_qubits: int) -> None:
     ],
 )
 def test_spring_layout_positions(coords: list | np.ndarray) -> None:
-    # generate a graph based on the given coordinates
     # weights are set to 1/r^6, where r is the pairwise distance
     expected_interactions = squareform(1 / pdist(coords) ** 6)
     expected_distances = squareform(pdist(coords))
-    graph = nx.from_numpy_array(expected_interactions, create_using=DataGraph)
 
-    # only weights and no coordinates
-    assert not graph.has_coords
-
-    # embed the graph and extract interactions
+    # embed the interactions
     threshold = 1e-4
     iterations = 500  # sufficiently high to do not stop before threshold
     # A force-directed layout can converge to a local minimum, depending on the random
     # start: this seed converges to the expected positions in all three cases.
-    embedded_graph = spring_layout_embedding(
-        graph, iterations=iterations, threshold=threshold, rng=1932091019
+    embedded_coords = spring_layout_embedding(
+        expected_interactions, iterations=iterations, threshold=threshold, rng=1932091019
     )
-    embedded_coords = list(embedded_graph.coords.values())
     embedded_distances = squareform(pdist(embedded_coords))
 
     # compare the embedded/expected distance matrices
@@ -74,22 +67,31 @@ def test_spring_layout_positions(coords: list | np.ndarray) -> None:
     np.testing.assert_allclose(stress, 0.0, atol=expected_tolerance, rtol=0.0)
 
 
-def test_spring_layout_embedding_reproducible_with_rng() -> None:
-    graph = DataGraph.random_er(6, 0.5, rng=4200345668)
-    seed = 2654175578
-    from_int = spring_layout_embedding(graph, iterations=10, threshold=1e-4, rng=seed)
-    from_generator = spring_layout_embedding(
-        graph, iterations=10, threshold=1e-4, rng=np.random.default_rng(seed)
+def test_spring_layout_embedding_ignores_the_diagonal() -> None:
+    matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+    with_node_weights = matrix + np.diag([-1.0, 2.0, -0.5])
+    np.testing.assert_array_equal(
+        spring_layout_embedding(with_node_weights, iterations=10, threshold=1e-4, rng=1),
+        spring_layout_embedding(matrix, iterations=10, threshold=1e-4, rng=1),
     )
-    np.testing.assert_array_equal(from_int.coords_array, from_generator.coords_array, strict=True)
+
+
+def test_spring_layout_embedding_reproducible_with_rng() -> None:
+    matrix = DataGraph.random_er(6, 0.5, rng=4200345668).to_matrix()
+    seed = 2654175578
+    from_int = spring_layout_embedding(matrix, iterations=10, threshold=1e-4, rng=seed)
+    from_generator = spring_layout_embedding(
+        matrix, iterations=10, threshold=1e-4, rng=np.random.default_rng(seed)
+    )
+    np.testing.assert_array_equal(from_int, from_generator, strict=True)
 
 
 def test_spring_layout_embedding_advances_the_generator() -> None:
     # The algorithm wraps the bit generator in a RandomState: drawing must advance `rng`.
-    graph = DataGraph.random_er(6, 0.5, rng=4200345668)
+    matrix = DataGraph.random_er(6, 0.5, rng=4200345668).to_matrix()
     rng = np.random.default_rng(3524448365)
-    first = spring_layout_embedding(graph, iterations=10, threshold=1e-4, rng=rng).coords_array
-    second = spring_layout_embedding(graph, iterations=10, threshold=1e-4, rng=rng).coords_array
+    first = spring_layout_embedding(matrix, iterations=10, threshold=1e-4, rng=rng)
+    second = spring_layout_embedding(matrix, iterations=10, threshold=1e-4, rng=rng)
     assert not np.array_equal(first, second)
 
 
