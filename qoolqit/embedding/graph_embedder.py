@@ -21,15 +21,21 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
 
     @override
     def validate_output(self, result: object) -> None:
-        """Checks that the algorithm returned a numpy array of coordinates.
+        """Checks that the algorithm returned a 2D numpy array of coordinates.
 
         Raises:
             TypeError: if `result` is not a numpy array.
+            ValueError: if `result` is not 2D.
         """
         if not isinstance(result, np.ndarray):
             raise TypeError(
                 "Expected the embedding algorithm to return a numpy array of coordinates, "
                 f"got {type(result)} instead."
+            )
+        if result.ndim != 2:
+            raise ValueError(
+                "Expected the embedding algorithm to return one row of coordinates per node, "
+                f"got an array of shape {result.shape}."
             )
 
     @override
@@ -50,6 +56,11 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
         matrix = data.to_matrix() if isinstance(data, DataGraph) else data
         coords = self.algorithm(matrix, **self.config.dict())
         self.validate_output(coords)
+        if len(coords) != len(matrix):
+            raise ValueError(
+                "Expected the embedding algorithm to return one row of coordinates per node "
+                f"({len(matrix)}), got an array of shape {coords.shape}."
+            )
         if isinstance(data, DataGraph):
             graph: DataGraph = data.copy()
         else:

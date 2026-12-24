@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from qoolqit.embedding import EmbedderConfig
-from qoolqit.embedding.graph_embedder import GraphToGraphEmbedder
+from qoolqit.embedding.graph_embedder import GraphEmbedder, GraphToGraphEmbedder
 from qoolqit.embedding.matrix_embedder import MatrixToGraphEmbedder
 from qoolqit.graphs import DataGraph
 
@@ -117,3 +117,27 @@ def test_embed_returns_a_graph_with_coords_for_a_matrix() -> None:
     embedded = MatrixToGraphEmbedder(lambda _: coords, EmbedderConfig()).embed(matrix)
     assert not embedded.edges
     np.testing.assert_array_equal(embedded.coords_array, coords)
+
+
+class AnyInputEmbedder(GraphEmbedder[EmbedderConfig]):
+    def validate_input(self, data: object) -> None:
+        pass
+
+
+def test_embed_rejects_coords_that_are_not_2d() -> None:
+    def flat_coords_algo(matrix: np.ndarray) -> np.ndarray:
+        return np.zeros(len(matrix))
+
+    embedder = AnyInputEmbedder(flat_coords_algo, EmbedderConfig())
+    with pytest.raises(ValueError, match="one row of coordinates per node"):
+        embedder.embed(DataGraph.from_nodes(range(3)))
+
+
+@pytest.mark.parametrize("extra_rows", [-1, 1])
+def test_embed_rejects_coords_with_the_wrong_number_of_rows(extra_rows: int) -> None:
+    def wrong_rows_algo(matrix: np.ndarray) -> np.ndarray:
+        return np.zeros((len(matrix) + extra_rows, 2))
+
+    embedder = AnyInputEmbedder(wrong_rows_algo, EmbedderConfig())
+    with pytest.raises(ValueError, match=r"one row of coordinates per node \(3\)"):
+        embedder.embed(DataGraph.from_nodes(range(3)))
