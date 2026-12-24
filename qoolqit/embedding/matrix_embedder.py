@@ -5,8 +5,6 @@ from __future__ import annotations
 import numpy as np
 from typing_extensions import override
 
-from qoolqit.graphs import DataGraph
-
 from .algorithms import (
     BladeConfig,
     InteractionEmbedderConfig,
@@ -15,17 +13,18 @@ from .algorithms import (
 )
 from .algorithms._matrices import nearly_equal
 from .algorithms.blade.blade import _symmetric_interaction_matrix
-from .base_embedder import BaseEmbedder, ConfigType
+from .base_embedder import ConfigType
+from .graph_embedder import GraphEmbedder
 
 
-class MatrixToGraphEmbedder(BaseEmbedder[np.ndarray, DataGraph, ConfigType]):
+class MatrixToGraphEmbedder(GraphEmbedder[ConfigType]):
     """A family of embedders that map a matrix to a graph.
 
     A custom algorithm and configuration can be set at initialization.
     """
 
     @override
-    def validate_input(self, data: np.ndarray) -> None:
+    def validate_input(self, data: object) -> None:
         """Checks that the data is a symmetric 2D numpy array.
 
         Raises:
@@ -41,14 +40,6 @@ class MatrixToGraphEmbedder(BaseEmbedder[np.ndarray, DataGraph, ConfigType]):
             raise ValueError("Data must be a 2D matrix.")
         if not nearly_equal(data, data.T):
             raise ValueError("Data must be a symmetric matrix.")
-
-    @override
-    def validate_output(self, result: DataGraph) -> None:
-        if not isinstance(result, DataGraph):
-            raise TypeError(
-                "Expected embedding result to be of type DataGraph, "
-                f"algorithm returned {type(result)} instead."
-            )
 
 
 class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
@@ -104,7 +95,7 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
         super().__init__(_blade, config=config or BladeConfig())
 
     @override
-    def validate_input(self, data: np.ndarray) -> None:
+    def validate_input(self, data: object) -> None:
         """Checks that the data is a square 2D numpy array, symmetric or triangular.
 
         Raises:
@@ -117,15 +108,3 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
                 "requires data to be a symmetric or triangular matrix of type np.ndarray."
             )
         _symmetric_interaction_matrix(data)
-
-    def embed(self, data: np.ndarray) -> DataGraph:
-        """Return a DataGraph with coordinates that embeds the input matrix.
-
-        Validates the input, runs the embedding algorithm, and validates the output.
-
-        Args:
-            data (np.ndarray): the matrix to embed into a DataGraph with coordinates.
-        """
-        self.validate_input(data)
-        positions = self.algorithm(data, **self.config.dict())
-        return DataGraph.from_coordinates(positions.tolist())

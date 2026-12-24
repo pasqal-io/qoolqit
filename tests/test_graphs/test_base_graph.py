@@ -125,6 +125,10 @@ def test_coords_array_without_coords() -> None:
         _ = graph.coords_array
 
 
+def test_coords_array_of_an_empty_graph() -> None:
+    np.testing.assert_array_equal(BaseGraph().coords_array, np.empty((0, 2)), strict=True)
+
+
 def test_node_weights_update_missing_node() -> None:
     graph = BaseGraph.from_nodes([0, 1, 2])
     with pytest.raises(

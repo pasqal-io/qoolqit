@@ -11,7 +11,6 @@ from scipy.spatial.distance import cdist
 
 from qoolqit._rng import _check_seed
 from qoolqit.embedding.base_embedder import EmbedderConfig
-from qoolqit.graphs import DataGraph
 
 
 @dataclass
@@ -90,7 +89,7 @@ def interaction_embedding(
     tol: float,
     *,
     rng: np.random.Generator | int | None = None,
-) -> DataGraph:
+) -> npt.NDArray[np.float64]:
     """Embed a matrix into the interaction term of the Rydberg analog model.
 
     Finds node coordinates whose interactions 1/rᵢⱼ⁶ best approximate the
@@ -111,7 +110,7 @@ def interaction_embedding(
             `Generator`.
 
     Returns:
-        DataGraph: graph with node coordinates centered on their median.
+        The (N, 2) node coordinates, centered on their median.
     """
     matrix = np.asarray(matrix, dtype=np.float64)
 
@@ -138,6 +137,5 @@ def interaction_embedding(
 
     coords = np.reshape(res.x, (len(matrix), 2))
 
-    centered_coords = coords - np.median(coords, axis=0)
-
-    return DataGraph.from_coordinates(centered_coords.tolist())
+    centered_coords: npt.NDArray[np.float64] = coords - np.median(coords, axis=0)
+    return centered_coords

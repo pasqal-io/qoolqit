@@ -342,8 +342,11 @@ class BaseGraph(nx.Graph):
         Node ordering follows `self.nodes` insertion order.
 
         Returns:
-            N x 2 array of dtype float64, where N is the number of nodes.
+            N x 2 array of dtype float64, where N is the number of nodes. A graph without
+            nodes gives a (0, 2) array.
         """
+        if self.number_of_nodes() == 0:
+            return np.empty((0, 2))
         if not self.has_coords:
             raise ValueError("Trying to get the coordinates of a graph without coordinates.")
         return np.array(list(self.coords.values()), dtype=np.float64)
