@@ -6,8 +6,10 @@ from dataclasses import dataclass
 
 import networkx as nx
 import numpy as np
+import numpy.typing as npt
 
 from qoolqit._rng import _check_seed
+from qoolqit.graphs import DataGraph
 
 from ..base_embedder import EmbedderConfig
 
@@ -66,7 +68,7 @@ def spring_layout_embedding(
     threshold: float,
     *,
     rng: np.random.Generator | np.random.RandomState | int | None = None,
-) -> np.ndarray:
+) -> npt.NDArray[np.float64]:
     """Force-directed embedding, wrapping `nx.spring_layout`.
 
     Finds node coordinates that embed the off-diagonal entries of `matrix`, read as edge
@@ -102,7 +104,7 @@ def spring_layout_embedding(
     np.fill_diagonal(weights, 0.0)
     # nx.spring_layout requires a NetworkX graph, not a 2D array.
     # scale weights wᵢⱼ -> wᵢⱼ^1/2 to achieve our target embedding
-    graph_for_layout = nx.from_numpy_array(np.sqrt(weights))
+    graph_for_layout = DataGraph.from_matrix(np.sqrt(weights))
 
     # nx.spring_layout calls the legacy `RandomState` API, which a `Generator` lacks:
     # wrap its bit generator, so that drawing advances the `Generator`.
@@ -117,7 +119,7 @@ def spring_layout_embedding(
         else np.random.RandomState(np.random.default_rng(rng).bit_generator)
     )
 
-    positions = nx.spring_layout(
+    graph_for_layout.coords = nx.spring_layout(
         graph_for_layout,
         k=1,
         scale=None,
@@ -125,6 +127,4 @@ def spring_layout_embedding(
         threshold=threshold,
         seed=random_state,
     )
-
-    n_nodes = len(weights)
-    return np.array([positions[node] for node in range(n_nodes)]).reshape(n_nodes, 2)
+    return graph_for_layout.coords_array
