@@ -13,43 +13,42 @@ The `BaseEmbedder` is the abstract base class for all embedders, but it is defin
 
 ## Level 2: Concretizing input/output data
 
-The next level is to define the concrete data types involved in the mapping, thus defining a *family* of embedders. Currently, there are two families of embedders defined in QoolQit:
+The next level is to define the concrete data types involved in the mapping, thus defining a *family* of embedders. Both families defined in QoolQit build on `GraphEmbedder`, which returns a `DataGraph` with coordinates. Its algorithm takes the data as a matrix (a graph is converted with `to_matrix()`) and returns the coordinates as an (N, 2) array. `validate_output` checks that it is a numpy array.
 
-- `GraphToGraphEmbedder` which concretizes the `BaseEmbedder` with a `DataGraph` input type and a `DataGraph` output type.
-- `MatrixToGraphEmbedder` which concretizes the `BaseEmbedder` with a `np.ndarray` input type and a `DataGraph` output type.
+- `GraphToGraphEmbedder` takes a `DataGraph` as input.
+- `MatrixToGraphEmbedder` takes a `np.ndarray` as input.
 
-In both cases, the `validate_input` and `validate_output` are overridden to check the input and output are of the correct type. In the case of the `MatrixToGraphEmbedder`, conditions on the input matrix are also checked such as if the array has the right dimensions and is symmetric. Still, at this level, no specific embedding algorithm is defined.
+In both cases, `validate_input` is overridden to check the input is of the correct type. In the case of the `MatrixToGraphEmbedder`, conditions on the input matrix are also checked such as if the array has the right dimensions and is symmetric. Still, at this level, no specific embedding algorithm is defined.
 
 In the future, more families of embedders can be defined that may require different input and output data types.
 
 ## Level 3: Concretizing the algorithm and config
 
-The final level is defining concrete embedders, such as the ones we have used in the [available embedders page](<https://pasqal-io.github.io/qoolqit/main/fundamentals/embedding/index.md>). Here the requirement is to define a concrete function that maps the input to the output, along with any parameters required, and a config dataclass inheriting from `EmbedderConfig` holding all the configuration parameters.
+The final level is defining concrete embedders, such as the ones we have used in the [available embedders page](<https://pasqal-io.github.io/qoolqit/main/fundamentals/embedding/index.md>). Here the requirement is to define a concrete function that maps the input matrix to an (N, 2) array of coordinates, along with any parameters required, and a config dataclass inheriting from `EmbedderConfig` holding all the configuration parameters.
 
 Let's exemplify the case of defining a custom embedder in the family of graph to graph embedders.
 
 ```
 from dataclasses import dataclass
 
-import networkx as nx
+import numpy as np
 
 from qoolqit.embedding import EmbedderConfig, GraphToGraphEmbedder
 from qoolqit.graphs import DataGraph
 
 
-def my_embedding_function(graph: DataGraph, radius: float) -> DataGraph:
+def my_embedding_function(matrix: np.ndarray, radius: float) -> np.ndarray:
     """Place the nodes evenly on a circle.
 
     This docstring should be clear on the embedding logic, because it will be
     directly accessed by the embedder.info property.
 
     Args:
-        graph: the graph to embed.
+        matrix: the matrix to embed, one row per node.
         radius: the radius of the circle.
     """
-    embedded_graph = graph.copy()
-    embedded_graph.coords = nx.circular_layout(graph, scale=radius)
-    return embedded_graph
+    angles = 2 * np.pi * np.arange(len(matrix)) / len(matrix)
+    return radius * np.column_stack([np.cos(angles), np.sin(angles)])
 
 
 @dataclass
@@ -90,7 +89,7 @@ This docstring should be clear on the embedding logic, because it will be
 directly accessed by the embedder.info property.
 
 Args:
-    graph: the graph to embed.
+    matrix: the matrix to embed, one row per node.
     radius: the radius of the circle.
 ```
 
@@ -130,7 +129,7 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - graph
+    - matrix
     - radius
 ```
 
@@ -150,12 +149,12 @@ except TypeError as error:
 Embedding data of type <class 'float'> not supported by this embedder. GraphToGraphEmbedder requires data of type DataGraph.
 ```
 
-The output of the embedding function must also be a `DataGraph`:
+The embedding function must also return the coordinates as a numpy array:
 
 ```
-def my_wrong_embedding_function(graph: DataGraph, radius: float) -> DataGraph:
-    """Invalid embedding function: returns the node positions instead of a DataGraph."""
-    return nx.circular_layout(graph, scale=radius)  # Not a DataGraph
+def my_wrong_embedding_function(matrix: np.ndarray, radius: float) -> list:
+    """Invalid embedding function: returns a list instead of a numpy array."""
+    return my_embedding_function(matrix, radius).tolist()  # Not a numpy array
 
 
 embedder = GraphToGraphEmbedder(my_wrong_embedding_function, MyEmbedderConfig())
@@ -168,5 +167,5 @@ except TypeError as error:
 ```
 
 ```
-Expected embedding result to be of type DataGraph, algorithm returned <class 'dict'> instead.
+Expected the embedding algorithm to return a numpy array of coordinates, got <class 'list'> instead.
 ```

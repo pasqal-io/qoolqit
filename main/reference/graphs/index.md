@@ -149,7 +149,10 @@ Returns:
 
 - `NDArray[float64]` –
 
-  N x 2 array of dtype float64, where N is the number of nodes.
+  N x 2 array of dtype float64, where N is the number of nodes. A graph without
+- `NDArray[float64]` –
+
+  nodes gives a (0, 2) array.
 
 #### edge\_weights
 
@@ -575,7 +578,10 @@ Returns:
 
 - `NDArray[float64]` –
 
-  N x 2 array of dtype float64, where N is the number of nodes.
+  N x 2 array of dtype float64, where N is the number of nodes. A graph without
+- `NDArray[float64]` –
+
+  nodes gives a (0, 2) array.
 
 #### edge\_weights
 

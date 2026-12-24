@@ -12,7 +12,7 @@ Modules:
   Base classes for embedders and their configs.
 - **`graph_embedder`** –
 
-  Embedders mapping a graph to a graph with coordinates.
+  Embedders mapping data to a graph with coordinates.
 - **`matrix_embedder`** –
 
   Embedders mapping a matrix to a graph with coordinates.
@@ -31,6 +31,9 @@ Classes:
 - **`EmbedderConfig`** –
 
   Base dataclass for all embedding algorithm configurations.
+- **`GraphEmbedder`** –
+
+  Base class of the embedders that return a graph with coordinates.
 - **`GraphToGraphEmbedder`** –
 
   A family of embedders that map a graph to a graph.
@@ -226,13 +229,13 @@ Methods:
   Return the embedder name, algorithm and config.
 - **`embed`** –
 
-  Return a DataGraph with coordinates that embeds the input matrix.
+  Return a graph with coordinates that embeds the data.
 - **`validate_input`** –
 
   Checks that the data is a square 2D numpy array, symmetric or triangular.
 - **`validate_output`** –
 
-  Checks if the resulting output is expected by the embedder.
+  Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Attributes:
 
@@ -281,23 +284,32 @@ Return the embedder name, algorithm and config.
 #### embed
 
 ```
-embed(data: ndarray) -> DataGraph
+embed(data: DataGraph | ndarray) -> DataGraph
 ```
 
-Return a DataGraph with coordinates that embeds the input matrix.
+Return a graph with coordinates that embeds the data.
 
-Validates the input, runs the embedding algorithm, and validates the output.
+Validates the input, runs the embedding algorithm on the matrix, and validates its output.
 
 Parameters:
 
-- **`data`** (`ndarray`) –
+- **`data`** (`DataGraph | ndarray`) –
 
-  the matrix to embed into a DataGraph with coordinates.
+  the graph or the matrix to embed.
+
+Returns:
+
+- `DataGraph` –
+
+  For a graph, a copy of it with the coordinates set. For a matrix, a graph with
+- `DataGraph` –
+
+  one node per row and the coordinates set.
 
 #### validate\_input
 
 ```
-validate_input(data: ndarray) -> None
+validate_input(data: object) -> None
 ```
 
 Checks that the data is a square 2D numpy array, symmetric or triangular.
@@ -314,27 +326,19 @@ Raises:
 #### validate\_output
 
 ```
-validate_output(result: DataGraph) -> None
+validate_output(result: object) -> None
 ```
 
-Checks if the resulting output is expected by the embedder.
-
-Each embedder should write its own output validator. If the result is not of the supported type or in the specific supported format for that embedder, an error should be raised.
-
-Parameters:
-
-- **`result`** (`OutDataType`) –
-
-  the output to validate.
+Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Raises:
 
 - `TypeError` –
 
-  if the output is not of the supported type.
-- `SomeError` –
+  if `result` is not a numpy array.
+- `ValueError` –
 
-  some other error if other constraints are not met.
+  if `result` is not 2D.
 
 ### BladeConfig
 
@@ -590,19 +594,15 @@ dict() -> dict
 
 Returns the dataclass as a dictionary.
 
-### GraphToGraphEmbedder
+### GraphEmbedder
 
 ```
-GraphToGraphEmbedder(
-    algorithm: Callable, config: ConfigType
-)
+GraphEmbedder(algorithm: Callable, config: ConfigType)
 ```
 
-A family of embedders that map a graph to a graph.
+Base class of the embedders that return a graph with coordinates.
 
-Focused on unit-disk graph embedding, where the goal is to find a set of coordinates for a graph that has no coordinates, such that the final unit-disk edges matches the set of edges in the original graph.
-
-A custom algorithm and configuration can be set at initialization.
+The algorithm takes an N x N matrix and returns the node coordinates as an (N, 2) array. A graph input is passed to it as `to_matrix()`, so its edge weights are the interactions to embed.
 
 An algorithm should be a standalone function that takes a piece of data of an InDataType and maps it to an OutDataType. Any extra configuration parameters taken as input by the algorithm function should be defined in the config dataclass, inheriting from EmbedderConfig.
 
@@ -622,13 +622,13 @@ Methods:
   Return the embedder name, algorithm and config.
 - **`embed`** –
 
-  Validates the input, runs the embedding algorithm, and validates the output.
+  Return a graph with coordinates that embeds the data.
 - **`validate_input`** –
 
   Checks if the given data is compatible with the embedder.
 - **`validate_output`** –
 
-  Checks if the resulting output is expected by the embedder.
+  Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Attributes:
 
@@ -677,21 +677,32 @@ Return the embedder name, algorithm and config.
 #### embed
 
 ```
-embed(data: InDataType) -> OutDataType
+embed(data: DataGraph | ndarray) -> DataGraph
 ```
 
-Validates the input, runs the embedding algorithm, and validates the output.
+Return a graph with coordinates that embeds the data.
+
+Validates the input, runs the embedding algorithm on the matrix, and validates its output.
 
 Parameters:
 
-- **`data`** (`InDataType`) –
+- **`data`** (`DataGraph | ndarray`) –
 
-  the data to embed.
+  the graph or the matrix to embed.
+
+Returns:
+
+- `DataGraph` –
+
+  For a graph, a copy of it with the coordinates set. For a matrix, a graph with
+- `DataGraph` –
+
+  one node per row and the coordinates set.
 
 #### validate\_input
 
 ```
-validate_input(data: DataGraph) -> None
+validate_input(data: InDataType) -> None
 ```
 
 Checks if the given data is compatible with the embedder.
@@ -716,27 +727,170 @@ Raises:
 #### validate\_output
 
 ```
-validate_output(result: DataGraph) -> None
+validate_output(result: object) -> None
 ```
 
-Checks if the resulting output is expected by the embedder.
-
-Each embedder should write its own output validator. If the result is not of the supported type or in the specific supported format for that embedder, an error should be raised.
-
-Parameters:
-
-- **`result`** (`OutDataType`) –
-
-  the output to validate.
+Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Raises:
 
 - `TypeError` –
 
-  if the output is not of the supported type.
+  if `result` is not a numpy array.
+- `ValueError` –
+
+  if `result` is not 2D.
+
+### GraphToGraphEmbedder
+
+```
+GraphToGraphEmbedder(
+    algorithm: Callable, config: ConfigType
+)
+```
+
+A family of embedders that map a graph to a graph.
+
+Focused on unit-disk graph embedding, where the goal is to find a set of coordinates for a graph that has no coordinates, such that the final unit-disk edges matches the set of edges in the original graph.
+
+A custom algorithm and configuration can be set at initialization.
+
+An algorithm should be a standalone function that takes a piece of data of an InDataType and maps it to an OutDataType. Any extra configuration parameters taken as input by the algorithm function should be defined in the config dataclass, inheriting from EmbedderConfig.
+
+Parameters:
+
+- **`algorithm`** (`Callable`) –
+
+  a callable to the algorithm function.
+- **`config`** (`ConfigType`) –
+
+  a config dataclass holding parameter values for the algorithm.
+
+Methods:
+
+- **`__repr__`** –
+
+  Return the embedder name, algorithm and config.
+- **`embed`** –
+
+  Return a graph with coordinates that embeds the data.
+- **`validate_input`** –
+
+  Checks if the given data is compatible with the embedder.
+- **`validate_output`** –
+
+  Checks that the algorithm returned a 2D numpy array of coordinates.
+
+Attributes:
+
+- **`algorithm`** (`Callable`) –
+
+  Returns the callable to the embedding algorithm.
+- **`config`** (`ConfigType`) –
+
+  Returns the config for the embedding algorithm.
+- **`info`** (`str`) –
+
+  Prints info about the embedding algorithm.
+
+#### algorithm
+
+```
+algorithm: Callable
+```
+
+Returns the callable to the embedding algorithm.
+
+#### config
+
+```
+config: ConfigType
+```
+
+Returns the config for the embedding algorithm.
+
+#### info
+
+```
+info: str
+```
+
+Prints info about the embedding algorithm.
+
+#### \_\_repr\_\_
+
+```
+__repr__() -> str
+```
+
+Return the embedder name, algorithm and config.
+
+#### embed
+
+```
+embed(data: DataGraph | ndarray) -> DataGraph
+```
+
+Return a graph with coordinates that embeds the data.
+
+Validates the input, runs the embedding algorithm on the matrix, and validates its output.
+
+Parameters:
+
+- **`data`** (`DataGraph | ndarray`) –
+
+  the graph or the matrix to embed.
+
+Returns:
+
+- `DataGraph` –
+
+  For a graph, a copy of it with the coordinates set. For a matrix, a graph with
+- `DataGraph` –
+
+  one node per row and the coordinates set.
+
+#### validate\_input
+
+```
+validate_input(data: object) -> None
+```
+
+Checks if the given data is compatible with the embedder.
+
+Each embedder should write its own data validator. If the data is not of the supported type or in the specific supported format for that embedder, an error should be raised.
+
+Parameters:
+
+- **`data`** (`InDataType`) –
+
+  the data to validate.
+
+Raises:
+
+- `TypeError` –
+
+  if the data is not of the supported type.
 - `SomeError` –
 
   some other error if other constraints are not met.
+
+#### validate\_output
+
+```
+validate_output(result: object) -> None
+```
+
+Checks that the algorithm returned a 2D numpy array of coordinates.
+
+Raises:
+
+- `TypeError` –
+
+  if `result` is not a numpy array.
+- `ValueError` –
+
+  if `result` is not 2D.
 
 ### InteractionEmbedder
 
@@ -774,13 +928,13 @@ Methods:
   Return the embedder name, algorithm and config.
 - **`embed`** –
 
-  Validates the input, runs the embedding algorithm, and validates the output.
+  Return a graph with coordinates that embeds the data.
 - **`validate_input`** –
 
   Checks that the data is a symmetric 2D numpy array.
 - **`validate_output`** –
 
-  Checks if the resulting output is expected by the embedder.
+  Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Attributes:
 
@@ -829,21 +983,32 @@ Return the embedder name, algorithm and config.
 #### embed
 
 ```
-embed(data: InDataType) -> OutDataType
+embed(data: DataGraph | ndarray) -> DataGraph
 ```
 
-Validates the input, runs the embedding algorithm, and validates the output.
+Return a graph with coordinates that embeds the data.
+
+Validates the input, runs the embedding algorithm on the matrix, and validates its output.
 
 Parameters:
 
-- **`data`** (`InDataType`) –
+- **`data`** (`DataGraph | ndarray`) –
 
-  the data to embed.
+  the graph or the matrix to embed.
+
+Returns:
+
+- `DataGraph` –
+
+  For a graph, a copy of it with the coordinates set. For a matrix, a graph with
+- `DataGraph` –
+
+  one node per row and the coordinates set.
 
 #### validate\_input
 
 ```
-validate_input(data: ndarray) -> None
+validate_input(data: object) -> None
 ```
 
 Checks that the data is a symmetric 2D numpy array.
@@ -860,27 +1025,19 @@ Raises:
 #### validate\_output
 
 ```
-validate_output(result: DataGraph) -> None
+validate_output(result: object) -> None
 ```
 
-Checks if the resulting output is expected by the embedder.
-
-Each embedder should write its own output validator. If the result is not of the supported type or in the specific supported format for that embedder, an error should be raised.
-
-Parameters:
-
-- **`result`** (`OutDataType`) –
-
-  the output to validate.
+Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Raises:
 
 - `TypeError` –
 
-  if the output is not of the supported type.
-- `SomeError` –
+  if `result` is not a numpy array.
+- `ValueError` –
 
-  some other error if other constraints are not met.
+  if `result` is not 2D.
 
 ### InteractionEmbedderConfig
 
@@ -998,13 +1155,13 @@ Methods:
   Return the embedder name, algorithm and config.
 - **`embed`** –
 
-  Validates the input, runs the embedding algorithm, and validates the output.
+  Return a graph with coordinates that embeds the data.
 - **`validate_input`** –
 
   Checks that the data is a symmetric 2D numpy array.
 - **`validate_output`** –
 
-  Checks if the resulting output is expected by the embedder.
+  Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Attributes:
 
@@ -1053,21 +1210,32 @@ Return the embedder name, algorithm and config.
 #### embed
 
 ```
-embed(data: InDataType) -> OutDataType
+embed(data: DataGraph | ndarray) -> DataGraph
 ```
 
-Validates the input, runs the embedding algorithm, and validates the output.
+Return a graph with coordinates that embeds the data.
+
+Validates the input, runs the embedding algorithm on the matrix, and validates its output.
 
 Parameters:
 
-- **`data`** (`InDataType`) –
+- **`data`** (`DataGraph | ndarray`) –
 
-  the data to embed.
+  the graph or the matrix to embed.
+
+Returns:
+
+- `DataGraph` –
+
+  For a graph, a copy of it with the coordinates set. For a matrix, a graph with
+- `DataGraph` –
+
+  one node per row and the coordinates set.
 
 #### validate\_input
 
 ```
-validate_input(data: ndarray) -> None
+validate_input(data: object) -> None
 ```
 
 Checks that the data is a symmetric 2D numpy array.
@@ -1084,27 +1252,19 @@ Raises:
 #### validate\_output
 
 ```
-validate_output(result: DataGraph) -> None
+validate_output(result: object) -> None
 ```
 
-Checks if the resulting output is expected by the embedder.
-
-Each embedder should write its own output validator. If the result is not of the supported type or in the specific supported format for that embedder, an error should be raised.
-
-Parameters:
-
-- **`result`** (`OutDataType`) –
-
-  the output to validate.
+Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Raises:
 
 - `TypeError` –
 
-  if the output is not of the supported type.
-- `SomeError` –
+  if `result` is not a numpy array.
+- `ValueError` –
 
-  some other error if other constraints are not met.
+  if `result` is not 2D.
 
 ### SpringLayoutConfig
 
@@ -1182,13 +1342,13 @@ Methods:
   Return the embedder name, algorithm and config.
 - **`embed`** –
 
-  Validates the input, runs the embedding algorithm, and validates the output.
+  Return a graph with coordinates that embeds the data.
 - **`validate_input`** –
 
   Checks if the given data is compatible with the embedder.
 - **`validate_output`** –
 
-  Checks if the resulting output is expected by the embedder.
+  Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Attributes:
 
@@ -1237,21 +1397,32 @@ Return the embedder name, algorithm and config.
 #### embed
 
 ```
-embed(data: InDataType) -> OutDataType
+embed(data: DataGraph | ndarray) -> DataGraph
 ```
 
-Validates the input, runs the embedding algorithm, and validates the output.
+Return a graph with coordinates that embeds the data.
+
+Validates the input, runs the embedding algorithm on the matrix, and validates its output.
 
 Parameters:
 
-- **`data`** (`InDataType`) –
+- **`data`** (`DataGraph | ndarray`) –
 
-  the data to embed.
+  the graph or the matrix to embed.
+
+Returns:
+
+- `DataGraph` –
+
+  For a graph, a copy of it with the coordinates set. For a matrix, a graph with
+- `DataGraph` –
+
+  one node per row and the coordinates set.
 
 #### validate\_input
 
 ```
-validate_input(data: DataGraph) -> None
+validate_input(data: object) -> None
 ```
 
 Checks if the given data is compatible with the embedder.
@@ -1276,24 +1447,16 @@ Raises:
 #### validate\_output
 
 ```
-validate_output(result: DataGraph) -> None
+validate_output(result: object) -> None
 ```
 
-Checks if the resulting output is expected by the embedder.
-
-Each embedder should write its own output validator. If the result is not of the supported type or in the specific supported format for that embedder, an error should be raised.
-
-Parameters:
-
-- **`result`** (`OutDataType`) –
-
-  the output to validate.
+Checks that the algorithm returned a 2D numpy array of coordinates.
 
 Raises:
 
 - `TypeError` –
 
-  if the output is not of the supported type.
-- `SomeError` –
+  if `result` is not a numpy array.
+- `ValueError` –
 
-  some other error if other constraints are not met.
+  if `result` is not 2D.

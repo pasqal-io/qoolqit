@@ -2156,48 +2156,47 @@
 <h2 id="level-1-concretizing-the-interface">Level 1: Concretizing the interface</h2>
 <p>The <code>BaseEmbedder</code> is the abstract base class for all embedders, but it is defined on generic input and output data types. It enforces the interface for all embedders by defining the <code>info</code> and <code>config</code> properties, as well as the <code>embed</code> method. It also defines abstract <code>validate_input</code> and <code>validate_output</code> methods that must be overridden by subclasses.</p>
 <h2 id="level-2-concretizing-inputoutput-data">Level 2: Concretizing input/output data</h2>
-<p>The next level is to define the concrete data types involved in the mapping, thus defining a <em>family</em> of embedders. Currently, there are two families of embedders defined in QoolQit:</p>
+<p>The next level is to define the concrete data types involved in the mapping, thus defining a <em>family</em> of embedders. Both families defined in QoolQit build on <code>GraphEmbedder</code>, which returns a <code>DataGraph</code> with coordinates. Its algorithm takes the data as a matrix (a graph is converted with <code>to_matrix()</code>) and returns the coordinates as an (N, 2) array. <code>validate_output</code> checks that it is a numpy array.</p>
 <ul>
-<li><code>GraphToGraphEmbedder</code> which concretizes the <code>BaseEmbedder</code> with a <code>DataGraph</code> input type and a <code>DataGraph</code> output type.</li>
-<li><code>MatrixToGraphEmbedder</code> which concretizes the <code>BaseEmbedder</code> with a <code>np.ndarray</code> input type and a <code>DataGraph</code> output type.</li>
+<li><code>GraphToGraphEmbedder</code> takes a <code>DataGraph</code> as input.</li>
+<li><code>MatrixToGraphEmbedder</code> takes a <code>np.ndarray</code> as input.</li>
 </ul>
-<p>In both cases, the <code>validate_input</code> and <code>validate_output</code> are overridden to check the input and output are of the correct type. In the case of the <code>MatrixToGraphEmbedder</code>, conditions on the input matrix are also checked such as if the array has the right dimensions and is symmetric. Still, at this level, no specific embedding algorithm is defined.</p>
+<p>In both cases, <code>validate_input</code> is overridden to check the input is of the correct type. In the case of the <code>MatrixToGraphEmbedder</code>, conditions on the input matrix are also checked such as if the array has the right dimensions and is symmetric. Still, at this level, no specific embedding algorithm is defined.</p>
 <p>In the future, more families of embedders can be defined that may require different input and output data types.</p>
 <h2 id="level-3-concretizing-the-algorithm-and-config">Level 3: Concretizing the algorithm and config</h2>
-<p>The final level is defining concrete embedders, such as the ones we have used in the <a href="../../fundamentals/embedding/">available embedders page</a>. Here the requirement is to define a concrete function that maps the input to the output, along with any parameters required, and a config dataclass inheriting from <code>EmbedderConfig</code> holding all the configuration parameters.</p>
+<p>The final level is defining concrete embedders, such as the ones we have used in the <a href="../../fundamentals/embedding/">available embedders page</a>. Here the requirement is to define a concrete function that maps the input matrix to an (N, 2) array of coordinates, along with any parameters required, and a config dataclass inheriting from <code>EmbedderConfig</code> holding all the configuration parameters.</p>
 <p>Let's exemplify the case of defining a custom embedder in the family of graph to graph embedders.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.embedding</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmbedderConfig</span><span class="p">,</span> <span class="n">GraphToGraphEmbedder</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">qoolqit.graphs</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataGraph</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">my_embedding_function</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">DataGraph</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataGraph</span><span class="p">:</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">my_embedding_function</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="sd">"""Place the nodes evenly on a circle.</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    This docstring should be clear on the embedding logic, because it will be</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    directly accessed by the embedder.info property.</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">        graph: the graph to embed.</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">        matrix: the matrix to embed, one row per node.</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="sd">        radius: the radius of the circle.</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="sd">    """</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">embedded_graph</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">embedded_graph</span><span class="o">.</span><span class="n">coords</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">circular_layout</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">radius</span><span class="p">)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">return</span> <span class="n">embedded_graph</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">angles</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">matrix</span><span class="p">))</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="k">return</span> <span class="n">radius</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angles</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angles</span><span class="p">)])</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="nd">@dataclass</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyEmbedderConfig</span><span class="p">(</span><span class="n">EmbedderConfig</span><span class="p">):</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span><span class="sd">"""Configuration holding the parameters of `my_embedding_function`."""</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="nd">@dataclass</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyEmbedderConfig</span><span class="p">(</span><span class="n">EmbedderConfig</span><span class="p">):</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="sd">"""Configuration holding the parameters of `my_embedding_function`."""</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">embedder</span> <span class="o">=</span> <span class="n">GraphToGraphEmbedder</span><span class="p">(</span><span class="n">my_embedding_function</span><span class="p">,</span> <span class="n">MyEmbedderConfig</span><span class="p">())</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="nb">print</span><span class="p">(</span><span class="n">embedder</span><span class="p">)</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">embedder</span> <span class="o">=</span> <span class="n">GraphToGraphEmbedder</span><span class="p">(</span><span class="n">my_embedding_function</span><span class="p">,</span> <span class="n">MyEmbedderConfig</span><span class="p">())</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="nb">print</span><span class="p">(</span><span class="n">embedder</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">GraphToGraphEmbedder</span><span class="p">:</span>
 <span class="o">|</span> <span class="n">Algorithm</span><span class="p">:</span> <span class="n">my_embedding_function</span>
@@ -2220,7 +2219,7 @@
 <span class="n">directly</span> <span class="n">accessed</span> <span class="n">by</span> <span class="n">the</span> <span class="n">embedder</span><span class="o">.</span><span class="n">info</span> <span class="nb">property</span><span class="o">.</span>
 
 <span class="n">Args</span><span class="p">:</span>
-    <span class="n">graph</span><span class="p">:</span> <span class="n">the</span> <span class="n">graph</span> <span class="n">to</span> <span class="n">embed</span><span class="o">.</span>
+    <span class="n">matrix</span><span class="p">:</span> <span class="n">the</span> <span class="n">matrix</span> <span class="n">to</span> <span class="n">embed</span><span class="p">,</span> <span class="n">one</span> <span class="n">row</span> <span class="n">per</span> <span class="n">node</span><span class="o">.</span>
     <span class="n">radius</span><span class="p">:</span> <span class="n">the</span> <span class="n">radius</span> <span class="n">of</span> <span class="n">the</span> <span class="n">circle</span><span class="o">.</span>
 </code></pre></div>
 <p>To share this embedder or potentially add it to the QoolQit codebase, we might want to create a concrete embedder wrapper that users can easily import.</p>
@@ -2251,7 +2250,7 @@
     <span class="o">-</span> <span class="n">some_other_param</span>
 
 <span class="n">Algorithm</span> <span class="n">signature</span> <span class="n">parameters</span><span class="p">:</span>
-    <span class="o">-</span> <span class="n">graph</span>
+    <span class="o">-</span> <span class="n">matrix</span>
     <span class="o">-</span> <span class="n">radius</span>
 </code></pre></div>
 <p>Furthermore, because we are defining an embedder in the <code>GraphToGraphEmbedder</code>, the input must be an instance of a <code>DataGraph</code>:</p>
@@ -2265,10 +2264,10 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">Embedding</span> <span class="n">data</span> <span class="n">of</span> <span class="nb">type</span> <span class="o">&lt;</span><span class="k">class</span><span class="w"> </span><span class="err">'</span><span class="nc">float</span><span class="s1">'&gt; not supported by this embedder. GraphToGraphEmbedder requires data of type DataGraph.</span>
 </code></pre></div>
-<p>The output of the embedding function must also be a <code>DataGraph</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">my_wrong_embedding_function</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">DataGraph</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataGraph</span><span class="p">:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""Invalid embedding function: returns the node positions instead of a DataGraph."""</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="k">return</span> <span class="n">nx</span><span class="o">.</span><span class="n">circular_layout</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">radius</span><span class="p">)</span>  <span class="c1"># Not a DataGraph</span>
+<p>The embedding function must also return the coordinates as a numpy array:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">my_wrong_embedding_function</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""Invalid embedding function: returns a list instead of a numpy array."""</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="k">return</span> <span class="n">my_embedding_function</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">radius</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># Not a numpy array</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">embedder</span> <span class="o">=</span> <span class="n">GraphToGraphEmbedder</span><span class="p">(</span><span class="n">my_wrong_embedding_function</span><span class="p">,</span> <span class="n">MyEmbedderConfig</span><span class="p">())</span>
@@ -2279,7 +2278,7 @@
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">Expected</span> <span class="n">embedding</span> <span class="n">result</span> <span class="n">to</span> <span class="n">be</span> <span class="n">of</span> <span class="nb">type</span> <span class="n">DataGraph</span><span class="p">,</span> <span class="n">algorithm</span> <span class="n">returned</span> <span class="o">&lt;</span><span class="k">class</span><span class="w"> </span><span class="err">'</span><span class="nc">dict</span><span class="s1">'&gt; instead.</span>
+<div class="highlight"><pre><span></span><code><span class="n">Expected</span> <span class="n">the</span> <span class="n">embedding</span> <span class="n">algorithm</span> <span class="n">to</span> <span class="k">return</span> <span class="n">a</span> <span class="n">numpy</span> <span class="n">array</span> <span class="n">of</span> <span class="n">coordinates</span><span class="p">,</span> <span class="n">got</span> <span class="o">&lt;</span><span class="k">class</span><span class="w"> </span><span class="err">'</span><span class="nc">list</span><span class="s1">'&gt; instead.</span>
 </code></pre></div>
 
 
