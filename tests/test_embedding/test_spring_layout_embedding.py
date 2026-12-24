@@ -82,6 +82,10 @@ def test_spring_layout_embedding_rejects_negative_weights() -> None:
         spring_layout_embedding(matrix, iterations=10, threshold=1e-4)
 
 
+def test_spring_layout_embedder_on_an_empty_graph() -> None:
+    assert SpringLayoutEmbedder().embed(DataGraph()).number_of_nodes() == 0
+
+
 def test_spring_layout_embedding_reproducible_with_rng() -> None:
     matrix = DataGraph.random_er(6, 0.5, rng=4200345668).to_matrix()
     seed = 2654175578
