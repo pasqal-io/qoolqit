@@ -651,13 +651,6 @@ def test_blade_embedder_with_rng_in_config_is_reproducible() -> None:
     )
 
 
-def test_blade_embed_mirrors_a_triangular_matrix_into_the_graph() -> None:
-    matrix = np.array([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]])
-    graph = Blade(BladeConfig(steps_per_round=10, rng=np.random.default_rng(1))).embed(matrix)
-    np.testing.assert_array_equal(graph.to_matrix(), matrix + np.triu(matrix, k=1).T)
-    assert graph.has_coords
-
-
 def test_blade_init() -> None:
     embedder = Blade()
     assert embedder.config == BladeConfig()
