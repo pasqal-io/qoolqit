@@ -89,7 +89,7 @@ def interaction_embedding(
     tol: float,
     *,
     rng: np.random.Generator | int | None = None,
-) -> np.ndarray:
+) -> npt.NDArray[np.float64]:
     """Embed a matrix into the interaction term of the Rydberg analog model.
 
     Finds node coordinates whose interactions 1/rᵢⱼ⁶ best approximate the
@@ -137,5 +137,5 @@ def interaction_embedding(
 
     coords = np.reshape(res.x, (len(matrix), 2))
 
-    centered_coords: np.ndarray = coords - np.median(coords, axis=0)
+    centered_coords: npt.NDArray[np.float64] = coords - np.median(coords, axis=0)
     return centered_coords
