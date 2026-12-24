@@ -99,9 +99,14 @@ def spring_layout_embedding(
 
     Returns:
         The (N, 2) node coordinates, one row per row of `matrix`.
+
+    Raises:
+        ValueError: if an off-diagonal entry of `matrix` is negative.
     """
     weights = np.array(matrix, dtype=np.float64)
     np.fill_diagonal(weights, 0.0)
+    if np.any(weights < 0):
+        raise ValueError("The spring layout requires non-negative edge weights.")
     # nx.spring_layout requires a NetworkX graph, not a 2D array.
     # scale weights wᵢⱼ -> wᵢⱼ^1/2 to achieve our target embedding
     graph_for_layout = DataGraph.from_matrix(np.sqrt(weights))

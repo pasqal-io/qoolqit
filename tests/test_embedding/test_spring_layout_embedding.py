@@ -76,6 +76,12 @@ def test_spring_layout_embedding_ignores_the_diagonal() -> None:
     )
 
 
+def test_spring_layout_embedding_rejects_negative_weights() -> None:
+    matrix = np.array([[0.0, -1.0], [-1.0, 0.0]])
+    with pytest.raises(ValueError, match="non-negative edge weights"):
+        spring_layout_embedding(matrix, iterations=10, threshold=1e-4)
+
+
 def test_spring_layout_embedding_reproducible_with_rng() -> None:
     matrix = DataGraph.random_er(6, 0.5, rng=4200345668).to_matrix()
     seed = 2654175578
