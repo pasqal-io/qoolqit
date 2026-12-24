@@ -8,6 +8,7 @@ from typing_extensions import override
 from qoolqit.graphs import DataGraph
 
 from .algorithms import SpringLayoutConfig, spring_layout_embedding
+from .algorithms.blade.blade import _symmetric_interaction_matrix
 from .base_embedder import BaseEmbedder, ConfigType
 
 
@@ -49,8 +50,9 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
             data: the graph or the matrix to embed.
 
         Returns:
-            For a graph, a copy of it with the coordinates set. For a matrix, a graph with
-            one node per row and the coordinates set.
+            For a graph, a copy of it with the coordinates set. For a matrix,
+            `DataGraph.from_matrix(data)` with the coordinates set: the off-diagonal
+            entries are the edge weights, and the diagonal the node weights.
         """
         self.validate_input(data)
         matrix = data.to_matrix() if isinstance(data, DataGraph) else data
@@ -64,7 +66,10 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
         if isinstance(data, DataGraph):
             graph: DataGraph = data.copy()
         else:
-            graph = DataGraph.from_nodes(range(len(data)))
+            # `from_matrix` requires an exactly symmetric matrix: mirror a triangular one
+            # (`Blade` accepts it), and put back the diagonal that this helper drops.
+            symmetric = _symmetric_interaction_matrix(data) + np.diag(np.diag(data))
+            graph = DataGraph.from_matrix(symmetric)
         graph.coords = coords.tolist()
         return graph
 
