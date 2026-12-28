@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 import pytest
 
-from qoolqit.embedding import EmbedderConfig
+from qoolqit.embedding.base_embedder import EmbedderConfig
 from qoolqit.embedding.graph_embedder import GraphEmbedder, GraphToGraphEmbedder
 from qoolqit.embedding.matrix_embedder import MatrixToGraphEmbedder
 from qoolqit.graphs import DataGraph
