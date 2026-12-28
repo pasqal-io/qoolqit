@@ -290,13 +290,23 @@ def test_basegraph_constructors(n_nodes: int) -> None:
     assert graph2.is_ud_graph()
 
 
-@pytest.mark.parametrize("scale", [1.0, 1e6])
-def test_from_matrix_triangular_or_nearly_symmetric(scale: float) -> None:
-    upper = scale * np.array([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]])
+def test_from_matrix_accepts_a_triangular_matrix() -> None:
+    upper = np.array([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]])
     symmetric = upper + np.triu(upper, k=1).T
-    nearly_symmetric = symmetric + 1e-10 * np.tril(symmetric, k=-1)
-    for matrix in (upper, upper.T, nearly_symmetric):
+    for matrix in (upper, upper.T):
         np.testing.assert_array_equal(BaseGraph.from_matrix(matrix).to_matrix(), symmetric)
+
+
+def test_from_matrix_tolerates_noise_relative_to_the_largest_coupling() -> None:
+    # The noise is large for the small coupling, but not for the matrix.
+    matrix = np.array([[0.0, 1e6, 1e-3], [1e6, 0.0, 2.0], [1.1e-3, 2.0, 0.0]])
+    graph = BaseGraph.from_matrix(matrix)
+    assert graph.edge_weights == {(0, 1): 1e6, (0, 2): 1e-3, (1, 2): 2.0}
+
+
+def test_from_matrix_ignores_the_diagonal_in_the_tolerance() -> None:
+    with pytest.raises(ValueError, match="symmetric or triangular"):
+        BaseGraph.from_matrix(np.array([[1e9, 1.0], [2.0, 0.0]]))
 
 
 def test_from_matrix_rejects_a_non_square_matrix() -> None:

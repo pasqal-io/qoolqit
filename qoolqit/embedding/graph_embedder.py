@@ -54,7 +54,12 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
             entries are the edge weights, and the diagonal the node weights.
         """
         self.validate_input(data)
-        matrix = data.to_matrix() if isinstance(data, DataGraph) else data
+        if isinstance(data, DataGraph):
+            graph: DataGraph = data.copy()
+            matrix = data.to_matrix()
+        else:
+            graph = DataGraph.from_matrix(data)
+            matrix = data
         coords = self.algorithm(matrix, **self.config.dict())
         self.validate_output(coords)
         if len(coords) != len(matrix):
@@ -62,10 +67,6 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
                 "Expected the embedding algorithm to return one row of coordinates per node "
                 f"({len(matrix)}), got an array of shape {coords.shape}."
             )
-        if isinstance(data, DataGraph):
-            graph: DataGraph = data.copy()
-        else:
-            graph = DataGraph.from_matrix(data)
         graph.coords = coords.tolist()
         return graph
 

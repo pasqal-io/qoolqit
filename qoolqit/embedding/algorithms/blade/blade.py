@@ -19,8 +19,8 @@ from qoolqit.embedding.algorithms.blade.exceptions import (
     DuplicatePositionsError,
 )
 from qoolqit.embedding.base_embedder import EmbedderConfig
-from qoolqit.graphs.utils import nearly_equal
 
+from .._matrices import nearly_equal
 from ._dimension_shrinker import DimensionShrinker
 from ._dist_constraints_forces import (
     compute_max_dist_constraint_forces,

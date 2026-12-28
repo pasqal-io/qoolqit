@@ -5,14 +5,13 @@ from __future__ import annotations
 import numpy as np
 from typing_extensions import override
 
-from qoolqit.graphs.utils import nearly_equal
-
 from .algorithms import (
     BladeConfig,
     InteractionEmbedderConfig,
     _blade,
     interaction_embedding,
 )
+from .algorithms._matrices import nearly_equal
 from .algorithms.blade.blade import _symmetric_interaction_matrix
 from .base_embedder import ConfigType
 from .graph_embedder import GraphEmbedder

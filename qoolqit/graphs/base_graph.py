@@ -14,7 +14,6 @@ from matplotlib.axes import Axes
 from .utils import (
     all_node_pairs,
     distances,
-    nearly_equal,
     scale_coords,
     space_coords,
 )
@@ -158,11 +157,17 @@ class BaseGraph(nx.Graph):
         """
         if data.ndim != 2 or data.shape[0] != data.shape[1]:
             raise ValueError("2D square matrix required.")
+        # Rounding noise scales with the largest off-diagonal entry, not with each entry.
+        off_diagonal = data - np.diag(np.diag(data))
+        atol = 1e-7 * np.max(np.abs(off_diagonal), initial=1.0)
         # Only the upper triangle is read below.
-        if not nearly_equal(data, data.T) and not nearly_equal(data, np.triu(data)):
-            if not nearly_equal(data, np.tril(data)):
-                raise ValueError("Matrix must be symmetric or triangular.")
+        if np.allclose(data, np.tril(data), rtol=0.0, atol=atol):
             data = data.T
+        elif not (
+            np.allclose(data, data.T, rtol=0.0, atol=atol)
+            or np.allclose(data, np.triu(data), rtol=0.0, atol=atol)
+        ):
+            raise ValueError("Matrix must be symmetric or triangular.")
 
         # Absolute values below this tolerance are treated as zeros.
         # The corresponding node or edge weight is neglected (weight = None).
