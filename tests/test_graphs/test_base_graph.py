@@ -310,7 +310,7 @@ def test_from_matrix_ignores_the_diagonal_in_the_tolerance() -> None:
 
 
 def test_from_matrix_rejects_a_non_square_matrix() -> None:
-    with pytest.raises(ValueError, match="2D square matrix required"):
+    with pytest.raises(ValueError, match=r"2D square matrix, got an array of shape \(1, 3\)"):
         BaseGraph.from_matrix(np.ones((1, 3)))
 
 

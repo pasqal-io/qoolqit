@@ -147,16 +147,28 @@ class BaseGraph(nx.Graph):
     def from_matrix(cls, data: npt.NDArray[np.float64]) -> Self:
         """Constructs a graph from a symmetric or triangular square matrix.
 
-        The diagonal values are set as the node weights. For each entry (i, j)
-        where M[i, j] != 0 an edge (i, j) is added to the graph and the value
-        M[i, j] is set as its weight. A triangular matrix gives the same graph as
-        the symmetric matrix obtained by mirroring it.
+        The diagonal values are set as the node weights. For each pair of nodes i < j
+        where M[i, j] != 0, one undirected edge (i, j) is added to the graph, with
+        M[i, j] as its weight. A triangular matrix gives the same graph as the
+        symmetric matrix obtained by mirroring it.
 
-        Arguments:
+        Args:
             data: real square matrix, symmetric or triangular.
+
+        Raises:
+            ValueError: if `data` is not a 2D square matrix, or is neither symmetric nor
+                triangular.
+
+        Example:
+            >>> matrix = np.array([[1.0, 0.5, 0.0], [0.5, 2.0, 0.3], [0.0, 0.3, 3.0]])
+            >>> graph = BaseGraph.from_matrix(matrix)
+            >>> graph.node_weights
+            {0: 1.0, 1: 2.0, 2: 3.0}
+            >>> graph.edge_weights
+            {(0, 1): 0.5, (1, 2): 0.3}
         """
         if data.ndim != 2 or data.shape[0] != data.shape[1]:
-            raise ValueError("2D square matrix required.")
+            raise ValueError(f"Expected a 2D square matrix, got an array of shape {data.shape}.")
         # Rounding noise scales with the largest off-diagonal entry, not with each entry.
         off_diagonal = data - np.diag(np.diag(data))
         atol = 1e-7 * np.max(np.abs(off_diagonal), initial=1.0)
