@@ -828,12 +828,9 @@ print(fresnel_device)
 ```
 /home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
   return self._client.get_device_specs_dict()
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -843,6 +840,7 @@ FRESNEL:
 
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1295,12 +1293,12 @@ print(A)
 ```
 
 ```
-[[0.03728259 0.50778557 0.79304136 0.8380452  1.33120814 1.31798962]
- [0.50778557 1.95427919 0.55340628 0.95028943 1.41088811 0.87771029]
- [0.79304136 0.55340628 0.69270569 1.29172852 0.44805219 0.43364916]
- [0.8380452  0.95028943 1.29172852 0.47440306 1.33014199 0.35276406]
- [1.33120814 1.41088811 0.44805219 1.33014199 0.18640181 1.47173828]
- [1.31798962 0.87771029 0.43364916 0.35276406 1.47173828 1.6309734 ]]
+[[0.37719434 1.68331637 0.99688821 0.97166071 1.12843552 1.78570735]
+ [1.68331637 0.13181994 1.6334902  0.29016938 0.4698201  1.04370166]
+ [0.99688821 1.6334902  0.56103797 1.17709118 0.63357395 1.1254199 ]
+ [0.97166071 0.29016938 1.17709118 1.58578402 0.99921259 0.88086293]
+ [1.12843552 0.4698201  0.63357395 0.99921259 0.25667259 0.68819183]
+ [1.78570735 1.04370166 1.1254199  0.88086293 0.68819183 0.09047245]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1337,8 +1335,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0112', '0.0194', '0.0211', '0.0299', '0.0443', '0.0572', '0.4030', '0.4740', '0.4754', '0.5544', '0.9156', '1.2958', '1.3273', '1.3529', '1.5059']
-['0.3528', '0.4336', '0.4481', '0.5078', '0.5534', '0.7930', '0.8380', '0.8777', '0.9503', '1.2917', '1.3180', '1.3301', '1.3312', '1.4109', '1.4717']
+['0.0153', '0.0174', '0.0322', '0.0370', '0.0405', '0.0666', '0.6464', '0.7047', '0.9270', '1.0017', '1.0371', '1.1616', '1.6433', '1.6905', '1.8138']
+['0.2902', '0.4698', '0.6336', '0.6882', '0.8809', '0.9717', '0.9969', '0.9992', '1.0437', '1.1254', '1.1284', '1.1771', '1.6335', '1.6833', '1.7857']
 ```
 
 ### Spring-layout embedder
@@ -1622,13 +1620,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 795,
-         '011': 68,
-         '101': 65,
-         '110': 60,
-         '001': 5,
-         '010': 4,
-         '100': 3})
+Counter({'111': 804,
+         '101': 63,
+         '110': 61,
+         '011': 57,
+         '010': 7,
+         '100': 5,
+         '001': 3})
 ```
 
 ### Emulation configuration
@@ -1668,7 +1666,7 @@ results.get_result("occupation", time=1.0)
 
 
 
-[0.9475514709504983, 0.9475514709504983, 0.9473211058528458]
+[0.9475515120093726, 0.9475515120093726, 0.9473211464793527]
 ```
 
 The key parameters of `EmulationConfig` are:
@@ -1800,6 +1798,8 @@ connection.fetch_available_devices()
 ```
 /home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
   return self._client.get_device_specs_dict()
+
+
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
@@ -2886,8 +2886,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - radius
     - matrix
+    - radius
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -3066,8 +3066,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 998, '10': 1, '01': 1})
-Noisy: Counter({'00': 44889, '01': 11242, '10': 7676, '11': 193})
+Ideal: Counter({'00': 998, '01': 2})
+Noisy: Counter({'00': 48813, '10': 7819, '01': 6827, '11': 541})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -3200,6 +3200,8 @@ print(f"J_nn = {J_nn:.4f}   Omega = {OMEGA_R:.4f}   delta = {DELTA:.4f}")
 ```
 Local detuning due to interactions: [1.02287553 1.02287553 1.02287553 1.02287553 1.02287553 1.02287553
  1.02287553 1.02287553 1.02287553 1.02287553 1.02287553 1.02287553]
+
+
 N = 12 atoms on a ring
 J_nn = 1.0000   Omega = 0.5000   delta = 1.0229
 ```
@@ -4031,7 +4033,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 80.50%
+P(0110) = 79.10%
 ```
 
 png
@@ -4269,7 +4271,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 171, '01011': 154, '01010': 93, '01001': 89, '00101': 87, '10000': 84, '00110': 81, '10001': 53, '10010': 51, '01000': 43, '00100': 31, '00011': 31, '10011': 11, '00010': 10, '00001': 9, '00000': 1, '01111': 1})
+Counter({'01011': 177, '00111': 174, '01001': 101, '00101': 87, '00110': 83, '01010': 73, '10000': 69, '10010': 52, '10001': 52, '01000': 42, '00100': 34, '00011': 25, '10011': 16, '00001': 8, '00010': 6, '01110': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

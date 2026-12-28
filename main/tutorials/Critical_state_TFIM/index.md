@@ -124,6 +124,8 @@ print(f"J_nn = {J_nn:.4f}   Omega = {OMEGA_R:.4f}   delta = {DELTA:.4f}")
 ```
 Local detuning due to interactions: [1.02287553 1.02287553 1.02287553 1.02287553 1.02287553 1.02287553
  1.02287553 1.02287553 1.02287553 1.02287553 1.02287553 1.02287553]
+
+
 N = 12 atoms on a ring
 J_nn = 1.0000   Omega = 0.5000   delta = 1.0229
 ```
