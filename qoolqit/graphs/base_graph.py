@@ -171,41 +171,24 @@ class BaseGraph(nx.Graph):
             raise ValueError(f"Expected a 2D square matrix, got an array of shape {data.shape}.")
         if not np.all(np.isfinite(data)):
             raise ValueError("Matrix must not have infinite or NaN entries.")
-        # Rounding noise scales with the largest off-diagonal entry, not with each entry.
-        off_diagonal = data - np.diag(np.diag(data))
-        atol = 1e-7 * np.max(np.abs(off_diagonal), initial=1.0)
-        # Only the upper triangle is read below.
-        if np.allclose(data, np.tril(data), rtol=0.0, atol=atol):
-            data = data.T
-        elif not (
-            np.allclose(data, data.T, rtol=0.0, atol=atol)
-            or np.allclose(data, np.triu(data), rtol=0.0, atol=atol)
-        ):
+        upper, lower = np.triu(data, k=1), np.tril(data, k=-1).T
+        max_upper = np.max(np.abs(upper), initial=0.0)
+        max_lower = np.max(np.abs(lower), initial=0.0)
+        # Set tolerance with the largest off-diagonal entry.
+        atol = 1e-7 * max(1.0, max_upper, max_lower)
+        is_triangular = min(max_upper, max_lower) <= atol
+        if not is_triangular and not np.allclose(upper, lower, rtol=0.0, atol=atol):
             raise ValueError("Matrix must be symmetric or triangular.")
+        weights = upper if max_upper >= max_lower else lower
 
-        # Absolute values below this tolerance are treated as zeros.
-        # The corresponding node or edge weight is neglected (weight = None).
-        nonzero_tol = 1e-7
-
-        diag = np.diag(data)
-        n_nodes = len(diag)
-        if np.allclose(diag, np.zeros(n_nodes), rtol=0.0, atol=nonzero_tol):
-            node_weights = dict.fromkeys(range(n_nodes))
-        else:
-            node_weights = {i: diag[i].item() for i in range(n_nodes)}
-
-        edge_list = [
-            (i, j)
-            for i in range(n_nodes)
-            for j in range(i + 1, n_nodes)
-            if (np.abs(data[i, j]) >= nonzero_tol)
-        ]
-        edge_weights = {(i, j): data[i, j].item() for i, j in edge_list}
-
+        n_nodes = len(data)
         graph = cls.from_nodes(range(n_nodes))
-        graph.add_edges_from(edge_list)
-        graph.node_weights = node_weights
-        graph.edge_weights = edge_weights
+        for i in range(n_nodes):
+            for j in range(i + 1, n_nodes):
+                if weights[i, j] != 0:
+                    graph.add_edge(i, j, weight=weights[i, j].item())
+        if np.any(np.diag(data)):
+            graph.node_weights = np.diag(data).tolist()
         return graph
 
     def to_matrix(self) -> npt.NDArray[np.float64]:

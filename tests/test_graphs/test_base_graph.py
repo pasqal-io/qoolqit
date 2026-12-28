@@ -290,8 +290,9 @@ def test_basegraph_constructors(n_nodes: int) -> None:
     assert graph2.is_ud_graph()
 
 
-def test_from_matrix_accepts_a_triangular_matrix() -> None:
-    upper = np.array([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]])
+@pytest.mark.parametrize("scale", [1.0, 1e-12])
+def test_from_matrix_accepts_a_triangular_matrix(scale: float) -> None:
+    upper = scale * np.array([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]])
     symmetric = upper + np.triu(upper, k=1).T
     for matrix in (upper, upper.T):
         np.testing.assert_array_equal(BaseGraph.from_matrix(matrix).to_matrix(), symmetric)
@@ -348,13 +349,12 @@ def test_from_matrix(n_nodes: int) -> None:
     np.testing.assert_allclose(node_weights, data_diag)
 
     # Build a fresh matrix for the second sub-test: zero out the diagonal and some random edges
-    almost_zero = 1e-14
     data2 = data_copy.copy()
-    np.fill_diagonal(data2, almost_zero)
+    np.fill_diagonal(data2, 0.0)
     random_edges_removal = random_edge_list(range(n_nodes), k=4)
     i_list, j_list = zip(*random_edges_removal, strict=True)
-    data2[i_list, j_list] = almost_zero
-    data2[j_list, i_list] = almost_zero
+    data2[i_list, j_list] = 0.0
+    data2[j_list, i_list] = 0.0
 
     graph = BaseGraph.from_matrix(data2)
 
