@@ -19,18 +19,12 @@ Modules:
 
 Classes:
 
-- **`BaseEmbedder`** –
-
-  Abstract base class for all embedders.
 - **`Blade`** –
 
   A matrix to graph embedder using the BLaDE algorithm.
 - **`BladeConfig`** –
 
   Configuration parameters to embed with BLaDE.
-- **`EmbedderConfig`** –
-
-  Base dataclass for all embedding algorithm configurations.
 - **`GraphEmbedder`** –
 
   Base class of the embedders that return a graph with coordinates.
@@ -52,150 +46,6 @@ Classes:
 - **`SpringLayoutEmbedder`** –
 
   A graph to graph embedder using the spring layout algorithm.
-
-### BaseEmbedder
-
-```
-BaseEmbedder(algorithm: Callable, config: ConfigType)
-```
-
-Abstract base class for all embedders.
-
-An embedder is a function that maps a InDataType to an OutDataType through an embedding algorithm. Parameters of the embedding algorithm can be customized through the EmbedderConfig.
-
-An algorithm should be a standalone function that takes a piece of data of an InDataType and maps it to an OutDataType. Any extra configuration parameters taken as input by the algorithm function should be defined in the config dataclass, inheriting from EmbedderConfig.
-
-Parameters:
-
-- **`algorithm`** (`Callable`) –
-
-  a callable to the algorithm function.
-- **`config`** (`ConfigType`) –
-
-  a config dataclass holding parameter values for the algorithm.
-
-Methods:
-
-- **`__repr__`** –
-
-  Return the embedder name, algorithm and config.
-- **`embed`** –
-
-  Validates the input, runs the embedding algorithm, and validates the output.
-- **`validate_input`** –
-
-  Checks if the given data is compatible with the embedder.
-- **`validate_output`** –
-
-  Checks if the resulting output is expected by the embedder.
-
-Attributes:
-
-- **`algorithm`** (`Callable`) –
-
-  Returns the callable to the embedding algorithm.
-- **`config`** (`ConfigType`) –
-
-  Returns the config for the embedding algorithm.
-- **`info`** (`str`) –
-
-  Prints info about the embedding algorithm.
-
-#### algorithm
-
-```
-algorithm: Callable
-```
-
-Returns the callable to the embedding algorithm.
-
-#### config
-
-```
-config: ConfigType
-```
-
-Returns the config for the embedding algorithm.
-
-#### info
-
-```
-info: str
-```
-
-Prints info about the embedding algorithm.
-
-#### \_\_repr\_\_
-
-```
-__repr__() -> str
-```
-
-Return the embedder name, algorithm and config.
-
-#### embed
-
-```
-embed(data: InDataType) -> OutDataType
-```
-
-Validates the input, runs the embedding algorithm, and validates the output.
-
-Parameters:
-
-- **`data`** (`InDataType`) –
-
-  the data to embed.
-
-#### validate\_input
-
-```
-validate_input(data: InDataType) -> None
-```
-
-Checks if the given data is compatible with the embedder.
-
-Each embedder should write its own data validator. If the data is not of the supported type or in the specific supported format for that embedder, an error should be raised.
-
-Parameters:
-
-- **`data`** (`InDataType`) –
-
-  the data to validate.
-
-Raises:
-
-- `TypeError` –
-
-  if the data is not of the supported type.
-- `SomeError` –
-
-  some other error if other constraints are not met.
-
-#### validate\_output
-
-```
-validate_output(result: OutDataType) -> None
-```
-
-Checks if the resulting output is expected by the embedder.
-
-Each embedder should write its own output validator. If the result is not of the supported type or in the specific supported format for that embedder, an error should be raised.
-
-Parameters:
-
-- **`result`** (`OutDataType`) –
-
-  the output to validate.
-
-Raises:
-
-- `TypeError` –
-
-  if the output is not of the supported type.
-- `SomeError` –
-
-  some other error if other constraints are not met.
 
 ### Blade
 
@@ -561,30 +411,6 @@ Parameters:
 - **`device`** (`Device`) –
 
   the QoolQit device to use to set the maximum ratio between the maximum radial distance and the minimum pairwise distance between atoms.
-
-#### dict
-
-```
-dict() -> dict
-```
-
-Returns the dataclass as a dictionary.
-
-### EmbedderConfig
-
-```
-EmbedderConfig()
-```
-
-Base dataclass for all embedding algorithm configurations.
-
-Subclasses define parameters specific to their algorithms. Each config should define fields that directly translate to arguments in the respective embedding function it configures.
-
-Methods:
-
-- **`dict`** –
-
-  Returns the dataclass as a dictionary.
 
 #### dict
 

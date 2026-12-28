@@ -33,7 +33,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from qoolqit.embedding import EmbedderConfig, GraphToGraphEmbedder
+from qoolqit.embedding import GraphToGraphEmbedder
+from qoolqit.embedding.base_embedder import EmbedderConfig
 from qoolqit.graphs import DataGraph
 
 
