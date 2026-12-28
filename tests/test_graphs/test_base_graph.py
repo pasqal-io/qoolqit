@@ -290,6 +290,20 @@ def test_basegraph_constructors(n_nodes: int) -> None:
     assert graph2.is_ud_graph()
 
 
+@pytest.mark.parametrize("scale", [1.0, 1e6])
+def test_from_matrix_triangular_or_nearly_symmetric(scale: float) -> None:
+    upper = scale * np.array([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]])
+    symmetric = upper + np.triu(upper, k=1).T
+    nearly_symmetric = symmetric + 1e-10 * np.tril(symmetric, k=-1)
+    for matrix in (upper, upper.T, nearly_symmetric):
+        np.testing.assert_array_equal(BaseGraph.from_matrix(matrix).to_matrix(), symmetric)
+
+
+def test_from_matrix_rejects_a_non_square_matrix() -> None:
+    with pytest.raises(ValueError, match="2D square matrix required"):
+        BaseGraph.from_matrix(np.ones((1, 3)))
+
+
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
 def test_from_matrix(n_nodes: int) -> None:
     data = np.random.default_rng(0).random((n_nodes, n_nodes))

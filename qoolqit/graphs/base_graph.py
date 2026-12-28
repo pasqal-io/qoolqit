@@ -14,6 +14,7 @@ from matplotlib.axes import Axes
 from .utils import (
     all_node_pairs,
     distances,
+    nearly_equal,
     scale_coords,
     space_coords,
 )
@@ -145,19 +146,23 @@ class BaseGraph(nx.Graph):
 
     @classmethod
     def from_matrix(cls, data: npt.NDArray[np.float64]) -> Self:
-        """Constructs a graph from a symmetric square matrix.
+        """Constructs a graph from a symmetric or triangular square matrix.
 
         The diagonal values are set as the node weights. For each entry (i, j)
         where M[i, j] != 0 an edge (i, j) is added to the graph and the value
-        M[i, j] is set as its weight.
+        M[i, j] is set as its weight. A triangular matrix gives the same graph as
+        the symmetric matrix obtained by mirroring it.
 
         Arguments:
-            data: real symmetric square matrix.
+            data: real square matrix, symmetric or triangular.
         """
-        if data.ndim != 2:
-            raise ValueError("2D Matrix required.")
-        if not np.allclose(data, data.T, rtol=0.0, atol=1e-7):
-            raise ValueError("Matrix must be symmetric.")
+        if data.ndim != 2 or data.shape[0] != data.shape[1]:
+            raise ValueError("2D square matrix required.")
+        # Only the upper triangle is read below.
+        if not nearly_equal(data, data.T) and not nearly_equal(data, np.triu(data)):
+            if not nearly_equal(data, np.tril(data)):
+                raise ValueError("Matrix must be symmetric or triangular.")
+            data = data.T
 
         # Absolute values below this tolerance are treated as zeros.
         # The corresponding node or edge weight is neglected (weight = None).
