@@ -52,6 +52,12 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
             For a graph, a copy of it with the coordinates set. For a matrix,
             `DataGraph.from_matrix(data)` with the coordinates set: the off-diagonal
             entries are the edge weights, and the diagonal the node weights.
+
+        Raises:
+            TypeError: if the embedder doesn't support the type of `data`, or if the
+                algorithm doesn't return a numpy array.
+            ValueError: if the embedder or `DataGraph.from_matrix` rejects the matrix, or
+                if the algorithm doesn't return one row of coordinates per node.
         """
         self.validate_input(data)
         if isinstance(data, DataGraph):
