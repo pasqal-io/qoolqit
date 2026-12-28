@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
-from .blade import BladeConfig, _blade
+from ._core import BladeConfig, blade
+from .exceptions import BladeError, DistanceRatioError, DuplicatePositionsError
 
-__all__ = ["BladeConfig", "_blade"]
+__all__ = [
+    "BladeConfig",
+    "BladeError",
+    "DistanceRatioError",
+    "DuplicatePositionsError",
+    "blade",
+]

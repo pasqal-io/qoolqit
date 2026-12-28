@@ -15,7 +15,7 @@ import scipy
 from qoolqit.devices.device import Device
 from qoolqit.embedding.algorithms.blade._force import Force
 from qoolqit.embedding.algorithms.blade.exceptions import (
-    DistanceRatioException,
+    DistanceRatioError,
     DuplicatePositionsError,
 )
 from qoolqit.embedding.base_embedder import EmbedderConfig
@@ -523,7 +523,7 @@ def default_compute_regulation_cursor(_progress: float) -> float:
 default_ratio_rerun: Final[int] = 2
 
 
-def _blade(  # noqa: C901
+def blade(  # noqa: C901
     matrix: npt.ArrayLike,
     *,
     max_min_dist_ratio: float | None = None,
@@ -547,10 +547,6 @@ def _blade(  # noqa: C901
     draw_differences: bool = False,
 ) -> np.ndarray:
     """Embed an interaction matrix or QUBO with the BLaDE algorithm.
-
-    Note:
-        This function is private and not part of the public API.
-        It is documented here for internal reference only.
 
     BLaDE stands for Balanced Latently Dimensional Embedder.
     It compute positions for nodes so that their interactions
@@ -627,7 +623,7 @@ def _blade(  # noqa: C901
             to draw the differences between current and target interactions.
 
     Raises:
-        DistanceRatioException: If `max_min_dist_ratio` is set and the algorithm
+        DistanceRatioError: If `max_min_dist_ratio` is set and the algorithm
             cannot satisfy the distance ratio constraint after exhausting all
             reruns (as defined by `ratio_rerun`). The partial result is still
             accessible via the `positions` attribute of the exception.
@@ -728,7 +724,7 @@ def _blade(  # noqa: C901
 
         if output_ratio > max_min_dist_ratio:
             if ratio_rerun > 0:
-                return _blade(
+                return blade(
                     matrix=matrix,
                     max_min_dist_ratio=max_min_dist_ratio,
                     dimensions=(dimensions[-1],) * 3,
@@ -744,7 +740,7 @@ def _blade(  # noqa: C901
                     rng=rng,
                 )
 
-            raise DistanceRatioException(
+            raise DistanceRatioError(
                 required_ratio=max_min_dist_ratio, output_ratio=output_ratio, positions=positions
             )
 

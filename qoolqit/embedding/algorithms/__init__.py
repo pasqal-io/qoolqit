@@ -2,15 +2,9 @@
 
 from __future__ import annotations
 
-from .blade import BladeConfig, _blade
-from .interaction_embedding import InteractionEmbedderConfig, interaction_embedding
-from .spring_layout_embedding import SpringLayoutConfig, spring_layout_embedding
+from .blade import BladeConfig
+from .interaction_embedding import InteractionEmbedderConfig
+from .spring_layout_embedding import SpringLayoutConfig
 
-__all__ = [
-    "BladeConfig",
-    "InteractionEmbedderConfig",
-    "SpringLayoutConfig",
-    "_blade",
-    "interaction_embedding",
-    "spring_layout_embedding",
-]
+# Re-export the configs only: each function would replace the module of the same name.
+__all__ = ["BladeConfig", "InteractionEmbedderConfig", "SpringLayoutConfig"]

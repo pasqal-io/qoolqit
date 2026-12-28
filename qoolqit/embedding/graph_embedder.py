@@ -7,7 +7,7 @@ from typing_extensions import override
 
 from qoolqit.graphs import DataGraph
 
-from .algorithms import SpringLayoutConfig, spring_layout_embedding
+from .algorithms.spring_layout_embedding import SpringLayoutConfig, spring_layout_embedding
 from .base_embedder import BaseEmbedder, ConfigType
 
 

@@ -12,22 +12,18 @@ from pulser.register.special_layouts import TriangularLatticeLayout
 
 from qoolqit import AnalogDevice, DigitalAnalogDevice, MockDevice
 from qoolqit.devices import Device
-from qoolqit.embedding import Blade, BladeConfig
-from qoolqit.embedding.algorithms.blade import blade as blade_module
+from qoolqit.embedding import Blade, BladeConfig, blade
+from qoolqit.embedding.algorithms.blade import DistanceRatioError, DuplicatePositionsError
+from qoolqit.embedding.algorithms.blade import _core as blade_module
+from qoolqit.embedding.algorithms.blade._core import (
+    _symmetric_interaction_matrix,
+    update_positions,
+)
 from qoolqit.embedding.algorithms.blade._helpers import (
     distance_matrix_from_positions,
     interaction_matrix_from_positions,
     normalized_best_dist,
     normalized_interaction,
-)
-from qoolqit.embedding.algorithms.blade.blade import (
-    _blade,
-    _symmetric_interaction_matrix,
-    update_positions,
-)
-from qoolqit.embedding.algorithms.blade.exceptions import (
-    DistanceRatioException,
-    DuplicatePositionsError,
 )
 
 
@@ -349,7 +345,7 @@ def test_force_based_embedding(
         ]
     )
 
-    positions = _blade(
+    positions = blade(
         matrix=qubo,
         max_min_dist_ratio=max_dist / min_dist,
         starting_positions=np.array([[-1, 1], [1, 1], [1, -1], [-1, -1]]) * max_dist / 3,
@@ -388,7 +384,7 @@ def test_high_dimension_increase_after_equilibrium() -> None:
             [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
         ]
     )
-    _blade(qubo, dimensions=(2, 2, 10), steps_per_round=100)
+    blade(qubo, dimensions=(2, 2, 10), steps_per_round=100)
 
 
 def test_initial_positions_with_fewer_dimensions_than_starting_dimensions() -> None:
@@ -404,7 +400,7 @@ def test_initial_positions_with_fewer_dimensions_than_starting_dimensions() -> N
     expected_interactions = np.triu(normalized_interaction(expected_distances), k=1)
 
     starting_positions = np.array([[-1, 1], [1, 1], [1, -1], [-1, -1]])
-    positions = _blade(
+    positions = blade(
         expected_interactions,
         starting_positions=starting_positions,
         dimensions=(starting_positions.shape[1] + 2, 2),
@@ -501,7 +497,7 @@ def test_simple_positions(use_torch: bool) -> None:
         ]
     )
     matrix = torch.from_numpy(qubo) if use_torch else qubo
-    positions = _blade(matrix, dimensions=(2, 2), steps_per_round=100)
+    positions = blade(matrix, dimensions=(2, 2), steps_per_round=100)
     assert isinstance(positions, np.ndarray)
     distances = np.triu(
         np.linalg.norm(positions[np.newaxis, :, :] - positions[:, np.newaxis, :], axis=-1), k=1
@@ -532,7 +528,7 @@ def test_embed_3_nodes(dimensions: tuple[int, ...], steps_per_round: int) -> Non
     target_interactions = interaction_matrix_from_positions(target_positions)
     np.fill_diagonal(target_interactions, 0)
 
-    blade_pos = _blade(target_interactions, dimensions=dimensions, steps_per_round=steps_per_round)
+    blade_pos = blade(target_interactions, dimensions=dimensions, steps_per_round=steps_per_round)
     blade_interactions = interaction_matrix_from_positions(blade_pos)
     quality = np.linalg.norm(target_interactions - blade_interactions)
     np.testing.assert_allclose(quality, 0.0, atol=1e-2)
@@ -546,8 +542,8 @@ def test_raises_distance_ratio_exception_when_ratio_cannot_be_met() -> None:
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
 
-    with pytest.raises(DistanceRatioException) as exc_info:
-        _blade(
+    with pytest.raises(DistanceRatioError) as exc_info:
+        blade(
             random_symmetric,
             max_min_dist_ratio=impossible_required_ratio,
             ratio_rerun=0,
@@ -568,7 +564,7 @@ def test_embed_medium_dense_register() -> None:
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
 
-    positions = _blade(
+    positions = blade(
         random_symmetric,
         max_min_dist_ratio=expected_ratio,
         ratio_rerun=0,
@@ -599,7 +595,7 @@ def test_embed_large_dense_register_from_hexagonal_lattice() -> None:
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
 
-    positions = _blade(
+    positions = blade(
         random_symmetric,
         max_min_dist_ratio=expected_ratio,
         rng=np.random.default_rng(seed),
@@ -626,7 +622,7 @@ def test_blade_reproducible_with_rng(starting_positions: np.ndarray | None) -> N
     np.fill_diagonal(matrix, 0)
 
     def embed() -> np.ndarray:
-        return _blade(
+        return blade(
             matrix,
             dimensions=(3, 2),
             starting_positions=starting_positions,
@@ -664,7 +660,7 @@ def test_invalid_blade_config() -> None:
 @pytest.mark.parametrize("max_min_dist_ratio, atol", [(None, 1e-3), (10, 1e-1)])
 def test_disconnected_nodes(max_min_dist_ratio: int | None, atol: float) -> None:
     matrix = np.array([[0, 1, 0], [0, 0, 0], [0, 0, 0]])
-    positions = _blade(matrix, max_min_dist_ratio=max_min_dist_ratio)
+    positions = blade(matrix, max_min_dist_ratio=max_min_dist_ratio)
     interactions = interaction_matrix_from_positions(positions)
     assert np.allclose(interactions, matrix, atol=atol)
 
@@ -674,7 +670,7 @@ def test_duplicate_starting_positions_are_detected_at_first_step() -> None:
     matrix = np.ones((3, 3)) - np.eye(3)
 
     with pytest.raises(DuplicatePositionsError) as exc_info:
-        _blade(matrix, dimensions=(2,), starting_positions=starting_positions, pca=False)
+        blade(matrix, dimensions=(2,), starting_positions=starting_positions, pca=False)
 
     assert exc_info.value.step == 0
 
@@ -696,7 +692,7 @@ def test_duplicate_positions_are_detected_at_next_step(
     matrix = np.random.default_rng(0).uniform(size=(6, 6))
 
     with pytest.raises(DuplicatePositionsError) as exc_info:
-        _blade(matrix + matrix.T, max_min_dist_ratio=max_min_dist_ratio)
+        blade(matrix + matrix.T, max_min_dist_ratio=max_min_dist_ratio)
 
     assert exc_info.value.step == faulty_step + 1
 
@@ -748,8 +744,8 @@ def test_symmetric_interaction_matrix_counting_symmetric_terms_twice(
 
 def _blade_positions(matrix: np.ndarray, **kwargs: Any) -> np.ndarray:
     try:
-        return _blade(matrix, steps_per_round=50, rng=np.random.default_rng(0), **kwargs)
-    except DistanceRatioException as exception:
+        return blade(matrix, steps_per_round=50, rng=np.random.default_rng(0), **kwargs)
+    except DistanceRatioError as exception:
         return exception.positions
 
 

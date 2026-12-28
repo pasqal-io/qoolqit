@@ -18,6 +18,8 @@ from qoolqit.embedding import (
     SpringLayoutConfig,
     SpringLayoutEmbedder,
 )
+from qoolqit.embedding.algorithms.blade import BladeError, DistanceRatioError
+from qoolqit.embedding.algorithms.blade import exceptions as blade_exceptions
 from qoolqit.graphs import DataGraph
 from qoolqit.postprocessing import bootstrap_error, occupation_from_bitstrings
 from qoolqit.waveforms import (
@@ -45,6 +47,16 @@ def test_waveforms_deprecation_warning(deprecated_name: str, expected_type: type
     with pytest.warns(DeprecationWarning, match=f"{deprecated_name} is deprecated"):
         cls = getattr(qoolqit, deprecated_name)
     assert cls is expected_type
+
+
+@pytest.mark.parametrize(
+    "old_name, new_type",
+    [("BladeException", BladeError), ("DistanceRatioException", DistanceRatioError)],
+)
+def test_blade_exception_old_names_are_deprecated(old_name: str, new_type: type) -> None:
+    with pytest.warns(DeprecationWarning, match=f"{old_name} is deprecated"):
+        cls = getattr(blade_exceptions, old_name)
+    assert cls is new_type
 
 
 def test_interaction_embedding_seed_is_deprecated_and_gives_the_same_result_as_rng() -> None:

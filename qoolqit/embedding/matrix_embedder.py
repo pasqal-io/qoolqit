@@ -5,14 +5,10 @@ from __future__ import annotations
 import numpy as np
 from typing_extensions import override
 
-from .algorithms import (
-    BladeConfig,
-    InteractionEmbedderConfig,
-    _blade,
-    interaction_embedding,
-)
 from .algorithms._matrices import nearly_equal
-from .algorithms.blade.blade import _symmetric_interaction_matrix
+from .algorithms.blade import BladeConfig, blade
+from .algorithms.blade._core import _symmetric_interaction_matrix
+from .algorithms.interaction_embedding import InteractionEmbedderConfig, interaction_embedding
 from .base_embedder import ConfigType
 from .graph_embedder import GraphEmbedder
 
@@ -92,7 +88,7 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
         Args:
             config (BladeConfig): configuration object for the BLaDE algorithm.
         """
-        super().__init__(_blade, config=config or BladeConfig())
+        super().__init__(blade, config=config or BladeConfig())
 
     @override
     def validate_input(self, data: object) -> None:
