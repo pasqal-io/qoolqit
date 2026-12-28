@@ -314,6 +314,15 @@ def test_from_matrix_rejects_a_non_square_matrix() -> None:
         BaseGraph.from_matrix(np.ones((1, 3)))
 
 
+@pytest.mark.parametrize("value", [np.inf, -np.inf, np.nan])
+@pytest.mark.parametrize("index", [(0, 0), (0, 1)])
+def test_from_matrix_rejects_non_finite_entries(value: float, index: tuple[int, int]) -> None:
+    matrix = np.zeros((2, 2))
+    matrix[index] = value
+    with pytest.raises(ValueError, match="must not have infinite or NaN entries"):
+        BaseGraph.from_matrix(matrix)
+
+
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
 def test_from_matrix(n_nodes: int) -> None:
     data = np.random.default_rng(0).random((n_nodes, n_nodes))

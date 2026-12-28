@@ -156,8 +156,8 @@ class BaseGraph(nx.Graph):
             data: real square matrix, symmetric or triangular.
 
         Raises:
-            ValueError: if `data` is not a 2D square matrix, or is neither symmetric nor
-                triangular.
+            ValueError: if `data` is not a 2D square matrix, has infinite or NaN entries,
+                or is neither symmetric nor triangular.
 
         Example:
             >>> matrix = np.array([[1.0, 0.5, 0.0], [0.5, 2.0, 0.3], [0.0, 0.3, 3.0]])
@@ -169,6 +169,8 @@ class BaseGraph(nx.Graph):
         """
         if data.ndim != 2 or data.shape[0] != data.shape[1]:
             raise ValueError(f"Expected a 2D square matrix, got an array of shape {data.shape}.")
+        if not np.all(np.isfinite(data)):
+            raise ValueError("Matrix must not have infinite or NaN entries.")
         # Rounding noise scales with the largest off-diagonal entry, not with each entry.
         off_diagonal = data - np.diag(np.diag(data))
         atol = 1e-7 * np.max(np.abs(off_diagonal), initial=1.0)
