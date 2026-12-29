@@ -254,9 +254,7 @@ It is defined with a detuning map modulator, which takes a waveform $\Delta(t) \
 from qoolqit import AnalogDeviceWithDMM
 from qoolqit.drive import DetuningMapModulator
 
-dmm = DetuningMapModulator(
-    waveform=ConstantWaveform(10.0, -1.0), weights={0: 1.0, 1: 0.0, 2: 0.5}
-)
+dmm = DetuningMapModulator(waveform=ConstantWaveform(10.0, -1.0), weights={0: 1.0, 1: 0.0, 2: 0.5})
 local_drive = Drive(amplitude=ConstantWaveform(10.0, 0.5), dmm=dmm)
 program_dmm = QuantumProgram(Register.line(3), local_drive)
 program_dmm.compile_to(AnalogDeviceWithDMM(), profile="max_energy")
