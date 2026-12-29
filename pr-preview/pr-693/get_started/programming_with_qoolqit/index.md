@@ -223,7 +223,7 @@ print(counts.most_common(4))
 ```
 
 ```
-[('10101010', 61), ('01010101', 46), ('11010101', 19), ('11001010', 18)]
+[('01010101', 49), ('10101010', 48), ('10111010', 22), ('10101110', 18)]
 ```
 
 The most frequent bitstrings are the two alternating patterns, in which every other atom of the ring is excited.
