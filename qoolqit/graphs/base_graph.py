@@ -179,7 +179,7 @@ class BaseGraph(nx.Graph):
             raise ValueError("Matrix must not have infinite or NaN entries.")
         if not (_is_symmetric(data) or _is_triangular(data)):
             raise ValueError("Matrix must be symmetric or triangular.")
-        # Read the triangle with the largest entry: the other one can be empty.
+        # Read the triangle with the largest entry.
         upper, lower = np.triu(data, k=1), np.tril(data, k=-1).T
         weights = max(upper, lower, key=lambda triangle: np.max(np.abs(triangle), initial=0.0))
 
