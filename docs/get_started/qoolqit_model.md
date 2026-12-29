@@ -2,27 +2,34 @@
 
 On this page, you will learn about:
 
-- The QoolQit dimensionless model for Rydberg neutral-atom systems
-- Drive strength and time regimes in the dynamics
-- The meaning of compilation
+- The Rydberg analog model, the dimensionless Hamiltonian that a QoolQit program specifies
+- How the dimensionless values of a program relate to physical units, and why a program can be rescaled
+- How to read the physical regime of a program from its parameters
+- Where QoolQit sits in the Pasqal software stack, and how the library is organized
 
-## QoolQit dimensionless model
+This page follows Section 2 of the QoolQit paper, [arXiv:2612.26233](https://arxiv.org/abs/2612.26233).
 
-In Rydberg neutral-atom systems, atoms interact through a combination of **distance-dependent interactions** and **laser-driven controls**, as described by the following dimensionless Hamiltonian:
+## The Rydberg analog model
+
+Each atom encodes a qubit in two electronic states, the ground state $|g\rangle \equiv |0\rangle$ and a Rydberg state $|r\rangle \equiv |1\rangle$.
+A QoolQit program specifies the time-dependent Hamiltonian
 
 $$
-\tilde{H}(\tilde{t}) =
-\underbrace{\sum_{i<j} \tilde{J}_{ij}\,\hat{n}_i \hat{n}_j}_{\text{interactions}}
+H(t) =
+\underbrace{\sum_{i<j} J_{ij}\,\hat{n}_i \hat{n}_j}_{\text{interactions}}
 +
-\underbrace{\sum_i \frac{\tilde{\Omega}(\tilde{t})}{2}
+\underbrace{\frac{\Omega(t)}{2} \sum_i
 \left(
-\cos(\phi) \hat{\sigma}^x_i + \sin(\phi)\hat{\sigma}^y_i
+\cos\phi\; \hat{\sigma}^x_i + \sin\phi\; \hat{\sigma}^y_i
 \right)}_{\text{global drive}}
 -
-\underbrace{\sum_i \left( \tilde{\delta}(\tilde{t}) + \epsilon_i\,\tilde{\Delta}(\tilde{t}) \right) \hat{n}_i}_{\text{detuning}}.
+\underbrace{\sum_i \left[ \delta(t) + \epsilon_i\,\Delta(t) \right] \hat{n}_i}_{\text{detuning}},
 $$
 
-Here, the $\hat{\sigma}^{x,y,z}_i$ are the Pauli operators of atom $i$ in the basis $\{|g\rangle, |r\rangle\}$, with the ground state $|g\rangle \equiv |0\rangle$ and the Rydberg state $|r\rangle \equiv |1\rangle$:
+which generates the evolution of a register of $N$ atoms from the initial state $|0\rangle^{\otimes N}$.
+All quantities in the Hamiltonian are dimensionless: throughout the documentation, the symbols $r$, $J$, $\Omega$, $\delta$, $\Delta$ and $t$ denote dimensionless quantities.
+
+Here, the $\hat{\sigma}^{x,y,z}_i$ are the Pauli operators of atom $i$ in the basis $\{|g\rangle, |r\rangle\}$:
 
 $$
 \hat{\sigma}^x=\begin{pmatrix} 0 & 1 \\ 1 & 0\end{pmatrix},
@@ -32,168 +39,179 @@ $$
 \hat{\sigma}^z=\begin{pmatrix} 1 & 0 \\ 0 & -1\end{pmatrix} = |g\rangle\langle g| - |r\rangle\langle r|,
 $$
 
-and $\hat{n}_i = \frac{1}{2}(1 - \hat{\sigma}^z_i) = |r\rangle\langle r|_i$ is the Rydberg occupation operator of atom $i$.
-With this convention, the drive term of one atom is $\frac{\tilde{\Omega}}{2}\left(e^{i\phi}|r\rangle\langle g| + e^{-i\phi}|g\rangle\langle r|\right)$.
-The drive couples $|g\rangle$ to $|r\rangle$ on all atoms, and its phase $\phi$ sets the axis in the $x$–$y$ plane of the Bloch sphere around which it rotates each atom.
-The detuning has a global part $\tilde{\delta}$ and an optional local part $\epsilon_i\tilde{\Delta}$.
-The local part has a time dependence $\tilde{\Delta}(\tilde{t}) \leq 0$ common to all atoms and a spatial pattern fixed by the weights $\epsilon_i \in [0, 1]$, so it can only lower the detuning.
-It is set by the [Detuning Map Modulator](../fundamentals/quantum_program.md#detuning-map-modulator) (DMM), which needs a device with a DMM channel: not every device has one.
+and $\hat{n}_i = \frac{1}{2}(1 - \hat{\sigma}^z_i) = |r\rangle\langle r|_i$ is the Rydberg occupation of atom $i$.
+With this convention, the drive term of one atom is $\frac{\Omega}{2}\left(e^{i\phi}|r\rangle\langle g| + e^{-i\phi}|g\rangle\langle r|\right)$.
 
-The evolution starts from $|0\rangle^{\otimes N}$, with all $N$ atoms in the ground state.
-At the end, all atoms are measured in the computational basis, and each run returns a bitstring $x = x_0 x_1 \dots x_{N-1}$, with $x_i \in \{0, 1\}$ the outcome of the $i$-th atom of the register.
+The three terms of the Hamiltonian are:
 
-The following table summarizes the dimensionless parameters defining the Hamiltonian and their allowed ranges. Collectively, these parameters define a **quantum program**, which fully specifies the time-dependent Hamiltonian introduced above.
+- **Interactions**, between atoms that are both in the Rydberg state, with $J_{ij} = r_{ij}^{-6}$ depending on their distance $r_{ij}$.
+- **Global drive**, a laser field that couples $|g\rangle$ to $|r\rangle$ on all atoms with amplitude $\Omega$ and phase $\phi$. The phase sets the axis in the $x$–$y$ plane of the Bloch sphere around which the drive rotates each atom.
+- **Detuning** from the transition, with a global part $\delta$ and an optional local part $\epsilon_i \Delta$. The local part has a time dependence $\Delta(t) \leq 0$ common to all atoms and a spatial pattern fixed by the weights $\epsilon_i \in [0, 1]$, so it can only lower the detuning. It is set by the [Detuning Map Modulator](../fundamentals/quantum_program.md#detuning-map-modulator) (DMM), which needs a device with a DMM channel: not every device has one.
+
+At the end of the evolution, all atoms are measured in the computational basis, and each run returns a bitstring $x = x_0 x_1 \dots x_{N-1}$, with $x_i \in \{0, 1\}$, corresponding to the basis state $|x_0 x_1 \dots x_{N-1}\rangle$.
+
+The following table summarizes the parameters of the Hamiltonian and their allowed ranges. Together, they define a **quantum program**.
 
 | Symbol | Description | Range |
 |--------|-------------|-------|
-| $\tilde{r}_{ij}$ | Distance between atom sites $i$ and $j$ | $\geq 1$ |
-| $\tilde{J}_{ij}=1/\tilde{r}_{ij}^6$ | Distance-dependent coupling between atom sites $i$ and $j$. Sets how strongly excited atoms interact. | $[0,\,1]$ |
-| $\tilde{\Omega}(\tilde{t})$ | Global time-dependent drive's amplitude. Sets how strongly the atoms are driven. | $\geq 0$ |
-| $\tilde{\delta}(\tilde{t})$ | Global time-dependent drive's detuning | any real value |
-| $\phi$ | Global drive's phase | $[0,\,2\pi)$ |
-| $\tilde{\Delta}(\tilde{t})$ | Additional global time-dependent drive's detuning | $\leq 0$ |
-| $\epsilon_i$ | Local detuning weight for atom $i$ to locally modulate $\tilde{\Delta}$ | $[0,\,1]$ |
-| $\tilde{t}$ | Dimensionless time | $> 0$ |
+| $r_{ij}$ | Distance between atoms $i$ and $j$ | $\geq 1$ |
+| $J_{ij} = r_{ij}^{-6}$ | Interaction between atoms $i$ and $j$ | $(0,\,1]$ |
+| $\Omega(t)$ | Amplitude of the global drive | $\geq 0$ |
+| $\delta(t)$ | Global detuning | any real value |
+| $\phi$ | Phase of the global drive | $[0,\,2\pi)$ |
+| $\Delta(t)$ | Time dependence of the local detuning | $\leq 0$ |
+| $\epsilon_i$ | Weight of the local detuning on atom $i$ | $[0,\,1]$ |
+| $t$ | Time | $\geq 0$ |
+
+The ranges of $r_{ij}$ and $J_{ij}$ hold with the default units, introduced in [Relation to physical units](#relation-to-physical-units).
 
 ### Ising form
 
 With $\hat{n}_i = \frac{1}{2}(1 - \hat{\sigma}^z_i)$ and $\phi = 0$, the Hamiltonian takes the form of an Ising model in a transverse and a longitudinal field:
 
 $$
-\tilde{H} =
-\sum_{i<j} \frac{\tilde{J}_{ij}}{4}\, \hat{\sigma}^z_i \hat{\sigma}^z_j
-+ \frac{\tilde{\Omega}}{2} \sum_i \hat{\sigma}^x_i
-+ \frac{1}{2} \sum_i \Big[ \tilde{\delta}_i - \frac{1}{2} \sum_{j \neq i} \tilde{J}_{ij} \Big] \hat{\sigma}^z_i + \text{const},
+H =
+\sum_{i<j} \frac{J_{ij}}{4}\, \hat{\sigma}^z_i \hat{\sigma}^z_j
++ \frac{\Omega}{2} \sum_i \hat{\sigma}^x_i
++ \frac{1}{2} \sum_i \Big[ \delta_i - \frac{1}{2} \sum_{j \neq i} J_{ij} \Big] \hat{\sigma}^z_i + \text{const},
 $$
 
-where $\tilde{\delta}_i = \tilde{\delta} + \epsilon_i \tilde{\Delta}$ is the total detuning of atom $i$.
+where $\delta_i = \delta + \epsilon_i \Delta$ is the total detuning of atom $i$.
 The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field.
-The interactions reduce this longitudinal field by a site-dependent amount $\frac{1}{2}\sum_{j \neq i} \tilde{J}_{ij}$, so atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform.
+The interactions reduce this longitudinal field by a site-dependent amount $\frac{1}{2}\sum_{j \neq i} J_{ij}$, so that atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform.
 The [TFIM tutorial](../tutorials/Critical_state_TFIM.md) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
-### Interaction reference
+### Relation to physical units
 
-In QoolQit, the dimensionless Hamiltonian is obtained from the physical Hamiltonian (see [Derivation](#derivation-the-maximum-interaction-energy-reference)) by rescaling the interaction and the drive terms such that, equivalently:
+A physical value is the product of a dimensionless quantity and a unit.
+Three units enter the model, for distance, energy and time:
 
-- The minimum pairwise distance between atoms is $1$:
+| Unit | Physical value | Expressed in |
+|------|----------------|--------------|
+| Distance $r_0$ | Two atoms at the distance $r_{ij}$ of the program are placed at the physical distance $r_0\, r_{ij}$ | $\mu\mathrm{m}$ |
+| Energy $E_0$ | The drive has the physical amplitude $E_0\, \Omega$ and the physical detunings $E_0\, \delta$ and $E_0\, \Delta$ | $\mathrm{rad}/\mu\mathrm{s}$ |
+| Time $t_0$ | The time $t$ corresponds to the physical time $t_0\, t$ | $\mu\mathrm{s}$ |
 
-$$\tilde{r}_{ij}\geq 1$$
-
-- The maximum interaction energy (since $\tilde{J}_{ij}=1/\tilde{r}_{ij}^{6}$) is 1:
-
-$$\tilde{J}_{ij}\leq 1$$
-
-!!! info "QoolQit Model"
-
-    QoolQit introduces a **dimensionless model** where all quantities are expressed relative to an **interaction reference**, such that $\tilde{r}_{ij}\geq 1$ and $\tilde{J}_{ij}\leq 1$.
-
-Such a reference makes the program definition hardware independent and provides several advantages:
-
-- **Removal of hardware-specific constants:** By defining a new unit of energy, all device-dependent constants are factored out.
-- **Dimensionless parameters:** Expressing drive and interaction strengths as dimensionless quantities makes it easier to explore different physical regimes.
-- **Portability:** Programs can be transferred across different devices and hardware generations with minimal modifications, improving reproducibility and reducing platform-specific code.
-- **Hardware-agnostic algorithm development:** Developers can design algorithms that focus on the underlying physics and computational logic rather than hardware-specific implementation details.
-
-To help users understand how to define a program, we briefly describe below the expected physical regimes for particular choices of driving strength (amplitude) and program duration. We will see that their values relative to the program's maximum interaction strength are what matter. Thus QoolQit's choice of dimensionless units is natural: interactions are always of order unity, providing an intuitive reference scale for all other quantities.
-
-### Drive regimes
-
-Since the drive's amplitude $\tilde{\Omega}$ is expressed relative to the maximum interaction strength, strong and weak drive regimes are defined independently of the specific geometry:
-
-| Regime       | Condition                                   | Intuition                                                          |
-| ------------ | ------------------------------------------- | ------------------------------------------------------------------ |
-| Strong drive | $\tilde{\Omega} \gg \tilde J_{\text{max}}$  | Controls dominate; interactions are a perturbation                 |
-| Balanced     | $\tilde{\Omega} \sim \tilde J_{\text{max}}$ | Controls and interactions compete                                  |
-| Weak drive   | $\tilde{\Omega} \ll \tilde J_{\text{max}}$  | Interactions dominate; blockade and correlation effects are strong |
-
-The same comparison holds for each pair of atoms: a pair $(i, j)$ is blockaded when $\tilde{\Omega} \ll \tilde{J}_{ij}$, that is, when it is well inside the [blockade radius](atoms_as_qubits.md#blockaded-or-not-distance-against-drive) $\tilde{r}_b = \tilde{\Omega}^{-1/6}$.
-In a generic register, different pairs can be in different regimes at the same time.
-
-### Time regimes
-
-In an interacting many-body system, time can be naturally measured relative to the timescale on which interactions generate correlations. Roughly speaking, a time $\tilde{t} \sim 1/\tilde J_{\text{max}}$ is enough for nearest-neighbor sites to begin developing correlations. More generally, $\tilde{t} \sim n/\tilde J_{\text{max}}$ can be interpreted as the timescale on which correlations may have propagated over a distance of order $n$ lattice spacings.
-
-| Regime            | Condition                                | Intuition                                                                                   |
-| ----------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Short time        | $\tilde{t} \ll 1/\tilde J_{\text{max}}$  | Evolution is too brief for interactions to significantly build up correlations              |
-| Intermediate time | $\tilde{t} \sim 1/\tilde J_{\text{max}}$ | Interactions begin to visibly affect the dynamics; nearest-neighbor correlations can emerge |
-| Long time         | $\tilde{t} \gg 1/\tilde J_{\text{max}}$  | Correlations and many-body interaction effects have had time to spread across the system    |
-
-Similarly, a pair $(i, j)$ becomes correlated once $\tilde{t} \gtrsim 1/\tilde{J}_{ij}$ and the drive has had time to excite it, $\tilde{t} \gtrsim 1/\tilde{\Omega}$.
-The closest pairs are correlated first, and distant atoms later, mostly through chains of close neighbors rather than through their weak direct interaction.
-
-Next we will discuss the compilation, the crucial step to translate a QoolQit dimensionless program to a sequence of operations that can be realized on a real neutral-atom-based QPU.
-
-## Compilation
-
-A QoolQit program is expressed in dimensionless units, allowing users to define problems independently of any specific hardware platform.
-In contrast, hardware specifications are given in physical units and can only realize a limited range of parameter values.
-Thus, before executing it on real hardware, a program must be compiled. This happens in two steps:
-
-- **Dimensionalization**: Converts dimensionless parameters into physical units of energy, distance, and time so that they are compatible with the capabilities of the target device, when possible.
-- **Translation**: Compiles the program into a lower-level representation that can directly instruct the target hardware (e.g., a [Pulser sequence](https://docs.pasqal.com/pulser/)).
-
-We refer to this overall two-step process as **compilation**.
-
-!!! info "Compilation in QoolQit"
-
-    Translating a program to physical units and a set of hardware executable instructions.
-
-As anticipated, the choice of device sets the reference interaction energy.
-Consequently, the conversion to physical units, such as distances and laser amplitudes, is determined during the compilation step for the target device.
-The next section introduces the dimensionless model used in QoolQit, provides a brief derivation, and explains how the corresponding conversion factors to physical units are obtained.
-
-### Derivation: the maximum interaction energy reference
-
-This section describes how QoolQit's dimensionless formulation connects to real physical quantities, precisely defining the reference interaction energy.
-In physical units, the Rydberg Hamiltonian reads:
+With $\hbar = 1$, the atoms then evolve under the Hamiltonian
 
 $$
-H(t) =
-\underbrace{\sum_{i<j} \frac{C_6}{r_{ij}^{6}} \hat{n}_{i} \hat{n}_{j}}_{\text{interactions}}
-+
-\underbrace{\sum_i \frac{\Omega(t)}{2}\left(\cos(\phi)\,\hat{\sigma}_{i}^{x} + \sin(\phi)\,\hat{\sigma}_{i}^{y}\right)}_{\text{global drive}}
--
-\underbrace{\sum_i \left(\delta(t) + \epsilon_i\Delta(t)\right)\hat{n}_{i}}_{\text{detuning}}.
+\sum_{i<j} \frac{C_6}{(r_0\, r_{ij})^{6}}\, \hat{n}_i \hat{n}_j
++ \frac{E_0\, \Omega(t)}{2} \sum_i \left( \cos\phi\; \hat{\sigma}^x_i + \sin\phi\; \hat{\sigma}^y_i \right)
+- E_0 \sum_i \left[ \delta(t) + \epsilon_i\, \Delta(t) \right] \hat{n}_i,
 $$
 
-| Symbol                                | Description                                                                        | units                                     |
-| ------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- |
-| $C_6(n)$                              | Interaction coefficient for Rydberg level $n$. Also depends on the atomic species. | $\mathrm{rad/\mu s}\times\mu\mathrm{m}^6$ |
-| $r_{ij}$                              | Physical distance between atom sites $i$ and $j$.                                  | $\mu\mathrm{m}$                           |
-| $\Omega(t)$, $\delta(t)$, $\Delta(t)$ | Physical drive parameters.                                                         | $\mathrm{rad/\mu s}$                      |
-| $t$                                   | Physical time.                                                                     | $\mu\mathrm{s}$                           |
-
-Every neutral-atom device is characterized by a minimum allowed atom separation $r_{\text{min}}^{d}$, determined by hardware constraints. This minimum spacing corresponds to the largest pairwise interaction the device can produce:
-
-!!! info "Maximum interaction energy"
-
-    $$
-    J_{\text{max}}^{d} = \frac{C_6}{(r_{\text{min}}^{d})^{6}}.
-    $$
-
-    Both $r_{\text{min}}^{d}$ and $J_{\text{max}}^{d}$ are **device constants**. They are determined by the particular hardware on which the program is executed.
-
-QoolQit takes this $J_{\text{max}}^{d}$ as the **reference energy scale** for adimensionalization, and the corresponding minimum spacing as the reference distance.
-
-All Hamiltonian parameters, and the time, are expressed relative to this fixed scale:
+where $C_6$ is the van der Waals coefficient of the Rydberg level in use.
+This Hamiltonian is equal to $E_0\, H(t)$, and the Schrödinger equation keeps its form, $i\, \partial_t |\psi\rangle = H |\psi\rangle$, provided that
 
 $$
-\tilde{r}_{ij} = \frac{r_{ij}}{r_{\text{min}}^{d}},
-\qquad
-\tilde{J}_{ij} = \frac{1}{\tilde{r}_{ij}^6} = \frac{C_6/r_{ij}^6}{J_{\text{max}}^{d}},
+E_0\, r_0^{6} = C_6, \qquad E_0\, t_0 = 1.
 $$
 
+The three units are therefore fixed by the choice of one of them.
+
+Every device has a minimum distance $r_{\min}$ at which two atoms can be placed, and therefore a maximum interaction strength
+
 $$
-\tilde{\Omega} = \frac{\Omega}{J_{\text{max}}^{d}},
-\qquad
-\tilde{\delta} = \frac{\delta}{J_{\text{max}}^{d}},
-\qquad
-\tilde{\Delta} = \frac{\Delta}{J_{\text{max}}^{d}},
-\qquad
-\tilde{t} = J_{\text{max}}^{d}\, t.
+J_{\max} = \frac{C_6}{r_{\min}^{6}}.
 $$
 
-Most programs are built starting from the definition of a set of coordinates for the atoms (register), or equivalently an interaction matrix.
-For this reason renormalization provides a natural constraint for program feasibility.
-Since $J_{\text{max}}^{d}$ is the largest interaction the device can produce, every physically realizable register satisfies $\tilde r_{ij} \geq 1$ or equivalently $\tilde J_{ij} \leq 1$.
+!!! info "Default units"
+
+    By default, QoolQit sets $r_0 = r_{\min}$, which gives $E_0 = J_{\max}$: the unit of energy is the interaction between two atoms at the minimum distance.
+    With this choice, every register that the device can realize satisfies $r_{ij} \geq 1$, hence $J_{ij} \leq 1$.
+
+The constants $C_6$ and $r_{\min}$ are properties of the device and enter only at compilation: a program does not depend on them, and the same program can be compiled to different devices.
+Together with $J_{\max}$ and the three units, they are the only symbols of this page that carry physical dimensions.
+### Rescaling
+
+The evolution generated by $H(t)$ is unchanged by the transformation
+
+$$
+H \to \alpha H, \qquad t \to t/\alpha,
+$$
+
+with $\alpha > 0$, which multiplies all energies by $\alpha$, divides all distances by $\alpha^{1/6}$ and divides the duration by $\alpha$.
+A program therefore defines a family of equivalent physical implementations.
+
+By default, the compiler translates the program as written, with the conversion factors of the device.
+Optionally, it uses this freedom to select the implementation with the **largest energy scale** allowed by the device, and hence the **shortest duration**.
+The two choices are the compilation profiles described in [Compiling a Quantum Program](../fundamentals/compilation/rationale.md).
+
+### Regimes
+
+In dimensionless units, the physical regime of a program can be read directly from its parameters.
+The behavior of a pair of atoms $(i, j)$ is set by the ratios $\Omega / J_{ij}$ and $t\, J_{ij}$.
+For a pair at unit distance, $J_{ij} = 1$ and the two ratios reduce to $\Omega$ and $t$ themselves.
+
+The first ratio compares the drive with the interaction of the pair:
+
+| Condition | Regime | Behavior |
+|-----------|--------|----------|
+| $\Omega / J_{ij} \ll 1$ | Blockade | The interaction shifts the doubly excited state $\vert rr\rangle$ out of resonance with the drive, so that the two atoms cannot be excited at the same time |
+| $\Omega / J_{ij} \sim 1$ | Competition | The drive and the interaction compete |
+| $\Omega / J_{ij} \gg 1$ | Drive dominates | The interaction acts as a perturbation |
+
+The Rydberg blockade applies to pairs closer than the [blockade radius](atoms_as_qubits.md#blockaded-or-not-distance-against-drive) $r_b = \Omega^{-1/6}$, at which $J = \Omega$.
+In a register with several distances, different pairs are in different regimes at the same time.
+
+The second ratio compares the duration with the interaction time of the pair:
+
+| Condition | Behavior |
+|-----------|----------|
+| $t\, J_{ij} \ll 1$ | The interaction has no time to correlate the two atoms |
+| $t\, J_{ij} \gtrsim 1$ | The two atoms become correlated |
+
+The closest pairs are correlated first.
+Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.
+
+## QoolQit in the software stack
+
+The software that Pasqal provides for its processors is organized in four layers, which follow the steps from a problem to its solution on a quantum processor.
+The figure below shows a simplified view of them from the perspective of QoolQit, and the [Pasqal documentation](https://docs.pasqal.com/) gives a comprehensive overview.
+Each layer is addressed to users with a different knowledge of quantum computing.
+
+![Software stack of Pasqal](../extras/assets/software_stack.svg)
+
+The light-teal panels are the four layers, with QoolQit highlighted, and the expected users of each layer are listed on the right.
+Arrows follow a problem from the use case to its execution, on an emulator or a QPU.
+
+1. **Real-world solutions** contains the use cases, in domains such as logistics, finance, energy, telecommunications, chemistry and materials science. Its users are domain experts, interested in the impact of a solution rather than in the method that produces it, and need no knowledge of quantum computing.
+2. **Quantum applications** solves the technical problems derived from the use cases, such as combinatorial optimization, the quantum simulation of materials and machine learning, with hybrid quantum-classical algorithms. Its users are mathematical modelers, who employ its libraries, such as [qubo-solver](https://github.com/pasqal-io/qubo-solver) for optimization, without a detailed knowledge of the quantum part.
+3. **Quantum SDKs** are libraries to design and run quantum algorithms on neutral-atom hardware, on which the applications of the second layer are built. Its users belong to two groups: *quantum-active researchers*, for instance in optimization, machine learning or materials science, who have a partial knowledge of quantum computing and look for quantum algorithms that improve the solution of their problems, and *quantum experts*, with a background in quantum computing or quantum physics, who develop new quantum algorithms and software components.
+4. **Execution** is about the integration, benchmarking and scaling of the algorithms. Programs are run by submitting jobs through Pasqal Cloud or third-party cloud providers, which dispatch them to the QPUs or to the emulators: pulser-simulation, emu-sv and emu-mps. Every program runs on this layer, but its direct users are execution and infrastructure experts, who work on hybrid workflows, emulation resources and cloud access.
+
+QoolQit belongs to the third layer and is designed for both groups of its users.
+A QoolQit program is written in the dimensionless units of [the Rydberg analog model](#the-rydberg-analog-model), close to the formulation of the problem, and abstracts the hardware away: the compiler sets its physical values for the chosen device and converts it to a Pulser sequence.
+
+[Pulser](https://docs.pasqal.com/pulser/) has a lower level of abstraction and gives direct access to the hardware: a Pulser program is a register of atomic positions and a sequence of pulses acting on them, written in physical units for a given device, and it is the representation that is sent to the emulators and to the QPUs.
+This level gives full control of the hardware and suits the quantum experts, but a program has to be adapted to match the hardware constraints of each device.
+Other SDKs for analog neutral-atom processors work at the same level, among which Bloqade, developed by QuEra, and the analog Hamiltonian simulation (AHS) module of Amazon Braket.
+
+## Architecture
+
+The figure below shows the main classes of the library and the flow of a computation, panel by panel.
+To install QoolQit, see the [Quick Run Guide](quick_run_guide.md#installation).
+
+![Structure of the library, from the problem to the results](../extras/assets/library_architecture.svg)
+
+White boxes are classes or Python types, gray arrows combine objects, labels ending in `()` name a method and the others an argument, and dashed elements are optional.
+
+**(a) Problem and program.** The problem is described in dimensionless units.
+The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by [embedding](../fundamentals/embedding.md) a graph or an interaction matrix, and gives access to the pairwise distances and interactions.
+The drive contains the amplitude, the detuning, the phase and, optionally, the local detuning.
+The time-dependent controls are written as waveforms, scalar functions of time defined over a finite duration, which can be concatenated and rescaled.
+
+**(b) Compilation.** The quantum program combines a register and a drive: it is the object that is compiled and executed.
+Compilation is the step at which the hardware is taken into account.
+The device contains the specification of a hardware model: its constraints, expressed in dimensionless units, and the conversion factors $r_0$, $E_0$ and $t_0$.
+Compiling converts the program to the physical units of the device, checks it against the constraints, and stores the resulting sequence in the program.
+
+**(c) Execution.** The backends execute a compiled program.
+Three are available, with a common interface: a local emulator, a remote emulator and a QPU.
+The last two need a remote connection, which also provides the remote devices.
+A backend returns a job, which reports the status of the execution.
+
+**(d) Postprocessing.** The results are retrieved from the job, with the sampled bitstrings and the values of the requested observables.
+The module [`qoolqit.postprocessing`](../reference/postprocessing.md) turns the counts of the output bitstrings into observables.
+
+Continue with [Programming with QoolQit](programming_with_qoolqit.md), which goes through these steps in code.

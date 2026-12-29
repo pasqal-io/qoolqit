@@ -20,7 +20,7 @@ Run your first experiment on a local emulator. No account or credentials are nee
 
 ### 1. Define a quantum program
 
-Create a register and a drive, combine them into a program, and compile it to a device. Values are in QoolQit's [dimensionless units](qoolqit_model.md#qoolqit-dimensionless-model). `MockDevice` is an example device that does not enforce hardware constraints.
+Create a register and a drive, combine them into a program, and compile it to a device. Values are in QoolQit's [dimensionless units](qoolqit_model.md#the-rydberg-analog-model). `MockDevice` is an example device that does not enforce hardware constraints.
 
 ``` python
 from qoolqit import (
