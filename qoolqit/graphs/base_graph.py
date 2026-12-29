@@ -149,13 +149,13 @@ class BaseGraph(nx.Graph):
     def from_matrix(cls, data: npt.NDArray[np.float64]) -> Self:
         """Constructs a graph from a symmetric or triangular square matrix.
 
-        The diagonal values are set as the node weights. For each pair of nodes i < j
-        where M[i, j] != 0, one undirected edge (i, j) is added to the graph, with
-        M[i, j] as its weight. A triangular matrix gives the same graph as the
+        The diagonal values are set as the node weights, unless they are all zero. For each
+        pair of nodes i < j where M[i, j] != 0, one undirected edge (i, j) is added to the
+        graph, with M[i, j] as its weight. A triangular matrix gives the same graph as the
         symmetric matrix obtained by mirroring it.
 
         The matrix must be symmetric or triangular up to rounding noise: within 1e-7 times
-        its largest off-diagonal entry, or 1e-14 times its largest entry.
+        its largest off-diagonal entry, or 1e-14 times its largest entry, in absolute value.
 
         Args:
             data: real square matrix, symmetric or triangular.

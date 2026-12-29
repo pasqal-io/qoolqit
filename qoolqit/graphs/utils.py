@@ -11,10 +11,10 @@ import numpy as np
 
 
 def _noise_tolerance(matrix: np.ndarray) -> float:
-    """Return the difference below which two entries of a square matrix are equal.
+    """Return the largest difference between two entries that counts as rounding noise.
 
-    It is 1e-7 times the largest off-diagonal entry. The diagonal can be much larger than
-    the couplings, so it only counts for 1e-14, about its rounding noise in float64.
+    It is 1e-7 times the largest off-diagonal entry of the matrix. The diagonal can be much
+    larger than the couplings, so it only counts for 1e-14, just above float64 rounding.
     """
     magnitudes = np.abs(matrix)
     off_diagonal = magnitudes[~np.eye(len(matrix), dtype=bool)]
