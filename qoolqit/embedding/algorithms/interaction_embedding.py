@@ -10,6 +10,7 @@ from scipy.optimize import minimize
 from scipy.spatial.distance import cdist
 
 from qoolqit._rng import _check_seed
+from qoolqit.embedding.algorithms._matrices import nearly_equal
 from qoolqit.embedding.base_embedder import EmbedderConfig
 
 
@@ -83,11 +84,11 @@ class InteractionEmbedderConfig(EmbedderConfig):
 
 def interaction_embedding(
     matrix: np.ndarray,
-    method: str,
-    x0: np.ndarray | None,
-    maxiter: int,
-    tol: float,
     *,
+    method: str = "Nelder-Mead",
+    x0: np.ndarray | None = None,
+    maxiter: int = 200000,
+    tol: float = 1e-8,
     rng: np.random.Generator | int | None = None,
 ) -> npt.NDArray[np.float64]:
     """Embed a matrix into the interaction term of the Rydberg analog model.
@@ -113,6 +114,8 @@ def interaction_embedding(
         The (N, 2) node coordinates, centered on their median.
     """
     matrix = np.asarray(matrix, dtype=np.float64)
+    if not nearly_equal(matrix, matrix.T):
+        raise ValueError("Data must be a symmetric matrix.")
 
     def cost_function(new_coords: np.ndarray) -> float:
         """Distance between the matrix and the interaction 1/r⁶."""
