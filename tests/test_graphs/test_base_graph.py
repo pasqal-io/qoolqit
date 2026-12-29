@@ -307,12 +307,18 @@ def test_from_matrix_keeps_small_couplings() -> None:
     assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e6, (0, 2): 1e-12}
 
 
-@pytest.mark.parametrize("noise", [0.0, 1e-17])
-def test_from_matrix_mirrors_a_triangular_matrix(noise: float) -> None:
-    upper = np.array([[1.0, 0.5, 0.2], [noise, 0.0, 0.3], [noise, noise, 2.0]])
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        pytest.param([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]], id="upper"),
+        pytest.param([[1.0, 0.0, 0.0], [0.5, 0.0, 0.0], [0.2, 0.3, 2.0]], id="lower"),
+        pytest.param([[1.0, 0.5, 0.2], [1e-17, 0.0, 0.3], [0.0, 1e-17, 2.0]], id="upper-noise"),
+        pytest.param([[1.0, 1e-17, 0.0], [0.5, 0.0, 1e-17], [0.2, 0.3, 2.0]], id="lower-noise"),
+    ],
+)
+def test_triangular_matrix_becomes_symmetric_in_a_round_trip(matrix: list[list[float]]) -> None:
     symmetric = [[1.0, 0.5, 0.2], [0.5, 0.0, 0.3], [0.2, 0.3, 2.0]]
-    for matrix in (upper, upper.T):
-        np.testing.assert_array_equal(BaseGraph.from_matrix(matrix).to_matrix(), symmetric)
+    np.testing.assert_array_equal(BaseGraph.from_matrix(np.array(matrix)).to_matrix(), symmetric)
 
 
 @pytest.mark.parametrize("dtype", [int, np.float32, object])
