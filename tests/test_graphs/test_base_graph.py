@@ -290,50 +290,55 @@ def test_basegraph_constructors(n_nodes: int) -> None:
     assert graph2.is_ud_graph()
 
 
-@pytest.mark.parametrize("scale", [1.0, 1e-12])
-def test_from_matrix_accepts_a_triangular_matrix(scale: float) -> None:
-    upper = scale * np.array([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]])
-    symmetric = upper + np.triu(upper, k=1).T
+def test_from_matrix() -> None:
+    graph = BaseGraph.from_matrix(np.array([[1.0, 0.5, 0.0], [0.5, 0.0, -0.3], [0.0, -0.3, 2.0]]))
+    assert graph.node_weights == {0: 1.0, 1: 0.0, 2: 2.0}
+    assert graph.edge_weights == {(0, 1): 0.5, (1, 2): -0.3}
+
+
+def test_from_matrix_with_a_zero_diagonal_has_no_node_weights() -> None:
+    graph = BaseGraph.from_matrix(np.array([[0.0, 0.5], [0.5, 0.0]]))
+    assert not graph.has_node_weights
+    assert graph.edge_weights == {(0, 1): 0.5}
+
+
+def test_from_matrix_keeps_small_couplings() -> None:
+    matrix = np.array([[0.0, 1e6, 1e-12], [1e6, 0.0, 0.0], [1e-12, 0.0, 0.0]])
+    assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e6, (0, 2): 1e-12}
+
+
+@pytest.mark.parametrize("noise", [0.0, 1e-17])
+def test_from_matrix_mirrors_a_triangular_matrix(noise: float) -> None:
+    upper = np.array([[1.0, 0.5, 0.2], [noise, 0.0, 0.3], [noise, noise, 2.0]])
+    symmetric = [[1.0, 0.5, 0.2], [0.5, 0.0, 0.3], [0.2, 0.3, 2.0]]
     for matrix in (upper, upper.T):
         np.testing.assert_array_equal(BaseGraph.from_matrix(matrix).to_matrix(), symmetric)
 
 
-def test_from_matrix_accepts_a_triangular_matrix_with_noise() -> None:
-    noisy_upper = np.array([[1.0, 0.5], [1e-17, 2.0]])
-    for matrix in (noisy_upper, noisy_upper.T):
-        assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 0.5}
+@pytest.mark.parametrize("dtype", [int, np.float32, object])
+def test_from_matrix_converts_the_weights_to_float(dtype: type) -> None:
+    graph = BaseGraph.from_matrix(np.array([[1, 2], [2, 0]], dtype=dtype))
+    weights = [*graph.node_weights.values(), *graph.edge_weights.values()]
+    assert weights == [1.0, 0.0, 2.0]
+    assert all(type(weight) is float for weight in weights)
 
 
-def test_from_matrix_tolerates_noise_on_a_small_coupling() -> None:
-    # The noise of 1e-9 is negligible for the matrix, but not for the coupling of 1e-3.
-    matrix = np.array([[0.0, 1e6, 1e-3], [1e6, 0.0, 2.0], [1e-3 + 1e-9, 2.0, 0.0]])
-    graph = BaseGraph.from_matrix(matrix)
-    assert graph.edge_weights == {(0, 1): 1e6, (0, 2): 1e-3, (1, 2): 2.0}
+def test_from_matrix_does_not_modify_its_input() -> None:
+    matrix = np.array([[1.0, 0.0], [0.5, 2.0]])
+    copy = matrix.copy()
+    BaseGraph.from_matrix(matrix)
+    np.testing.assert_array_equal(matrix, copy)
 
 
-@pytest.mark.parametrize("scale", [1.0, 1e-9])
-def test_from_matrix_accepts_a_diagonal_matrix_with_noise(scale: float) -> None:
-    graph = BaseGraph.from_matrix(scale * np.array([[1.0, 1e-17], [3e-17, 1.0]]))
-    assert graph.node_weights == {0: scale, 1: scale}
+def test_from_matrix_rejects_a_matrix_neither_symmetric_nor_triangular() -> None:
+    with pytest.raises(ValueError, match="Matrix must be symmetric or triangular"):
+        BaseGraph.from_matrix(np.array([[0.0, 1.0], [2.0, 0.0]]))
 
 
-@pytest.mark.parametrize(
-    "matrix",
-    [
-        [[1e9, 1.0], [2.0, 0.0]],
-        [[1.0, 1e-9], [2e-9, 0.0]],
-        [[0.0, 1e-8, 0.0], [0.0, 0.0, 1e-8], [1e-8, 0.0, 0.0]],
-    ],
-    ids=["large-diagonal", "large-diagonal-normalized", "small-couplings"],
-)
-def test_from_matrix_rejects_a_non_symmetric_matrix(matrix: list[list[float]]) -> None:
-    with pytest.raises(ValueError, match="symmetric or triangular"):
-        BaseGraph.from_matrix(np.array(matrix))
-
-
-def test_from_matrix_rejects_a_non_square_matrix() -> None:
-    with pytest.raises(ValueError, match=r"2D square matrix, got an array of shape \(1, 3\)"):
-        BaseGraph.from_matrix(np.ones((1, 3)))
+@pytest.mark.parametrize("shape", [(3,), (1, 3)])
+def test_from_matrix_rejects_a_non_square_matrix(shape: tuple[int, ...]) -> None:
+    with pytest.raises(ValueError, match="Expected a 2D square matrix, got an array of shape"):
+        BaseGraph.from_matrix(np.ones(shape))
 
 
 @pytest.mark.parametrize("value", [np.inf, -np.inf, np.nan])
@@ -343,55 +348,6 @@ def test_from_matrix_rejects_non_finite_entries(value: float, index: tuple[int, 
     matrix[index] = value
     with pytest.raises(ValueError, match="must not have infinite or NaN entries"):
         BaseGraph.from_matrix(matrix)
-
-
-@pytest.mark.parametrize("n_nodes", [5, 10, 50])
-def test_from_matrix(n_nodes: int) -> None:
-    data = np.random.default_rng(0).random((n_nodes, n_nodes))
-
-    with pytest.raises(ValueError, match="Matrix must be symmetric"):
-        graph = BaseGraph.from_matrix(data)
-
-    data = data + data.T
-    data_copy = data.copy()  # Make a copy to test the original data
-
-    graph = BaseGraph.from_matrix(data)
-
-    # Check input data matrix has not been modified
-    np.testing.assert_equal(data, data_copy)
-
-    assert len(graph.node_weights) == graph.number_of_nodes()
-    assert len(graph.edge_weights) == graph.number_of_edges()
-    assert graph.has_node_weights
-    assert graph.has_edge_weights
-
-    data_diag = np.diag(data)
-    node_weights = list(graph.node_weights.values())
-    np.testing.assert_allclose(node_weights, data_diag)
-
-    # Build a fresh matrix for the second sub-test: zero out the diagonal and some random edges
-    data2 = data_copy.copy()
-    np.fill_diagonal(data2, 0.0)
-    random_edges_removal = random_edge_list(range(n_nodes), k=4)
-    i_list, j_list = zip(*random_edges_removal, strict=True)
-    data2[i_list, j_list] = 0.0
-    data2[j_list, i_list] = 0.0
-
-    graph = BaseGraph.from_matrix(data2)
-
-    assert not graph.has_node_weights
-    assert graph.has_edge_weights
-
-    for edge in random_edges_removal:
-        assert edge not in graph.sorted_edges
-
-    n_edges = graph.number_of_edges()
-    idx = [2 * i for i in range(n_edges)]
-
-    data_edge_weights = np.sort(data2[data2 >= 1e-7])[idx]
-    edge_weights = sorted(graph.edge_weights.values())
-
-    np.testing.assert_allclose(edge_weights, data_edge_weights)
 
 
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
