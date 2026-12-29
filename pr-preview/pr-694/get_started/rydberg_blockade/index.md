@@ -102,8 +102,8 @@ for label, result in results.items():
 ```
 
 ```
-Blockade {'10': 469, '01': 487, '11': 36, '00': 8}
-No blockade {'00': 437, '11': 466, '10': 46, '01': 51}
+Blockade {'10': 480, '01': 485, '11': 21, '00': 14}
+No blockade {'11': 419, '00': 487, '01': 45, '10': 49}
 ```
 
 In the blockade case the pair is then close to \\((|01\\rangle + |10\\rangle)/\\sqrt{2}\\): almost all the shots are `01` or `10`, in equal parts, and `11` is rare. Without blockade, `11` is among the most frequent outcomes.
