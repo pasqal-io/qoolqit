@@ -223,7 +223,7 @@ print(counts.most_common(4))
 ```
 
 ```
-[('01010101', 49), ('10101010', 48), ('10111010', 22), ('10101110', 18)]
+[('10101010', 50), ('01010101', 42), ('10111010', 21), ('10101110', 19)]
 ```
 
 The most frequent bitstrings are the two alternating patterns, in which every other atom of the ring is excited.
@@ -262,9 +262,7 @@ The local detuning \\(\\epsilon\_i \\Delta(t)\\) of the Hamiltonian is a detunin
 from qoolqit import AnalogDeviceWithDMM
 from qoolqit.drive import DetuningMapModulator
 
-dmm = DetuningMapModulator(
-    waveform=ConstantWaveform(10.0, -1.0), weights={0: 1.0, 1: 0.0, 2: 0.5}
-)
+dmm = DetuningMapModulator(waveform=ConstantWaveform(10.0, -1.0), weights={0: 1.0, 1: 0.0, 2: 0.5})
 local_drive = Drive(amplitude=ConstantWaveform(10.0, 0.5), dmm=dmm)
 program_dmm = QuantumProgram(Register.line(3), local_drive)
 program_dmm.compile_to(AnalogDeviceWithDMM(), profile="max_energy")
