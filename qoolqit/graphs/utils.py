@@ -10,6 +10,32 @@ from math import dist, hypot
 import numpy as np
 
 
+def _noise_tolerance(matrix: np.ndarray) -> float:
+    """Return the difference below which two entries of a square matrix are equal.
+
+    It is 1e-7 times the largest off-diagonal entry. The diagonal can be much larger than
+    the couplings, so it only counts for 1e-14, about its rounding noise in float64.
+    """
+    magnitudes = np.abs(matrix)
+    off_diagonal = magnitudes[~np.eye(len(matrix), dtype=bool)]
+    largest_off_diagonal = float(np.max(off_diagonal, initial=0.0))
+    largest = float(np.max(magnitudes, initial=0.0))
+    return max(1e-7 * largest_off_diagonal, 1e-14 * largest)
+
+
+def _is_symmetric(matrix: np.ndarray) -> bool:
+    """Whether a square matrix is symmetric, within `_noise_tolerance`."""
+    return np.allclose(matrix, matrix.T, rtol=0.0, atol=_noise_tolerance(matrix))
+
+
+def _is_triangular(matrix: np.ndarray) -> bool:
+    """Whether a square matrix is upper or lower triangular, within `_noise_tolerance`."""
+    atol = _noise_tolerance(matrix)
+    is_upper = np.allclose(matrix, np.triu(matrix), rtol=0.0, atol=atol)
+    is_lower = np.allclose(matrix, np.tril(matrix), rtol=0.0, atol=atol)
+    return is_upper or is_lower
+
+
 def all_node_pairs(nodes: Iterable) -> set:
     """Return all pairs of nodes (u, v) where u < v.
 

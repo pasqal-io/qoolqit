@@ -12,6 +12,8 @@ import numpy.typing as npt
 from matplotlib.axes import Axes
 
 from .utils import (
+    _is_symmetric,
+    _is_triangular,
     all_node_pairs,
     distances,
     scale_coords,
@@ -152,6 +154,9 @@ class BaseGraph(nx.Graph):
         M[i, j] as its weight. A triangular matrix gives the same graph as the
         symmetric matrix obtained by mirroring it.
 
+        The matrix must be symmetric or triangular up to rounding noise: within 1e-7 times
+        its largest off-diagonal entry, or 1e-14 times its largest entry.
+
         Args:
             data: real square matrix, symmetric or triangular.
 
@@ -167,19 +172,16 @@ class BaseGraph(nx.Graph):
             >>> graph.edge_weights
             {(0, 1): 0.5, (1, 2): 0.3}
         """
+        data = np.array(data, dtype=np.float64)
         if data.ndim != 2 or data.shape[0] != data.shape[1]:
             raise ValueError(f"Expected a 2D square matrix, got an array of shape {data.shape}.")
         if not np.all(np.isfinite(data)):
             raise ValueError("Matrix must not have infinite or NaN entries.")
-        upper, lower = np.triu(data, k=1), np.tril(data, k=-1).T
-        max_upper = np.max(np.abs(upper), initial=0.0)
-        max_lower = np.max(np.abs(lower), initial=0.0)
-        # Set tolerance with the largest off-diagonal entry.
-        atol = 1e-7 * max(1.0, max_upper, max_lower)
-        is_triangular = min(max_upper, max_lower) <= atol
-        if not is_triangular and not np.allclose(upper, lower, rtol=0.0, atol=atol):
+        if not (_is_symmetric(data) or _is_triangular(data)):
             raise ValueError("Matrix must be symmetric or triangular.")
-        weights = upper if max_upper >= max_lower else lower
+        # Read the triangle with the largest entry: the other one can be empty.
+        upper, lower = np.triu(data, k=1), np.tril(data, k=-1).T
+        weights = max(upper, lower, key=lambda triangle: np.max(np.abs(triangle), initial=0.0))
 
         n_nodes = len(data)
         graph = cls.from_nodes(range(n_nodes))

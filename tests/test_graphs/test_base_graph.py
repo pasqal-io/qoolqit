@@ -298,16 +298,37 @@ def test_from_matrix_accepts_a_triangular_matrix(scale: float) -> None:
         np.testing.assert_array_equal(BaseGraph.from_matrix(matrix).to_matrix(), symmetric)
 
 
-def test_from_matrix_tolerates_noise_relative_to_the_largest_coupling() -> None:
-    # The noise is large for the small coupling, but not for the matrix.
-    matrix = np.array([[0.0, 1e6, 1e-3], [1e6, 0.0, 2.0], [1.1e-3, 2.0, 0.0]])
+def test_from_matrix_accepts_a_triangular_matrix_with_noise() -> None:
+    noisy_upper = np.array([[1.0, 0.5], [1e-17, 2.0]])
+    for matrix in (noisy_upper, noisy_upper.T):
+        assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 0.5}
+
+
+def test_from_matrix_tolerates_noise_on_a_small_coupling() -> None:
+    # The noise of 1e-9 is negligible for the matrix, but not for the coupling of 1e-3.
+    matrix = np.array([[0.0, 1e6, 1e-3], [1e6, 0.0, 2.0], [1e-3 + 1e-9, 2.0, 0.0]])
     graph = BaseGraph.from_matrix(matrix)
     assert graph.edge_weights == {(0, 1): 1e6, (0, 2): 1e-3, (1, 2): 2.0}
 
 
-def test_from_matrix_ignores_the_diagonal_in_the_tolerance() -> None:
+@pytest.mark.parametrize("scale", [1.0, 1e-9])
+def test_from_matrix_accepts_a_diagonal_matrix_with_noise(scale: float) -> None:
+    graph = BaseGraph.from_matrix(scale * np.array([[1.0, 1e-17], [3e-17, 1.0]]))
+    assert graph.node_weights == {0: scale, 1: scale}
+
+
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        [[1e9, 1.0], [2.0, 0.0]],
+        [[1.0, 1e-9], [2e-9, 0.0]],
+        [[0.0, 1e-8, 0.0], [0.0, 0.0, 1e-8], [1e-8, 0.0, 0.0]],
+    ],
+    ids=["large-diagonal", "large-diagonal-normalized", "small-couplings"],
+)
+def test_from_matrix_rejects_a_non_symmetric_matrix(matrix: list[list[float]]) -> None:
     with pytest.raises(ValueError, match="symmetric or triangular"):
-        BaseGraph.from_matrix(np.array([[1e9, 1.0], [2.0, 0.0]]))
+        BaseGraph.from_matrix(np.array(matrix))
 
 
 def test_from_matrix_rejects_a_non_square_matrix() -> None:
