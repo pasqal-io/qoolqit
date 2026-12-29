@@ -7,8 +7,6 @@ On this page, you will learn about:
 - How to read the physical regime of a program from its parameters
 - How the library is organized
 
-This page follows Section 2 of the QoolQit paper, [arXiv:2612.26233](<https://arxiv.org/abs/2612.26233>).
-
 ## The Rydberg analog model
 
 Each atom encodes a qubit in two electronic states, the ground state \\(|g\\rangle \\equiv |0\\rangle\\) and a Rydberg state \\(|r\\rangle \\equiv |1\\rangle\\). A QoolQit program specifies the time-dependent Hamiltonian
