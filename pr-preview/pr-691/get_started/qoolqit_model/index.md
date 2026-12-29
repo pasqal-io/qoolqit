@@ -24,25 +24,10 @@ and \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i) = |r\\rangle\\langle 
 The three terms of the Hamiltonian are:
 
 - **Interactions**, between atoms that are both in the Rydberg state, with \\(J\_{ij} = r\_{ij}^{-6}\\) depending on their distance \\(r\_{ij}\\).
-- **Global drive**, a laser field that couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms with amplitude \\(\\Omega\\) and phase \\(\\phi\\). The phase sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which the drive rotates each atom.
+- **Global drive**, a laser field that couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms with amplitude \\(\\Omega \\geq 0\\) and phase \\(\\phi\\). The phase sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which the drive rotates each atom.
 - **Detuning** from the transition, with a global part \\(\\delta\\) and an optional local part \\(\\epsilon\_i \\Delta\\). The local part has a time dependence \\(\\Delta(t) \\leq 0\\) common to all atoms and a spatial pattern fixed by the weights \\(\\epsilon\_i \\in \[0, 1\]\\), so it can only lower the detuning. It is set by the [Detuning Map Modulator](<https://pasqal-io.github.io/qoolqit/fundamentals/quantum_program/index.md#detuning-map-modulator>) (DMM), which needs a device with a DMM channel: not every device has one.
 
 At the end of the evolution, all atoms are measured in the computational basis, and each run returns a bitstring \\(x = x\_0 x\_1 \\dots x\_{N-1}\\), with \\(x\_i \\in \\{0, 1\\}\\), corresponding to the basis state \\(|x\_0 x\_1 \\dots x\_{N-1}\\rangle\\).
-
-The following table summarizes the parameters of the Hamiltonian and their allowed ranges. Together, they define a **quantum program**.
-
-| Symbol | Description | Range |
-| --- | --- | --- |
-| \\(r\_{ij}\\) | Distance between atoms \\(i\\) and \\(j\\) | \\(\\geq 1\\) |
-| \\(J\_{ij} = r\_{ij}^{-6}\\) | Interaction between atoms \\(i\\) and \\(j\\) | \\((0,\\,1\]\\) |
-| \\(\\Omega(t)\\) | Amplitude of the global drive | \\(\\geq 0\\) |
-| \\(\\delta(t)\\) | Global detuning | any real value |
-| \\(\\phi\\) | Phase of the global drive | \\(\[0,\\,2\\pi)\\) |
-| \\(\\Delta(t)\\) | Time dependence of the local detuning | \\(\\leq 0\\) |
-| \\(\\epsilon\_i\\) | Weight of the local detuning on atom \\(i\\) | \\(\[0,\\,1\]\\) |
-| \\(t\\) | Time | \\(\\geq 0\\) |
-
-The ranges of \\(r\_{ij}\\) and \\(J\_{ij}\\) hold with the default units, introduced in [Relation to physical units](<#relation-to-physical-units>).
 
 ### Ising form
 
@@ -82,7 +67,7 @@ Every device has a minimum distance \\(r\_{\\min}\\) at which two atoms can be p
 >
 > By default, QoolQit sets \\(r\_0 = r\_{\\min}\\), which gives \\(E\_0 = J\_{\\max}\\): the unit of energy is the interaction between two atoms at the minimum distance. With this choice, every register that the device can realize satisfies \\(r\_{ij} \\geq 1\\), hence \\(J\_{ij} \\leq 1\\).
 
-The constants \\(C\_6\\) and \\(r\_{\\min}\\) are properties of the device and enter only at compilation: a program does not depend on them, and the same program can be compiled to different devices. Together with \\(J\_{\\max}\\) and the three units, they are the only symbols of this page that carry physical dimensions.
+The constants \\(C\_6\\) and \\(r\_{\\min}\\) are properties of the device and enter only at compilation. Together with \\(J\_{\\max}\\) and the three units, they are the only symbols of this page that carry physical dimensions.
 
 ### Rescaling
 
@@ -119,15 +104,15 @@ The closest pairs are correlated first. Distant atoms are correlated later, most
 
 ## Architecture
 
-The figure below shows the main classes of the library and the flow of a computation, panel by panel. To install QoolQit, see the [Quick Run Guide](<https://pasqal-io.github.io/qoolqit/get_started/quick_run_guide/index.md#installation>).
+The figure below shows the main classes of the library and the flow of a computation, panel by panel.
 
 ![Structure of the library, from the problem to the results](<https://pasqal-io.github.io/qoolqit/extras/assets/library_architecture.svg>)
 
 White boxes are classes or Python types, gray arrows combine objects, labels ending in `()` name a method and the others an argument, and dashed elements are optional.
 
-**(a) Problem and program.** The problem is described in dimensionless units. The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by [embedding](<https://pasqal-io.github.io/qoolqit/fundamentals/embedding/index.md>) a graph or an interaction matrix, and gives access to the pairwise distances and interactions. The drive contains the amplitude, the detuning, the phase and, optionally, the local detuning. The time-dependent controls are written as waveforms, scalar functions of time defined over a finite duration, which can be concatenated and rescaled.
+**(a) Problem and program.** The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by [embedding](<https://pasqal-io.github.io/qoolqit/fundamentals/embedding/index.md>) a graph or an interaction matrix, and gives access to the pairwise distances and interactions. The drive contains the amplitude, the detuning, the phase and, optionally, the local detuning. The time-dependent controls are written as waveforms, scalar functions of time defined over a finite duration, which can be concatenated and rescaled.
 
-**(b) Compilation.** The quantum program combines a register and a drive: it is the object that is compiled and executed. Compilation is the step at which the hardware is taken into account. The device contains the specification of a hardware model: its constraints, expressed in dimensionless units, and the conversion factors \\(r\_0\\), \\(E\_0\\) and \\(t\_0\\). Compiling converts the program to the physical units of the device, checks it against the constraints, and stores the resulting sequence in the program.
+**(b) Compilation.** The quantum program combines a register and a drive: it is the object that is compiled and executed. The device contains the specification of a hardware model: its constraints, expressed in dimensionless units, and the conversion factors \\(r\_0\\), \\(E\_0\\) and \\(t\_0\\). Compiling converts the program to the physical units of the device, checks it against the constraints, and stores the resulting sequence in the program.
 
 **(c) Execution.** The backends execute a compiled program. Three are available, with a common interface: a local emulator, a remote emulator and a QPU. The last two need a remote connection, which also provides the remote devices. A backend returns a job, which reports the status of the execution.
 

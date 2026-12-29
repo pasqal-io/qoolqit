@@ -407,25 +407,10 @@ and \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i) = |r\\rangle\\langle 
 The three terms of the Hamiltonian are:
 
 - **Interactions**, between atoms that are both in the Rydberg state, with \\(J\_{ij} = r\_{ij}^{-6}\\) depending on their distance \\(r\_{ij}\\).
-- **Global drive**, a laser field that couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms with amplitude \\(\\Omega\\) and phase \\(\\phi\\). The phase sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which the drive rotates each atom.
+- **Global drive**, a laser field that couples \\(|g\\rangle\\) to \\(|r\\rangle\\) on all atoms with amplitude \\(\\Omega \\geq 0\\) and phase \\(\\phi\\). The phase sets the axis in the \\(x\\)–\\(y\\) plane of the Bloch sphere around which the drive rotates each atom.
 - **Detuning** from the transition, with a global part \\(\\delta\\) and an optional local part \\(\\epsilon\_i \\Delta\\). The local part has a time dependence \\(\\Delta(t) \\leq 0\\) common to all atoms and a spatial pattern fixed by the weights \\(\\epsilon\_i \\in \[0, 1\]\\), so it can only lower the detuning. It is set by the [Detuning Map Modulator](<https://pasqal-io.github.io/qoolqit/fundamentals/quantum_program/index.md#detuning-map-modulator>) (DMM), which needs a device with a DMM channel: not every device has one.
 
 At the end of the evolution, all atoms are measured in the computational basis, and each run returns a bitstring \\(x = x\_0 x\_1 \\dots x\_{N-1}\\), with \\(x\_i \\in \\{0, 1\\}\\), corresponding to the basis state \\(|x\_0 x\_1 \\dots x\_{N-1}\\rangle\\).
-
-The following table summarizes the parameters of the Hamiltonian and their allowed ranges. Together, they define a **quantum program**.
-
-| Symbol | Description | Range |
-| --- | --- | --- |
-| \\(r\_{ij}\\) | Distance between atoms \\(i\\) and \\(j\\) | \\(\\geq 1\\) |
-| \\(J\_{ij} = r\_{ij}^{-6}\\) | Interaction between atoms \\(i\\) and \\(j\\) | \\((0,\\,1\]\\) |
-| \\(\\Omega(t)\\) | Amplitude of the global drive | \\(\\geq 0\\) |
-| \\(\\delta(t)\\) | Global detuning | any real value |
-| \\(\\phi\\) | Phase of the global drive | \\(\[0,\\,2\\pi)\\) |
-| \\(\\Delta(t)\\) | Time dependence of the local detuning | \\(\\leq 0\\) |
-| \\(\\epsilon\_i\\) | Weight of the local detuning on atom \\(i\\) | \\(\[0,\\,1\]\\) |
-| \\(t\\) | Time | \\(\\geq 0\\) |
-
-The ranges of \\(r\_{ij}\\) and \\(J\_{ij}\\) hold with the default units, introduced in [Relation to physical units](<#relation-to-physical-units>).
 
 ### Ising form
 
@@ -465,7 +450,7 @@ Every device has a minimum distance \\(r\_{\\min}\\) at which two atoms can be p
 >
 > By default, QoolQit sets \\(r\_0 = r\_{\\min}\\), which gives \\(E\_0 = J\_{\\max}\\): the unit of energy is the interaction between two atoms at the minimum distance. With this choice, every register that the device can realize satisfies \\(r\_{ij} \\geq 1\\), hence \\(J\_{ij} \\leq 1\\).
 
-The constants \\(C\_6\\) and \\(r\_{\\min}\\) are properties of the device and enter only at compilation: a program does not depend on them, and the same program can be compiled to different devices. Together with \\(J\_{\\max}\\) and the three units, they are the only symbols of this page that carry physical dimensions.
+The constants \\(C\_6\\) and \\(r\_{\\min}\\) are properties of the device and enter only at compilation. Together with \\(J\_{\\max}\\) and the three units, they are the only symbols of this page that carry physical dimensions.
 
 ### Rescaling
 
@@ -502,15 +487,15 @@ The closest pairs are correlated first. Distant atoms are correlated later, most
 
 ## Architecture
 
-The figure below shows the main classes of the library and the flow of a computation, panel by panel. To install QoolQit, see the [Quick Run Guide](<https://pasqal-io.github.io/qoolqit/get_started/quick_run_guide/index.md#installation>).
+The figure below shows the main classes of the library and the flow of a computation, panel by panel.
 
 ![Structure of the library, from the problem to the results](<https://pasqal-io.github.io/qoolqit/extras/assets/library_architecture.svg>)
 
 White boxes are classes or Python types, gray arrows combine objects, labels ending in `()` name a method and the others an argument, and dashed elements are optional.
 
-**(a) Problem and program.** The problem is described in dimensionless units. The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by [embedding](<https://pasqal-io.github.io/qoolqit/fundamentals/embedding/index.md>) a graph or an interaction matrix, and gives access to the pairwise distances and interactions. The drive contains the amplitude, the detuning, the phase and, optionally, the local detuning. The time-dependent controls are written as waveforms, scalar functions of time defined over a finite duration, which can be concatenated and rescaled.
+**(a) Problem and program.** The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by [embedding](<https://pasqal-io.github.io/qoolqit/fundamentals/embedding/index.md>) a graph or an interaction matrix, and gives access to the pairwise distances and interactions. The drive contains the amplitude, the detuning, the phase and, optionally, the local detuning. The time-dependent controls are written as waveforms, scalar functions of time defined over a finite duration, which can be concatenated and rescaled.
 
-**(b) Compilation.** The quantum program combines a register and a drive: it is the object that is compiled and executed. Compilation is the step at which the hardware is taken into account. The device contains the specification of a hardware model: its constraints, expressed in dimensionless units, and the conversion factors \\(r\_0\\), \\(E\_0\\) and \\(t\_0\\). Compiling converts the program to the physical units of the device, checks it against the constraints, and stores the resulting sequence in the program.
+**(b) Compilation.** The quantum program combines a register and a drive: it is the object that is compiled and executed. The device contains the specification of a hardware model: its constraints, expressed in dimensionless units, and the conversion factors \\(r\_0\\), \\(E\_0\\) and \\(t\_0\\). Compiling converts the program to the physical units of the device, checks it against the constraints, and stores the resulting sequence in the program.
 
 **(c) Execution.** The backends execute a compiled program. Three are available, with a common interface: a local emulator, a remote emulator and a QPU. The last two need a remote connection, which also provides the remote devices. A backend returns a job, which reports the status of the execution.
 
@@ -1288,12 +1273,12 @@ print(A)
 ```
 
 ```
-[[0.59578331 1.16556627 0.89961985 0.48776497 0.97613681 1.5697005 ]
- [1.16556627 0.22590803 0.2538407  1.11235099 1.24345842 0.93875225]
- [0.89961985 0.2538407  0.79832187 1.02181143 0.54758723 1.43659461]
- [0.48776497 1.11235099 1.02181143 0.45689989 1.47665716 0.94018461]
- [0.97613681 1.24345842 0.54758723 1.47665716 0.17693087 0.24326677]
- [1.5697005  0.93875225 1.43659461 0.94018461 0.24326677 1.476957  ]]
+[[0.61564216 0.3750213  0.55606065 0.29150048 0.54343379 1.31007018]
+ [0.3750213  0.74108563 0.19532672 1.49002343 1.55981721 0.35072816]
+ [0.55606065 0.19532672 1.2618022  0.64198221 1.72763302 1.44007559]
+ [0.29150048 1.49002343 0.64198221 0.44468462 1.02768551 0.82401043]
+ [0.54343379 1.55981721 1.72763302 1.02768551 0.84116872 0.78139994]
+ [1.31007018 0.35072816 1.44007559 0.82401043 0.78139994 0.56807416]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1330,8 +1315,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0036', '0.0173', '0.0202', '0.0362', '0.0404', '0.0538', '0.5253', '0.9088', '0.9411', '1.0014', '1.0398', '1.1779', '1.4454', '1.4837', '1.5713']
-['0.2433', '0.2538', '0.4878', '0.5476', '0.8996', '0.9388', '0.9402', '0.9761', '1.0218', '1.1124', '1.1656', '1.2435', '1.4366', '1.4767', '1.5697']
+['0.0037', '0.0168', '0.0292', '0.0320', '0.0338', '0.0468', '0.3547', '0.4019', '0.6645', '0.8001', '0.8550', '1.0324', '1.3180', '1.5766', '1.7383']
+['0.1953', '0.2915', '0.3507', '0.3750', '0.5434', '0.5561', '0.6420', '0.7814', '0.8240', '1.0277', '1.3101', '1.4401', '1.4900', '1.5598', '1.7276']
 ```
 
 ### Spring-layout embedder
@@ -1615,13 +1600,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 791,
-         '011': 75,
-         '101': 62,
-         '110': 58,
-         '001': 6,
-         '010': 4,
-         '100': 3,
+Counter({'111': 808,
+         '101': 63,
+         '011': 58,
+         '110': 55,
+         '100': 8,
+         '010': 6,
+         '001': 1,
          '000': 1})
 ```
 
@@ -3063,8 +3048,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 997, '01': 2, '10': 1})
-Noisy: Counter({'00': 49647, '01': 7460, '10': 6753, '11': 140})
+Ideal: Counter({'00': 996, '01': 2, '11': 1, '10': 1})
+Noisy: Counter({'00': 47411, '10': 10085, '01': 6367, '11': 137})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -4028,7 +4013,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 77.30%
+P(0110) = 79.30%
 ```
 
 png
@@ -4266,7 +4251,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 192, '01011': 155, '00101': 88, '10000': 85, '01001': 85, '00110': 85, '01010': 65, '10010': 54, '10001': 45, '00100': 37, '01000': 34, '00011': 31, '10011': 21, '00001': 8, '00010': 8, '01111': 2, '01110': 2, '00000': 1, '10101': 1, '11001': 1})
+Counter({'00111': 167, '01011': 155, '00110': 94, '01010': 92, '10000': 88, '01001': 87, '00101': 82, '10001': 46, '10010': 45, '01000': 39, '00011': 34, '00100': 32, '10011': 23, '00010': 9, '00001': 7})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

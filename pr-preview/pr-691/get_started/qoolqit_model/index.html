@@ -2239,63 +2239,10 @@ With this convention, the drive term of one atom is <span class="arithmatex">\(\
 <p>The three terms of the Hamiltonian are:</p>
 <ul>
 <li><strong>Interactions</strong>, between atoms that are both in the Rydberg state, with <span class="arithmatex">\(J_{ij} = r_{ij}^{-6}\)</span> depending on their distance <span class="arithmatex">\(r_{ij}\)</span>.</li>
-<li><strong>Global drive</strong>, a laser field that couples <span class="arithmatex">\(|g\rangle\)</span> to <span class="arithmatex">\(|r\rangle\)</span> on all atoms with amplitude <span class="arithmatex">\(\Omega\)</span> and phase <span class="arithmatex">\(\phi\)</span>. The phase sets the axis in the <span class="arithmatex">\(x\)</span>–<span class="arithmatex">\(y\)</span> plane of the Bloch sphere around which the drive rotates each atom.</li>
+<li><strong>Global drive</strong>, a laser field that couples <span class="arithmatex">\(|g\rangle\)</span> to <span class="arithmatex">\(|r\rangle\)</span> on all atoms with amplitude <span class="arithmatex">\(\Omega \geq 0\)</span> and phase <span class="arithmatex">\(\phi\)</span>. The phase sets the axis in the <span class="arithmatex">\(x\)</span>–<span class="arithmatex">\(y\)</span> plane of the Bloch sphere around which the drive rotates each atom.</li>
 <li><strong>Detuning</strong> from the transition, with a global part <span class="arithmatex">\(\delta\)</span> and an optional local part <span class="arithmatex">\(\epsilon_i \Delta\)</span>. The local part has a time dependence <span class="arithmatex">\(\Delta(t) \leq 0\)</span> common to all atoms and a spatial pattern fixed by the weights <span class="arithmatex">\(\epsilon_i \in [0, 1]\)</span>, so it can only lower the detuning. It is set by the <a href="../../fundamentals/quantum_program/#detuning-map-modulator">Detuning Map Modulator</a> (DMM), which needs a device with a DMM channel: not every device has one.</li>
 </ul>
 <p>At the end of the evolution, all atoms are measured in the computational basis, and each run returns a bitstring <span class="arithmatex">\(x = x_0 x_1 \dots x_{N-1}\)</span>, with <span class="arithmatex">\(x_i \in \{0, 1\}\)</span>, corresponding to the basis state <span class="arithmatex">\(|x_0 x_1 \dots x_{N-1}\rangle\)</span>.</p>
-<p>The following table summarizes the parameters of the Hamiltonian and their allowed ranges. Together, they define a <strong>quantum program</strong>.</p>
-<table>
-<thead>
-<tr>
-<th>Symbol</th>
-<th>Description</th>
-<th>Range</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><span class="arithmatex">\(r_{ij}\)</span></td>
-<td>Distance between atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span></td>
-<td><span class="arithmatex">\(\geq 1\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(J_{ij} = r_{ij}^{-6}\)</span></td>
-<td>Interaction between atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span></td>
-<td><span class="arithmatex">\((0,\,1]\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\Omega(t)\)</span></td>
-<td>Amplitude of the global drive</td>
-<td><span class="arithmatex">\(\geq 0\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\delta(t)\)</span></td>
-<td>Global detuning</td>
-<td>any real value</td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\phi\)</span></td>
-<td>Phase of the global drive</td>
-<td><span class="arithmatex">\([0,\,2\pi)\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\Delta(t)\)</span></td>
-<td>Time dependence of the local detuning</td>
-<td><span class="arithmatex">\(\leq 0\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\epsilon_i\)</span></td>
-<td>Weight of the local detuning on atom <span class="arithmatex">\(i\)</span></td>
-<td><span class="arithmatex">\([0,\,1]\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(t\)</span></td>
-<td>Time</td>
-<td><span class="arithmatex">\(\geq 0\)</span></td>
-</tr>
-</tbody>
-</table>
-<p>The ranges of <span class="arithmatex">\(r_{ij}\)</span> and <span class="arithmatex">\(J_{ij}\)</span> hold with the default units, introduced in <a href="#relation-to-physical-units">Relation to physical units</a>.</p>
 <h3 id="ising-form">Ising form</h3>
 <p>With <span class="arithmatex">\(\hat{n}_i = \frac{1}{2}(1 - \hat{\sigma}^z_i)\)</span> and <span class="arithmatex">\(\phi = 0\)</span>, the Hamiltonian takes the form of an Ising model in a transverse and a longitudinal field:</p>
 <div class="arithmatex">\[
@@ -2358,7 +2305,7 @@ J_{\max} = \frac{C_6}{r_{\min}^{6}}.
 <p>By default, QoolQit sets <span class="arithmatex">\(r_0 = r_{\min}\)</span>, which gives <span class="arithmatex">\(E_0 = J_{\max}\)</span>: the unit of energy is the interaction between two atoms at the minimum distance.
 With this choice, every register that the device can realize satisfies <span class="arithmatex">\(r_{ij} \geq 1\)</span>, hence <span class="arithmatex">\(J_{ij} \leq 1\)</span>.</p>
 </div>
-<p>The constants <span class="arithmatex">\(C_6\)</span> and <span class="arithmatex">\(r_{\min}\)</span> are properties of the device and enter only at compilation: a program does not depend on them, and the same program can be compiled to different devices.
+<p>The constants <span class="arithmatex">\(C_6\)</span> and <span class="arithmatex">\(r_{\min}\)</span> are properties of the device and enter only at compilation.
 Together with <span class="arithmatex">\(J_{\max}\)</span> and the three units, they are the only symbols of this page that carry physical dimensions.</p>
 <h3 id="rescaling">Rescaling</h3>
 <p>The evolution generated by <span class="arithmatex">\(H(t)\)</span> is unchanged by the transformation</p>
@@ -2425,16 +2372,13 @@ In a register with several distances, different pairs are in different regimes a
 <p>The closest pairs are correlated first.
 Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.</p>
 <h2 id="architecture">Architecture</h2>
-<p>The figure below shows the main classes of the library and the flow of a computation, panel by panel.
-To install QoolQit, see the <a href="../quick_run_guide/#installation">Quick Run Guide</a>.</p>
+<p>The figure below shows the main classes of the library and the flow of a computation, panel by panel.</p>
 <p><img alt="Structure of the library, from the problem to the results" src="../../extras/assets/library_architecture.svg" /></p>
 <p>White boxes are classes or Python types, gray arrows combine objects, labels ending in <code>()</code> name a method and the others an argument, and dashed elements are optional.</p>
-<p><strong>(a) Problem and program.</strong> The problem is described in dimensionless units.
-The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by <a href="../../fundamentals/embedding/">embedding</a> a graph or an interaction matrix, and gives access to the pairwise distances and interactions.
+<p><strong>(a) Problem and program.</strong> The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by <a href="../../fundamentals/embedding/">embedding</a> a graph or an interaction matrix, and gives access to the pairwise distances and interactions.
 The drive contains the amplitude, the detuning, the phase and, optionally, the local detuning.
 The time-dependent controls are written as waveforms, scalar functions of time defined over a finite duration, which can be concatenated and rescaled.</p>
 <p><strong>(b) Compilation.</strong> The quantum program combines a register and a drive: it is the object that is compiled and executed.
-Compilation is the step at which the hardware is taken into account.
 The device contains the specification of a hardware model: its constraints, expressed in dimensionless units, and the conversion factors <span class="arithmatex">\(r_0\)</span>, <span class="arithmatex">\(E_0\)</span> and <span class="arithmatex">\(t_0\)</span>.
 Compiling converts the program to the physical units of the device, checks it against the constraints, and stores the resulting sequence in the program.</p>
 <p><strong>(c) Execution.</strong> The backends execute a compiled program.
