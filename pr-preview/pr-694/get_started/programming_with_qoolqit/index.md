@@ -1,0 +1,293 @@
+# Programming with QoolQit
+
+This page goes through the steps of a QoolQit computation in code, from the definition of a register and a drive to the execution of a compiled program. It uses the dimensionless model described in [Programming a neutral-atom QPU](<https://pasqal-io.github.io/qoolqit/get_started/qoolqit_model/index.md>).
+
+The example followed through the page is a **sweep program**: an amplitude pulse combined with a detuning sweep, on a ring of eight atoms.
+
+## Register
+
+A register holds the positions of the qubits. It is created from a list of coordinates, with the qubits labeled by the integers \\(0, 1, \\dots\\), or from a dictionary that maps labels to coordinates.
+
+```
+from qoolqit import Register
+
+register = Register.from_coordinates([(0, 0), (1, 0), (0, 1)])
+print(register.distances())  # distance of every pair of atoms
+print(register.interactions())  # interaction of every pair of atoms
+```
+
+```
+{(0, 1): 1.0, (0, 2): 1.0, (1, 2): 1.4142135623730951}
+{(0, 1): 1.0, (0, 2): 1.0, (1, 2): 0.12499999999999994}
+```
+
+> [!TIP]
+>
+> **Use unit spacing**
+>
+> Place the closest pair of a register at distance \\(1\\): its interaction, \\(J = 1\\), is then the unit of energy.
+
+Common geometries are available as class methods, with unit spacing by default:
+
+```
+chain = Register.line(5)
+ring = Register.circle(8)
+lattice = Register.triangular(rows=4, atoms_per_row=3)
+
+ring.draw()
+```
+
+The ring is the register of the sweep program.
+
+> [!NOTE]
+>
+> **Go further**
+>
+> See [Registers](<https://pasqal-io.github.io/qoolqit/fundamentals/quantum_program/index.md#registers>) for all the ways to create a register.
+
+## Waveforms and drive
+
+A waveform is a function of the dimensionless time defined on an interval \\(\[0, T\]\\), where \\(T\\) is its duration. Waveforms are concatenated with the operator `>>`, and a drive is built from an amplitude waveform, which must be non-negative, and from optional keyword arguments for the detuning and for the phase:
+
+```
+from qoolqit import ConstantWaveform, Drive, RampWaveform
+
+ramp_up = RampWaveform(2.0, 0.0, 1.0)  # duration, initial value, final value
+plateau = ConstantWaveform(6.0, 1.0)  # duration, value
+ramp_down = RampWaveform(2.0, 1.0, 0.0)
+amplitude = ramp_up >> plateau >> ramp_down
+
+detuning = RampWaveform(10.0, -2.0, 2.0)
+
+sweep = Drive(amplitude=amplitude, detuning=detuning)
+sweep.draw()
+```
+
+The amplitude rises linearly to one, stays constant and returns to zero, with a total duration of \\(10\\). The detuning is a single ramp of the same duration, from a negative to a positive value. With unit spacing, this duration is ten times the inverse of the nearest-neighbor interaction.
+
+A waveform can be multiplied by a number, which rescales its values. When the detuning of a drive is omitted it is set to zero, and when the amplitude and the detuning have different durations, the shorter waveform is extended with zeros.
+
+> [!NOTE]
+>
+> **Go further**
+>
+> See [Waveforms](<https://pasqal-io.github.io/qoolqit/fundamentals/quantum_program/index.md#waveforms>) for all the waveform types, and [Drives](<https://pasqal-io.github.io/qoolqit/fundamentals/quantum_program/index.md#drives>) for combining waveforms into drives.
+
+## Quantum program
+
+A quantum program is created from a register and a drive:
+
+```
+from qoolqit import QuantumProgram
+
+program = QuantumProgram(ring, sweep)
+```
+
+At this stage a program is a description of the Hamiltonian and contains no reference to a device.
+
+## Devices and units
+
+A device describes the hardware on which a program is meant to run. It gives the constraints of the hardware in dimensionless units, and the conversion factors to physical units:
+
+```
+from qoolqit import AnalogDevice
+
+device = AnalogDevice()
+print(device.specs)  # constraints, in dimensionless units
+print(device.converter)  # units of time (us), energy (rad/us) and distance (um)
+```
+
+```
+{'max_duration': 332.43763968, 'max_amplitude': 0.22680411206965717, 'max_abs_detuning': 2.268041120696572, 'min_distance': 1.0, 'max_radial_distance': 7.6}
+UnitConverter(time = 0.018048, energy = 55.406, distance = 5.000)
+```
+
+The maximum amplitude of this device is smaller than one, and therefore a drive is always weaker than the interaction between two atoms at the minimum distance.
+
+The units of a device can be changed by giving the physical value of a new unit of energy or of distance. The three factors are updated together, and they can be reset to the default:
+
+```
+device.set_energy_unit(1.0)  # unit of energy: 1 rad/us
+print(device.specs["max_amplitude"])  # maximum amplitude, in rad/us
+
+device.set_distance_unit(6.0)  # unit of distance: 6 um
+print(device.converter)
+
+device.reset_converter()  # default units
+```
+
+```
+12.566370614359172
+UnitConverter(time = 0.053893, energy = 18.555, distance = 6.000)
+```
+
+> [!NOTE]
+>
+> **Go further**
+>
+> See [Devices and Compilation](<https://pasqal-io.github.io/qoolqit/fundamentals/compilation/device_and_compilation/index.md>) for the available devices, and the [Quick Run Guide](<https://pasqal-io.github.io/qoolqit/get_started/quick_run_guide/index.md#remote-execution>) to retrieve the device of a QPU from a connection.
+
+## Compilation
+
+Compiling a program to a device converts its dimensionless parameters to the physical units of that device and produces a Pulser sequence. The compiled sequence is stored in the program, and an error is raised when the program cannot be realized.
+
+The conversion follows one of two profiles:
+
+- The **default profile** uses the current conversion factors of the device, and the program must satisfy the constraints of the device as written. It is the appropriate choice when the physical values are fixed, for example to reproduce a given experiment.
+- The **maximum-energy profile**, `profile="max_energy"`, selects the largest unit of energy that the device can realize, which gives the shortest duration. The program is rescaled until it reaches either the maximum amplitude of the device, with the atoms further apart than the minimum distance, or the minimum distance, with an amplitude below the maximum.
+
+The sweep program has a peak amplitude of one, above the maximum amplitude of the analog device, so it is compiled with the maximum-energy profile. The same program can be compiled to several devices:
+
+```
+from qoolqit import DigitalAnalogDevice
+
+program.compile_to(DigitalAnalogDevice(), profile="max_energy")
+program.compile_to(device, profile="max_energy")
+
+program.draw(compiled=True)
+```
+
+The figure shows the sequence compiled to the analog device, in physical units. The physical distances, amplitudes and durations differ from one device to the other, and the dimensionless Hamiltonian is the same.
+
+Both profiles accept the argument `device_max_duration_ratio`, a number in \\((0, 1\]\\), to use a given fraction of the time that the device makes available, as in adiabatic sweeps. The positions, amplitudes and detunings chosen by the profile are kept, and only the duration is changed:
+
+```
+stretched = QuantumProgram(ring, sweep)
+stretched.compile_to(device, profile="max_energy", device_max_duration_ratio=0.5)
+
+print(program.compiled_sequence.get_duration())  # in ns
+print(stretched.compiled_sequence.get_duration())
+```
+
+```
+796
+3000
+```
+
+> [!NOTE]
+>
+> **Go further**
+>
+> See [Compiling a Quantum Program](<https://pasqal-io.github.io/qoolqit/fundamentals/compilation/rationale/index.md>) for how the two profiles work.
+
+## Execution and results
+
+A compiled program is executed by a backend. The local emulator integrates the dynamics on the local machine. The emulation is configured with the observables to compute and the times at which they are evaluated, given as fractions of the total duration:
+
+```
+import numpy as np
+
+from qoolqit.execution import (
+    BitStrings,
+    CorrelationMatrix,
+    EmulationConfig,
+    LocalEmulator,
+    Occupation,
+)
+
+fractions = np.linspace(0.0, 1.0, 101).tolist()  # fractions of the duration
+config = EmulationConfig(
+    observables=[
+        Occupation(evaluation_times=fractions),
+        CorrelationMatrix(evaluation_times=fractions),
+        BitStrings(num_shots=1000),
+    ]
+)
+emulator = LocalEmulator(emulation_config=config)
+job = emulator.run(program)
+results = job.results()
+```
+
+Running a program returns a job, which for the local emulator is already complete. The values of an observable are accessed through its tag, and its evaluation times are returned as fractions of the duration:
+
+```
+import matplotlib.pyplot as plt
+
+occupation = np.array(results.occupation)  # <n_i>, shape (101, 8)
+correlations = np.array(results.correlation_matrix)  # <n_i n_j>, shape (101, 8, 8)
+times = sweep.duration * np.array(results.get_result_times("occupation"))
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.plot(times, occupation.mean(axis=1), label="mean occupation")
+ax.plot(times, correlations[:, 0, 1], label="neighbors both excited")
+ax.set_xlabel(r"$t$")
+ax.legend()
+fig.tight_layout()
+```
+
+The atoms get excited during the sweep, and two neighbors are excited together less often than two independent atoms would be, an effect of their interaction. The bitstrings are sampled from the final state, and are ordered as the qubits of the register:
+
+```
+counts = results.final_bitstrings  # Counter of bitstrings, 1000 shots
+print(counts.most_common(4))
+```
+
+```
+[('01010101', 53), ('10101010', 51), ('11101010', 20), ('11010101', 19)]
+```
+
+The most frequent bitstrings are the two alternating patterns, in which every other atom of the ring is excited.
+
+> [!NOTE]
+>
+> **Go further**
+>
+> See [Execution](<https://pasqal-io.github.io/qoolqit/fundamentals/execution/execution/index.md>) for the available observables and the handling of jobs and results.
+
+## Emulators, noise and QPUs
+
+The local emulator can use three backends, selected by name with the argument `backend_type`:
+
+| `backend_type` | Emulator |
+| --- | --- |
+| `"qutip"` (default) | QuTiP-based emulator of Pulser, suited to small registers |
+| `"emu_sv"` | State vector: exact, with a cost that grows exponentially with the number of atoms |
+| `"emu_mps"` | Matrix product state: reaches larger registers, as long as the entanglement generated by the program is moderate |
+
+The last two are installed with the optional dependencies, `pip install "qoolqit[extras]"`.
+
+The same emulators are available as remote backends, and a QPU is used through the same interface: both need a connection. An emulation can also include the noise of the hardware.
+
+> [!NOTE]
+>
+> **Go further**
+>
+> See the [Quick Run Guide](<https://pasqal-io.github.io/qoolqit/get_started/quick_run_guide/index.md#remote-execution>) for remote emulators and QPUs, and [Emulating device noise](<https://pasqal-io.github.io/qoolqit/extended_usage/device_noise/index.md>) for noisy emulations.
+
+## Local detuning and problem embedding
+
+The local detuning \\(\\epsilon\_i \\Delta(t)\\) of the Hamiltonian is a detuning whose strength varies from atom to atom. It is defined with a detuning map modulator, which takes a waveform \\(\\Delta(t) \\leq 0\\) and weights \\(\\epsilon\_i \\in \[0, 1\]\\) indexed by the qubits of the register:
+
+```
+from qoolqit import AnalogDeviceWithDMM
+from qoolqit.drive import DetuningMapModulator
+
+dmm = DetuningMapModulator(waveform=ConstantWaveform(10.0, -1.0), weights={0: 1.0, 1: 0.0, 2: 0.5})
+local_drive = Drive(amplitude=ConstantWaveform(10.0, 0.5), dmm=dmm)
+program_dmm = QuantumProgram(Register.line(3), local_drive)
+program_dmm.compile_to(AnalogDeviceWithDMM(), profile="max_energy")
+```
+
+The target device must support local detuning, as the device of the snippet does. Local detuning gives each atom its own energy offset, which is used for instance to encode the weights of the nodes of a graph.
+
+Many problems are defined on a graph or on a matrix rather than on a set of positions. An embedder assigns coordinates to the nodes of a problem so that the interactions between the atoms reproduce its structure. The following snippet embeds a random graph with the spring-layout embedder, which suits problems defined by the connectivity of a graph:
+
+```
+from qoolqit.embedding import SpringLayoutConfig, SpringLayoutEmbedder
+from qoolqit.graphs import DataGraph
+
+graph = DataGraph.random_er(n=7, p=0.3, rng=3)  # edges only, no coordinates
+embedded = SpringLayoutEmbedder(SpringLayoutConfig(rng=1)).embed(graph)
+embedded.rescale_coords(spacing=1.0)  # closest pair at distance 1
+register_graph = Register.from_graph(embedded)
+
+register_graph.draw()
+```
+
+> [!NOTE]
+>
+> **Go further**
+>
+> See the [Detuning Map Modulator](<https://pasqal-io.github.io/qoolqit/fundamentals/quantum_program/index.md#detuning-map-modulator>) for the local detuning, and [Embedding](<https://pasqal-io.github.io/qoolqit/fundamentals/embedding/index.md>) for the embedders of graphs and of matrices.
+
+Continue with the [Rydberg blockade](<https://pasqal-io.github.io/qoolqit/get_started/rydberg_blockade/index.md>) page, which applies these steps to two atoms in and out of the blockade regime.
