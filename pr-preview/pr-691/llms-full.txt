@@ -388,7 +388,7 @@ On this page, you will learn about:
 - The Rydberg analog model, the dimensionless Hamiltonian that a QoolQit program specifies
 - How the dimensionless values of a program relate to physical units, and why a program can be rescaled
 - How to read the physical regime of a program from its parameters
-- Where QoolQit sits in the Pasqal software stack, and how the library is organized
+- How the library is organized
 
 This page follows Section 2 of the QoolQit paper, [arXiv:2612.26233](<https://arxiv.org/abs/2612.26233>).
 
@@ -501,23 +501,6 @@ The second ratio compares the duration with the interaction time of the pair:
 | \\(t\\, J\_{ij} \\gtrsim 1\\) | The two atoms become correlated |
 
 The closest pairs are correlated first. Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.
-
-## QoolQit in the software stack
-
-The software that Pasqal provides for its processors is organized in four layers, which follow the steps from a problem to its solution on a quantum processor. The figure below shows a simplified view of them from the perspective of QoolQit, and the [Pasqal documentation](<https://docs.pasqal.com/>) gives a comprehensive overview. Each layer is addressed to users with a different knowledge of quantum computing.
-
-![Software stack of Pasqal](<https://pasqal-io.github.io/qoolqit/extras/assets/software_stack.svg>)
-
-The light-teal panels are the four layers, with QoolQit highlighted, and the expected users of each layer are listed on the right. Arrows follow a problem from the use case to its execution, on an emulator or a QPU.
-
-1. **Real-world solutions** contains the use cases, in domains such as logistics, finance, energy, telecommunications, chemistry and materials science. Its users are domain experts, interested in the impact of a solution rather than in the method that produces it, and need no knowledge of quantum computing.
-2. **Quantum applications** solves the technical problems derived from the use cases, such as combinatorial optimization, the quantum simulation of materials and machine learning, with hybrid quantum-classical algorithms. Its users are mathematical modelers, who employ its libraries, such as [qubo-solver](<https://github.com/pasqal-io/qubo-solver>) for optimization, without a detailed knowledge of the quantum part.
-3. **Quantum SDKs** are libraries to design and run quantum algorithms on neutral-atom hardware, on which the applications of the second layer are built. Its users belong to two groups: *quantum-active researchers*, for instance in optimization, machine learning or materials science, who have a partial knowledge of quantum computing and look for quantum algorithms that improve the solution of their problems, and *quantum experts*, with a background in quantum computing or quantum physics, who develop new quantum algorithms and software components.
-4. **Execution** is about the integration, benchmarking and scaling of the algorithms. Programs are run by submitting jobs through Pasqal Cloud or third-party cloud providers, which dispatch them to the QPUs or to the emulators: pulser-simulation, emu-sv and emu-mps. Every program runs on this layer, but its direct users are execution and infrastructure experts, who work on hybrid workflows, emulation resources and cloud access.
-
-QoolQit belongs to the third layer and is designed for both groups of its users. A QoolQit program is written in the dimensionless units of [the Rydberg analog model](<#the-rydberg-analog-model>), close to the formulation of the problem, and abstracts the hardware away: the compiler sets its physical values for the chosen device and converts it to a Pulser sequence.
-
-[Pulser](<https://docs.pasqal.com/pulser/>) has a lower level of abstraction and gives direct access to the hardware: a Pulser program is a register of atomic positions and a sequence of pulses acting on them, written in physical units for a given device, and it is the representation that is sent to the emulators and to the QPUs. This level gives full control of the hardware and suits the quantum experts, but a program has to be adapted to match the hardware constraints of each device. Other SDKs for analog neutral-atom processors work at the same level, among which Bloqade, developed by QuEra, and the analog Hamiltonian simulation (AHS) module of Amazon Braket.
 
 ## Architecture
 
@@ -840,12 +823,7 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
-
-
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -855,6 +833,7 @@ FRESNEL:
 
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1307,12 +1286,12 @@ print(A)
 ```
 
 ```
-[[1.3195877  1.39420912 1.24887332 1.17219162 1.28768984 1.20276678]
- [1.39420912 0.31980526 1.18578937 0.53742774 1.21330756 0.88346677]
- [1.24887332 1.18578937 1.3851485  1.51661536 1.07025327 0.77693771]
- [1.17219162 0.53742774 1.51661536 1.89754482 0.60706184 0.42745592]
- [1.28768984 1.21330756 1.07025327 0.60706184 0.81034583 1.26850407]
- [1.20276678 0.88346677 0.77693771 0.42745592 1.26850407 1.84715153]]
+[[0.61837755 0.34772174 0.25158674 0.99242612 0.67447715 0.19393069]
+ [0.34772174 1.78545426 1.49150962 1.01848106 1.57405911 0.92900494]
+ [0.25158674 1.49150962 1.44171337 1.74110193 0.42053766 0.51131835]
+ [0.99242612 1.01848106 1.74110193 0.05261571 0.26734575 0.7441748 ]
+ [0.67447715 1.57405911 0.42053766 0.26734575 1.39896831 1.81291282]
+ [0.19393069 0.92900494 0.51131835 0.7441748  1.81291282 0.74433178]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1349,8 +1328,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0114', '0.0133', '0.0204', '0.0233', '0.0392', '0.0553', '0.4479', '0.6321', '0.8647', '1.0892', '1.2026', '1.2275', '1.2299', '1.2925', '1.4196']
-['0.4275', '0.5374', '0.6071', '0.7769', '0.8835', '1.0703', '1.1722', '1.1858', '1.2028', '1.2133', '1.2489', '1.2685', '1.2877', '1.3942', '1.5166']
+['0.0031', '0.0037', '0.0102', '0.0114', '0.0135', '0.0354', '0.0841', '0.2371', '0.2955', '0.3685', '0.5540', '0.7547', '0.9858', '1.5166', '1.8283']
+['0.1939', '0.2516', '0.2673', '0.3477', '0.4205', '0.5113', '0.6745', '0.7442', '0.9290', '0.9924', '1.0185', '1.4915', '1.5741', '1.7411', '1.8129']
 ```
 
 ### Spring-layout embedder
@@ -1634,13 +1613,14 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 812,
-         '110': 77,
-         '101': 54,
-         '011': 45,
-         '001': 5,
+Counter({'111': 804,
+         '110': 70,
+         '101': 57,
+         '011': 56,
          '100': 4,
-         '010': 3})
+         '001': 4,
+         '010': 3,
+         '000': 2})
 ```
 
 ### Emulation configuration
@@ -3081,8 +3061,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 999, '11': 1})
-Noisy: Counter({'00': 41344, '01': 14086, '10': 8355, '11': 215})
+Ideal: Counter({'00': 999, '01': 1})
+Noisy: Counter({'00': 50479, '10': 6523, '01': 6397, '11': 601})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -4046,7 +4026,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 80.80%
+P(0110) = 78.70%
 ```
 
 png
@@ -4284,7 +4264,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 186, '01011': 164, '00110': 94, '01001': 90, '10000': 78, '01010': 76, '00101': 74, '10010': 58, '10001': 44, '00011': 38, '01000': 33, '00100': 32, '10011': 14, '00010': 10, '00001': 7, '11010': 1, '01110': 1})
+Counter({'01011': 173, '00111': 139, '00101': 100, '01010': 89, '10000': 88, '01001': 83, '00110': 75, '10010': 61, '10001': 48, '01000': 41, '00011': 38, '00100': 35, '10011': 12, '00010': 9, '00001': 8, '01110': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

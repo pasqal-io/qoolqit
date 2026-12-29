@@ -758,17 +758,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#qoolqit-in-the-software-stack" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        QoolQit in the software stack
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2183,17 +2172,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#qoolqit-in-the-software-stack" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        QoolQit in the software stack
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2230,7 +2208,7 @@
 <li>The Rydberg analog model, the dimensionless Hamiltonian that a QoolQit program specifies</li>
 <li>How the dimensionless values of a program relate to physical units, and why a program can be rescaled</li>
 <li>How to read the physical regime of a program from its parameters</li>
-<li>Where QoolQit sits in the Pasqal software stack, and how the library is organized</li>
+<li>How the library is organized</li>
 </ul>
 <p>This page follows Section 2 of the QoolQit paper, <a href="https://arxiv.org/abs/2612.26233">arXiv:2612.26233</a>.</p>
 <h2 id="the-rydberg-analog-model">The Rydberg analog model</h2>
@@ -2447,24 +2425,6 @@ In a register with several distances, different pairs are in different regimes a
 </table>
 <p>The closest pairs are correlated first.
 Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.</p>
-<h2 id="qoolqit-in-the-software-stack">QoolQit in the software stack</h2>
-<p>The software that Pasqal provides for its processors is organized in four layers, which follow the steps from a problem to its solution on a quantum processor.
-The figure below shows a simplified view of them from the perspective of QoolQit, and the <a href="https://docs.pasqal.com/">Pasqal documentation</a> gives a comprehensive overview.
-Each layer is addressed to users with a different knowledge of quantum computing.</p>
-<p><img alt="Software stack of Pasqal" src="../../extras/assets/software_stack.svg" /></p>
-<p>The light-teal panels are the four layers, with QoolQit highlighted, and the expected users of each layer are listed on the right.
-Arrows follow a problem from the use case to its execution, on an emulator or a QPU.</p>
-<ol>
-<li><strong>Real-world solutions</strong> contains the use cases, in domains such as logistics, finance, energy, telecommunications, chemistry and materials science. Its users are domain experts, interested in the impact of a solution rather than in the method that produces it, and need no knowledge of quantum computing.</li>
-<li><strong>Quantum applications</strong> solves the technical problems derived from the use cases, such as combinatorial optimization, the quantum simulation of materials and machine learning, with hybrid quantum-classical algorithms. Its users are mathematical modelers, who employ its libraries, such as <a href="https://github.com/pasqal-io/qubo-solver">qubo-solver</a> for optimization, without a detailed knowledge of the quantum part.</li>
-<li><strong>Quantum SDKs</strong> are libraries to design and run quantum algorithms on neutral-atom hardware, on which the applications of the second layer are built. Its users belong to two groups: <em>quantum-active researchers</em>, for instance in optimization, machine learning or materials science, who have a partial knowledge of quantum computing and look for quantum algorithms that improve the solution of their problems, and <em>quantum experts</em>, with a background in quantum computing or quantum physics, who develop new quantum algorithms and software components.</li>
-<li><strong>Execution</strong> is about the integration, benchmarking and scaling of the algorithms. Programs are run by submitting jobs through Pasqal Cloud or third-party cloud providers, which dispatch them to the QPUs or to the emulators: pulser-simulation, emu-sv and emu-mps. Every program runs on this layer, but its direct users are execution and infrastructure experts, who work on hybrid workflows, emulation resources and cloud access.</li>
-</ol>
-<p>QoolQit belongs to the third layer and is designed for both groups of its users.
-A QoolQit program is written in the dimensionless units of <a href="#the-rydberg-analog-model">the Rydberg analog model</a>, close to the formulation of the problem, and abstracts the hardware away: the compiler sets its physical values for the chosen device and converts it to a Pulser sequence.</p>
-<p><a href="https://docs.pasqal.com/pulser/">Pulser</a> has a lower level of abstraction and gives direct access to the hardware: a Pulser program is a register of atomic positions and a sequence of pulses acting on them, written in physical units for a given device, and it is the representation that is sent to the emulators and to the QPUs.
-This level gives full control of the hardware and suits the quantum experts, but a program has to be adapted to match the hardware constraints of each device.
-Other SDKs for analog neutral-atom processors work at the same level, among which Bloqade, developed by QuEra, and the analog Hamiltonian simulation (AHS) module of Amazon Braket.</p>
 <h2 id="architecture">Architecture</h2>
 <p>The figure below shows the main classes of the library and the flow of a computation, panel by panel.
 To install QoolQit, see the <a href="../quick_run_guide/#installation">Quick Run Guide</a>.</p>
