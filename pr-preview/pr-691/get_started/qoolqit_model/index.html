@@ -1,0 +1,2607 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Pasqal">
+      
+      
+        <link rel="canonical" href="https://pasqal-io.github.io/qoolqit/get_started/qoolqit_model/">
+      
+      
+      
+        <link rel="describedby" href="../../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
+      
+      
+        <link rel="prev" href="../atoms_as_qubits/">
+      
+      
+        <link rel="next" href="../programming_with_qoolqit/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../extras/assets/logo/qoolqit_favicon.svg">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Programming a neutral-atom QPU - QoolQit Documentation</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="https://unpkg.com/katex@0.19.1/dist/katex.min.css">
+    
+      <link rel="stylesheet" href="../../extras/css/mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../extras/css/home.css">
+    
+      <link rel="stylesheet" href="../../extras/css/colors.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="QoolQit Documentation" class="md-header__button md-logo" aria-label="QoolQit Documentation" data-md-component="logo">
+      
+  <img src="../../extras/assets/logo/qoolqit_symbol_white.svg" alt="QoolQit Documentation">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            QoolQit Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Programming a neutral-atom QPU
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/pasqal-io/qoolqit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    pasqal-io/qoolqit
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../quick_run_guide/" class="md-tabs__link">
+          
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../fundamentals/introduction/" class="md-tabs__link">
+          
+  
+  Fundamentals
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../extended_usage/adimensionalization/" class="md-tabs__link">
+          
+  
+  Extended usage
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorials/" class="md-tabs__link">
+          
+  
+  Applications
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/qoolqit/" class="md-tabs__link">
+          
+  
+  API reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../CONTRIBUTING/" class="md-tabs__link">
+          
+  
+  Contribute
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="QoolQit Documentation" class="md-nav__button md-logo" aria-label="QoolQit Documentation" data-md-component="logo">
+      
+  <img src="../../extras/assets/logo/qoolqit_symbol_white.svg" alt="QoolQit Documentation">
+
+    </a>
+    QoolQit Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/pasqal-io/qoolqit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    pasqal-io/qoolqit
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Get started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quick_run_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Run Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atoms_as_qubits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Atoms as qubits
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Programming a neutral-atom QPU
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Programming a neutral-atom QPU
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-rydberg-analog-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The Rydberg analog model
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Rydberg analog model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ising-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ising form
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relation-to-physical-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation to physical units
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rescaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rescaling
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regimes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qoolqit-in-the-software-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QoolQit in the software stack
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Architecture
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../programming_with_qoolqit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Programming with QoolQit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fundamentals
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Fundamentals
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/embedding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Embedding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/quantum_program/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing a Quantum Program
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compilation
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Compilation
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/compilation/rationale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compiling a Quantum Program
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/compilation/device_and_compilation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Devices and Compilation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/compilation/error_handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Error handling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Execution
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Execution
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fundamentals/execution/execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Execution
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extended usage
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Extended usage
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extended_usage/adimensionalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adimensionalization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extended_usage/custom_embedders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom embedders
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extended_usage/device_noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Emulating device noise
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Applications
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Applications
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/solving_a_qubo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Solving a QUBO
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/Solving_a_MWIS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Solving a MWIS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/Critical_state_TFIM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Preparing the TFIM critical state
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/qoolqit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/embedding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.embedding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/register/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.register
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/waveforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.waveforms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/drive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.drive
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/program/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.program
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.devices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.execution
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/postprocessing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.postprocessing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  qoolqit.exceptions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contribute
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Contribute
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How to contribute
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CODE_OF_CONDUCT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Code of conduct
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTOR_AGREEMENT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributor Agreement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-rydberg-analog-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The Rydberg analog model
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Rydberg analog model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ising-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ising form
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relation-to-physical-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation to physical units
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rescaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rescaling
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regimes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qoolqit-in-the-software-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        QoolQit in the software stack
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Architecture
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="programming-a-neutral-atom-qpu">Programming a neutral-atom QPU</h1>
+<p>On this page, you will learn about:</p>
+<ul>
+<li>The Rydberg analog model, the dimensionless Hamiltonian that a QoolQit program specifies</li>
+<li>How the dimensionless values of a program relate to physical units, and why a program can be rescaled</li>
+<li>How to read the physical regime of a program from its parameters</li>
+<li>Where QoolQit sits in the Pasqal software stack, and how the library is organized</li>
+</ul>
+<p>This page follows Section 2 of the QoolQit paper, <a href="https://arxiv.org/abs/2612.26233">arXiv:2612.26233</a>.</p>
+<h2 id="the-rydberg-analog-model">The Rydberg analog model</h2>
+<p>Each atom encodes a qubit in two electronic states, the ground state <span class="arithmatex">\(|g\rangle \equiv |0\rangle\)</span> and a Rydberg state <span class="arithmatex">\(|r\rangle \equiv |1\rangle\)</span>.
+A QoolQit program specifies the time-dependent Hamiltonian</p>
+<div class="arithmatex">\[
+H(t) =
+\underbrace{\sum_{i&lt;j} J_{ij}\,\hat{n}_i \hat{n}_j}_{\text{interactions}}
++
+\underbrace{\frac{\Omega(t)}{2} \sum_i
+\left(
+\cos\phi\; \hat{\sigma}^x_i + \sin\phi\; \hat{\sigma}^y_i
+\right)}_{\text{global drive}}
+-
+\underbrace{\sum_i \left[ \delta(t) + \epsilon_i\,\Delta(t) \right] \hat{n}_i}_{\text{detuning}},
+\]</div>
+<p>which generates the evolution of a register of <span class="arithmatex">\(N\)</span> atoms from the initial state <span class="arithmatex">\(|0\rangle^{\otimes N}\)</span>.
+All quantities in the Hamiltonian are dimensionless: throughout the documentation, the symbols <span class="arithmatex">\(r\)</span>, <span class="arithmatex">\(J\)</span>, <span class="arithmatex">\(\Omega\)</span>, <span class="arithmatex">\(\delta\)</span>, <span class="arithmatex">\(\Delta\)</span> and <span class="arithmatex">\(t\)</span> denote dimensionless quantities.</p>
+<p>Here, the <span class="arithmatex">\(\hat{\sigma}^{x,y,z}_i\)</span> are the Pauli operators of atom <span class="arithmatex">\(i\)</span> in the basis <span class="arithmatex">\(\{|g\rangle, |r\rangle\}\)</span>:</p>
+<div class="arithmatex">\[
+\hat{\sigma}^x=\begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0\end{pmatrix},
+\qquad
+\hat{\sigma}^y=\begin{pmatrix} 0 &amp; -i \\ i &amp; 0\end{pmatrix},
+\qquad
+\hat{\sigma}^z=\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; -1\end{pmatrix} = |g\rangle\langle g| - |r\rangle\langle r|,
+\]</div>
+<p>and <span class="arithmatex">\(\hat{n}_i = \frac{1}{2}(1 - \hat{\sigma}^z_i) = |r\rangle\langle r|_i\)</span> is the Rydberg occupation of atom <span class="arithmatex">\(i\)</span>.
+With this convention, the drive term of one atom is <span class="arithmatex">\(\frac{\Omega}{2}\left(e^{i\phi}|r\rangle\langle g| + e^{-i\phi}|g\rangle\langle r|\right)\)</span>.</p>
+<p>The three terms of the Hamiltonian are:</p>
+<ul>
+<li><strong>Interactions</strong>, between atoms that are both in the Rydberg state, with <span class="arithmatex">\(J_{ij} = r_{ij}^{-6}\)</span> depending on their distance <span class="arithmatex">\(r_{ij}\)</span>.</li>
+<li><strong>Global drive</strong>, a laser field that couples <span class="arithmatex">\(|g\rangle\)</span> to <span class="arithmatex">\(|r\rangle\)</span> on all atoms with amplitude <span class="arithmatex">\(\Omega\)</span> and phase <span class="arithmatex">\(\phi\)</span>. The phase sets the axis in the <span class="arithmatex">\(x\)</span>–<span class="arithmatex">\(y\)</span> plane of the Bloch sphere around which the drive rotates each atom.</li>
+<li><strong>Detuning</strong> from the transition, with a global part <span class="arithmatex">\(\delta\)</span> and an optional local part <span class="arithmatex">\(\epsilon_i \Delta\)</span>. The local part has a time dependence <span class="arithmatex">\(\Delta(t) \leq 0\)</span> common to all atoms and a spatial pattern fixed by the weights <span class="arithmatex">\(\epsilon_i \in [0, 1]\)</span>, so it can only lower the detuning. It is set by the <a href="../../fundamentals/quantum_program/#detuning-map-modulator">Detuning Map Modulator</a> (DMM), which needs a device with a DMM channel: not every device has one.</li>
+</ul>
+<p>At the end of the evolution, all atoms are measured in the computational basis, and each run returns a bitstring <span class="arithmatex">\(x = x_0 x_1 \dots x_{N-1}\)</span>, with <span class="arithmatex">\(x_i \in \{0, 1\}\)</span>, corresponding to the basis state <span class="arithmatex">\(|x_0 x_1 \dots x_{N-1}\rangle\)</span>.</p>
+<p>The following table summarizes the parameters of the Hamiltonian and their allowed ranges. Together, they define a <strong>quantum program</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(r_{ij}\)</span></td>
+<td>Distance between atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span></td>
+<td><span class="arithmatex">\(\geq 1\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(J_{ij} = r_{ij}^{-6}\)</span></td>
+<td>Interaction between atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span></td>
+<td><span class="arithmatex">\((0,\,1]\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Omega(t)\)</span></td>
+<td>Amplitude of the global drive</td>
+<td><span class="arithmatex">\(\geq 0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\delta(t)\)</span></td>
+<td>Global detuning</td>
+<td>any real value</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\phi\)</span></td>
+<td>Phase of the global drive</td>
+<td><span class="arithmatex">\([0,\,2\pi)\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta(t)\)</span></td>
+<td>Time dependence of the local detuning</td>
+<td><span class="arithmatex">\(\leq 0\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\epsilon_i\)</span></td>
+<td>Weight of the local detuning on atom <span class="arithmatex">\(i\)</span></td>
+<td><span class="arithmatex">\([0,\,1]\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(t\)</span></td>
+<td>Time</td>
+<td><span class="arithmatex">\(\geq 0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The ranges of <span class="arithmatex">\(r_{ij}\)</span> and <span class="arithmatex">\(J_{ij}\)</span> hold with the default units, introduced in <a href="#relation-to-physical-units">Relation to physical units</a>.</p>
+<h3 id="ising-form">Ising form</h3>
+<p>With <span class="arithmatex">\(\hat{n}_i = \frac{1}{2}(1 - \hat{\sigma}^z_i)\)</span> and <span class="arithmatex">\(\phi = 0\)</span>, the Hamiltonian takes the form of an Ising model in a transverse and a longitudinal field:</p>
+<div class="arithmatex">\[
+H =
+\sum_{i&lt;j} \frac{J_{ij}}{4}\, \hat{\sigma}^z_i \hat{\sigma}^z_j
++ \frac{\Omega}{2} \sum_i \hat{\sigma}^x_i
++ \frac{1}{2} \sum_i \Big[ \delta_i - \frac{1}{2} \sum_{j \neq i} J_{ij} \Big] \hat{\sigma}^z_i + \text{const},
+\]</div>
+<p>where <span class="arithmatex">\(\delta_i = \delta + \epsilon_i \Delta\)</span> is the total detuning of atom <span class="arithmatex">\(i\)</span>.
+The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field.
+The interactions reduce this longitudinal field by a site-dependent amount <span class="arithmatex">\(\frac{1}{2}\sum_{j \neq i} J_{ij}\)</span>, so that atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform.
+The <a href="../../tutorials/Critical_state_TFIM/">TFIM tutorial</a> uses this mapping to prepare the critical state of a transverse-field Ising chain.</p>
+<h3 id="relation-to-physical-units">Relation to physical units</h3>
+<p>A physical value is the product of a dimensionless quantity and a unit.
+Three units enter the model, for distance, energy and time:</p>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Physical value</th>
+<th>Expressed in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distance <span class="arithmatex">\(r_0\)</span></td>
+<td>Two atoms at the distance <span class="arithmatex">\(r_{ij}\)</span> of the program are placed at the physical distance <span class="arithmatex">\(r_0\, r_{ij}\)</span></td>
+<td><span class="arithmatex">\(\mu\mathrm{m}\)</span></td>
+</tr>
+<tr>
+<td>Energy <span class="arithmatex">\(E_0\)</span></td>
+<td>The drive has the physical amplitude <span class="arithmatex">\(E_0\, \Omega\)</span> and the physical detunings <span class="arithmatex">\(E_0\, \delta\)</span> and <span class="arithmatex">\(E_0\, \Delta\)</span></td>
+<td><span class="arithmatex">\(\mathrm{rad}/\mu\mathrm{s}\)</span></td>
+</tr>
+<tr>
+<td>Time <span class="arithmatex">\(t_0\)</span></td>
+<td>The time <span class="arithmatex">\(t\)</span> corresponds to the physical time <span class="arithmatex">\(t_0\, t\)</span></td>
+<td><span class="arithmatex">\(\mu\mathrm{s}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>With <span class="arithmatex">\(\hbar = 1\)</span>, the atoms then evolve under the Hamiltonian</p>
+<div class="arithmatex">\[
+\sum_{i&lt;j} \frac{C_6}{(r_0\, r_{ij})^{6}}\, \hat{n}_i \hat{n}_j
++ \frac{E_0\, \Omega(t)}{2} \sum_i \left( \cos\phi\; \hat{\sigma}^x_i + \sin\phi\; \hat{\sigma}^y_i \right)
+- E_0 \sum_i \left[ \delta(t) + \epsilon_i\, \Delta(t) \right] \hat{n}_i,
+\]</div>
+<p>where <span class="arithmatex">\(C_6\)</span> is the van der Waals coefficient of the Rydberg level in use.
+This Hamiltonian is equal to <span class="arithmatex">\(E_0\, H(t)\)</span>, and the Schrödinger equation keeps its form, <span class="arithmatex">\(i\, \partial_t |\psi\rangle = H |\psi\rangle\)</span>, provided that</p>
+<div class="arithmatex">\[
+E_0\, r_0^{6} = C_6, \qquad E_0\, t_0 = 1.
+\]</div>
+<p>The three units are therefore fixed by the choice of one of them.</p>
+<p>Every device has a minimum distance <span class="arithmatex">\(r_{\min}\)</span> at which two atoms can be placed, and therefore a maximum interaction strength</p>
+<div class="arithmatex">\[
+J_{\max} = \frac{C_6}{r_{\min}^{6}}.
+\]</div>
+<div class="admonition info">
+<p class="admonition-title">Default units</p>
+<p>By default, QoolQit sets <span class="arithmatex">\(r_0 = r_{\min}\)</span>, which gives <span class="arithmatex">\(E_0 = J_{\max}\)</span>: the unit of energy is the interaction between two atoms at the minimum distance.
+With this choice, every register that the device can realize satisfies <span class="arithmatex">\(r_{ij} \geq 1\)</span>, hence <span class="arithmatex">\(J_{ij} \leq 1\)</span>.</p>
+</div>
+<p>The constants <span class="arithmatex">\(C_6\)</span> and <span class="arithmatex">\(r_{\min}\)</span> are properties of the device and enter only at compilation: a program does not depend on them, and the same program can be compiled to different devices.
+Together with <span class="arithmatex">\(J_{\max}\)</span> and the three units, they are the only symbols of this page that carry physical dimensions.</p>
+<h3 id="rescaling">Rescaling</h3>
+<p>The evolution generated by <span class="arithmatex">\(H(t)\)</span> is unchanged by the transformation</p>
+<div class="arithmatex">\[
+H \to \alpha H, \qquad t \to t/\alpha,
+\]</div>
+<p>with <span class="arithmatex">\(\alpha &gt; 0\)</span>, which multiplies all energies by <span class="arithmatex">\(\alpha\)</span>, divides all distances by <span class="arithmatex">\(\alpha^{1/6}\)</span> and divides the duration by <span class="arithmatex">\(\alpha\)</span>.
+A program therefore defines a family of equivalent physical implementations.</p>
+<p>By default, the compiler translates the program as written, with the conversion factors of the device.
+Optionally, it uses this freedom to select the implementation with the <strong>largest energy scale</strong> allowed by the device, and hence the <strong>shortest duration</strong>.
+The two choices are the compilation profiles described in <a href="../../fundamentals/compilation/rationale/">Compiling a Quantum Program</a>.</p>
+<h3 id="regimes">Regimes</h3>
+<p>In dimensionless units, the physical regime of a program can be read directly from its parameters.
+The behavior of a pair of atoms <span class="arithmatex">\((i, j)\)</span> is set by the ratios <span class="arithmatex">\(\Omega / J_{ij}\)</span> and <span class="arithmatex">\(t\, J_{ij}\)</span>.
+For a pair at unit distance, <span class="arithmatex">\(J_{ij} = 1\)</span> and the two ratios reduce to <span class="arithmatex">\(\Omega\)</span> and <span class="arithmatex">\(t\)</span> themselves.</p>
+<p>The first ratio compares the drive with the interaction of the pair:</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Regime</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\Omega / J_{ij} \ll 1\)</span></td>
+<td>Blockade</td>
+<td>The interaction shifts the doubly excited state <span class="arithmatex">\(\vert rr\rangle\)</span> out of resonance with the drive, so that the two atoms cannot be excited at the same time</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Omega / J_{ij} \sim 1\)</span></td>
+<td>Competition</td>
+<td>The drive and the interaction compete</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Omega / J_{ij} \gg 1\)</span></td>
+<td>Drive dominates</td>
+<td>The interaction acts as a perturbation</td>
+</tr>
+</tbody>
+</table>
+<p>The Rydberg blockade applies to pairs closer than the <a href="../atoms_as_qubits/#blockaded-or-not-distance-against-drive">blockade radius</a> <span class="arithmatex">\(r_b = \Omega^{-1/6}\)</span>, at which <span class="arithmatex">\(J = \Omega\)</span>.
+In a register with several distances, different pairs are in different regimes at the same time.</p>
+<p>The second ratio compares the duration with the interaction time of the pair:</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(t\, J_{ij} \ll 1\)</span></td>
+<td>The interaction has no time to correlate the two atoms</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(t\, J_{ij} \gtrsim 1\)</span></td>
+<td>The two atoms become correlated</td>
+</tr>
+</tbody>
+</table>
+<p>The closest pairs are correlated first.
+Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.</p>
+<h2 id="qoolqit-in-the-software-stack">QoolQit in the software stack</h2>
+<p>The software that Pasqal provides for its processors is organized in four layers, which follow the steps from a problem to its solution on a quantum processor.
+The figure below shows a simplified view of them from the perspective of QoolQit, and the <a href="https://docs.pasqal.com/">Pasqal documentation</a> gives a comprehensive overview.
+Each layer is addressed to users with a different knowledge of quantum computing.</p>
+<p><img alt="Software stack of Pasqal" src="../../extras/assets/software_stack.svg" /></p>
+<p>The light-teal panels are the four layers, with QoolQit highlighted, and the expected users of each layer are listed on the right.
+Arrows follow a problem from the use case to its execution, on an emulator or a QPU.</p>
+<ol>
+<li><strong>Real-world solutions</strong> contains the use cases, in domains such as logistics, finance, energy, telecommunications, chemistry and materials science. Its users are domain experts, interested in the impact of a solution rather than in the method that produces it, and need no knowledge of quantum computing.</li>
+<li><strong>Quantum applications</strong> solves the technical problems derived from the use cases, such as combinatorial optimization, the quantum simulation of materials and machine learning, with hybrid quantum-classical algorithms. Its users are mathematical modelers, who employ its libraries, such as <a href="https://github.com/pasqal-io/qubo-solver">qubo-solver</a> for optimization, without a detailed knowledge of the quantum part.</li>
+<li><strong>Quantum SDKs</strong> are libraries to design and run quantum algorithms on neutral-atom hardware, on which the applications of the second layer are built. Its users belong to two groups: <em>quantum-active researchers</em>, for instance in optimization, machine learning or materials science, who have a partial knowledge of quantum computing and look for quantum algorithms that improve the solution of their problems, and <em>quantum experts</em>, with a background in quantum computing or quantum physics, who develop new quantum algorithms and software components.</li>
+<li><strong>Execution</strong> is about the integration, benchmarking and scaling of the algorithms. Programs are run by submitting jobs through Pasqal Cloud or third-party cloud providers, which dispatch them to the QPUs or to the emulators: pulser-simulation, emu-sv and emu-mps. Every program runs on this layer, but its direct users are execution and infrastructure experts, who work on hybrid workflows, emulation resources and cloud access.</li>
+</ol>
+<p>QoolQit belongs to the third layer and is designed for both groups of its users.
+A QoolQit program is written in the dimensionless units of <a href="#the-rydberg-analog-model">the Rydberg analog model</a>, close to the formulation of the problem, and abstracts the hardware away: the compiler sets its physical values for the chosen device and converts it to a Pulser sequence.</p>
+<p><a href="https://docs.pasqal.com/pulser/">Pulser</a> has a lower level of abstraction and gives direct access to the hardware: a Pulser program is a register of atomic positions and a sequence of pulses acting on them, written in physical units for a given device, and it is the representation that is sent to the emulators and to the QPUs.
+This level gives full control of the hardware and suits the quantum experts, but a program has to be adapted to match the hardware constraints of each device.
+Other SDKs for analog neutral-atom processors work at the same level, among which Bloqade, developed by QuEra, and the analog Hamiltonian simulation (AHS) module of Amazon Braket.</p>
+<h2 id="architecture">Architecture</h2>
+<p>The figure below shows the main classes of the library and the flow of a computation, panel by panel.
+To install QoolQit, see the <a href="../quick_run_guide/#installation">Quick Run Guide</a>.</p>
+<p><img alt="Structure of the library, from the problem to the results" src="../../extras/assets/library_architecture.svg" /></p>
+<p>White boxes are classes or Python types, gray arrows combine objects, labels ending in <code>()</code> name a method and the others an argument, and dashed elements are optional.</p>
+<p><strong>(a) Problem and program.</strong> The problem is described in dimensionless units.
+The register contains the two-dimensional coordinates of the qubits, specified explicitly or obtained by <a href="../../fundamentals/embedding/">embedding</a> a graph or an interaction matrix, and gives access to the pairwise distances and interactions.
+The drive contains the amplitude, the detuning, the phase and, optionally, the local detuning.
+The time-dependent controls are written as waveforms, scalar functions of time defined over a finite duration, which can be concatenated and rescaled.</p>
+<p><strong>(b) Compilation.</strong> The quantum program combines a register and a drive: it is the object that is compiled and executed.
+Compilation is the step at which the hardware is taken into account.
+The device contains the specification of a hardware model: its constraints, expressed in dimensionless units, and the conversion factors <span class="arithmatex">\(r_0\)</span>, <span class="arithmatex">\(E_0\)</span> and <span class="arithmatex">\(t_0\)</span>.
+Compiling converts the program to the physical units of the device, checks it against the constraints, and stores the resulting sequence in the program.</p>
+<p><strong>(c) Execution.</strong> The backends execute a compiled program.
+Three are available, with a common interface: a local emulator, a remote emulator and a QPU.
+The last two need a remote connection, which also provides the remote devices.
+A backend returns a job, which reports the status of the execution.</p>
+<p><strong>(d) Postprocessing.</strong> The results are retrieved from the job, with the sampled bitstrings and the values of the requested observables.
+The module <a href="../../reference/postprocessing/"><code>qoolqit.postprocessing</code></a> turns the counts of the output bitstrings into observables.</p>
+<p>Continue with <a href="../programming_with_qoolqit/">Programming with QoolQit</a>, which goes through these steps in code.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../atoms_as_qubits/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Atoms as qubits">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Atoms as qubits
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../programming_with_qoolqit/" class="md-footer__link md-footer__link--next" aria-label="Next: Programming with QoolQit">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Programming with QoolQit
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2025-2026 Pasqal. All rights reserved. Made with ❤️ by the QoolQit team.
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.tooltips","navigation.indexes","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","navigation.footer","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+        <script src="../../extras/javascripts/katex.js"></script>
+      
+        <script src="https://unpkg.com/katex@0.19.1/dist/katex.min.js"></script>
+      
+        <script src="https://unpkg.com/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>
