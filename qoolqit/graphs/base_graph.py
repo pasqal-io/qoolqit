@@ -13,7 +13,6 @@ from matplotlib.axes import Axes
 
 from .utils import (
     _is_symmetric,
-    _is_triangular,
     all_node_pairs,
     distances,
     scale_coords,
@@ -147,22 +146,21 @@ class BaseGraph(nx.Graph):
 
     @classmethod
     def from_matrix(cls, data: npt.NDArray[np.float64]) -> Self:
-        """Constructs a graph from a symmetric or triangular square matrix.
+        """Constructs a graph from a symmetric square matrix.
 
         The diagonal values are set as the node weights, unless they are all zero. For each
         pair of nodes i < j where M[i, j] != 0, one undirected edge (i, j) is added to the
-        graph, with M[i, j] as its weight. A triangular matrix gives the same graph as the
-        symmetric matrix obtained by mirroring it.
+        graph, with M[i, j] as its weight.
 
-        The matrix must be symmetric or triangular up to rounding noise: within 1e-7 times
-        its largest off-diagonal entry, or 1e-14 times its largest entry, in absolute value.
+        The matrix must be symmetric up to rounding noise: within 1e-7 times its largest
+        off-diagonal entry, or 1e-14 times its largest entry, in absolute value.
 
         Args:
-            data: real square matrix, symmetric or triangular.
+            data: real symmetric square matrix.
 
         Raises:
             ValueError: if `data` is not a 2D square matrix, has infinite or NaN entries,
-                or is neither symmetric nor triangular.
+                or is not symmetric.
 
         Example:
             >>> matrix = np.array([[1.0, 0.5, 0.0], [0.5, 2.0, 0.3], [0.0, 0.3, 3.0]])
@@ -177,18 +175,15 @@ class BaseGraph(nx.Graph):
             raise ValueError(f"Expected a 2D square matrix, got an array of shape {data.shape}.")
         if not np.all(np.isfinite(data)):
             raise ValueError("Matrix must not have infinite or NaN entries.")
-        if not (_is_symmetric(data) or _is_triangular(data)):
-            raise ValueError("Matrix must be symmetric or triangular.")
-        # Read the triangle with the largest entry.
-        upper, lower = np.triu(data, k=1), np.tril(data, k=-1).T
-        weights = max(upper, lower, key=lambda triangle: np.max(np.abs(triangle), initial=0.0))
+        if not _is_symmetric(data):
+            raise ValueError("Matrix must be symmetric.")
 
         n_nodes = len(data)
         graph = cls.from_nodes(range(n_nodes))
         for i in range(n_nodes):
             for j in range(i + 1, n_nodes):
-                if weights[i, j] != 0:
-                    graph.add_edge(i, j, weight=weights[i, j].item())
+                if data[i, j] != 0:
+                    graph.add_edge(i, j, weight=data[i, j].item())
         if np.any(np.diag(data)):
             graph.node_weights = np.diag(data).tolist()
         return graph

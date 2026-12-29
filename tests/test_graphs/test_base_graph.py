@@ -307,18 +307,9 @@ def test_from_matrix_keeps_small_couplings() -> None:
     assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e6, (0, 2): 1e-12}
 
 
-@pytest.mark.parametrize(
-    "matrix",
-    [
-        pytest.param([[1.0, 0.5, 0.2], [0.0, 0.0, 0.3], [0.0, 0.0, 2.0]], id="upper"),
-        pytest.param([[1.0, 0.0, 0.0], [0.5, 0.0, 0.0], [0.2, 0.3, 2.0]], id="lower"),
-        pytest.param([[1.0, 0.5, 0.2], [1e-17, 0.0, 0.3], [0.0, 1e-17, 2.0]], id="upper-noise"),
-        pytest.param([[1.0, 1e-17, 0.0], [0.5, 0.0, 1e-17], [0.2, 0.3, 2.0]], id="lower-noise"),
-    ],
-)
-def test_triangular_matrix_becomes_symmetric_in_a_round_trip(matrix: list[list[float]]) -> None:
-    symmetric = [[1.0, 0.5, 0.2], [0.5, 0.0, 0.3], [0.2, 0.3, 2.0]]
-    np.testing.assert_array_equal(BaseGraph.from_matrix(np.array(matrix)).to_matrix(), symmetric)
+def test_from_matrix_ignores_noise_next_to_large_entries() -> None:
+    matrix = np.array([[0.0, 1e9, 0.0], [1e9, 0.0, 1.0], [1e-7, 1.0, 0.0]])
+    assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e9, (1, 2): 1.0}
 
 
 @pytest.mark.parametrize("dtype", [int, np.float32, object])
@@ -330,15 +321,23 @@ def test_from_matrix_converts_the_weights_to_float(dtype: type) -> None:
 
 
 def test_from_matrix_does_not_modify_its_input() -> None:
-    matrix = np.array([[1.0, 0.0], [0.5, 2.0]])
+    matrix = np.array([[1.0, 0.5], [0.5, 2.0]])
     copy = matrix.copy()
     BaseGraph.from_matrix(matrix)
     np.testing.assert_array_equal(matrix, copy)
 
 
-def test_from_matrix_rejects_a_matrix_neither_symmetric_nor_triangular() -> None:
-    with pytest.raises(ValueError, match="Matrix must be symmetric or triangular"):
-        BaseGraph.from_matrix(np.array([[0.0, 1.0], [2.0, 0.0]]))
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        pytest.param([[0.0, 1.0], [2.0, 0.0]], id="different"),
+        pytest.param([[1.0, 0.5], [0.0, 2.0]], id="upper-triangular"),
+        pytest.param([[1.0, 0.0], [0.5, 2.0]], id="lower-triangular"),
+    ],
+)
+def test_from_matrix_rejects_a_non_symmetric_matrix(matrix: list[list[float]]) -> None:
+    with pytest.raises(ValueError, match="Matrix must be symmetric"):
+        BaseGraph.from_matrix(np.array(matrix))
 
 
 @pytest.mark.parametrize("shape", [(3,), (1, 3)])

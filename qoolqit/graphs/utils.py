@@ -28,14 +28,6 @@ def _is_symmetric(matrix: np.ndarray) -> bool:
     return np.allclose(matrix, matrix.T, rtol=0.0, atol=_noise_tolerance(matrix))
 
 
-def _is_triangular(matrix: np.ndarray) -> bool:
-    """Whether a square matrix is upper or lower triangular, within `_noise_tolerance`."""
-    atol = _noise_tolerance(matrix)
-    is_upper = np.allclose(matrix, np.triu(matrix), rtol=0.0, atol=atol)
-    is_lower = np.allclose(matrix, np.tril(matrix), rtol=0.0, atol=atol)
-    return is_upper or is_lower
-
-
 def all_node_pairs(nodes: Iterable) -> set:
     """Return all pairs of nodes (u, v) where u < v.
 
