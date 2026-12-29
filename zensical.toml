@@ -13,6 +13,7 @@ nav = [
     { "Atoms as qubits" = "get_started/atoms_as_qubits.md" },
     { "Programming a neutral-atom QPU" = "get_started/qoolqit_model.md" },
     { "Programming with QoolQit" = "get_started/programming_with_qoolqit.md" },
+    { "Rydberg blockade" = "get_started/rydberg_blockade.md" },
   ] },
   { "Fundamentals" = [
     { "Introduction" = "fundamentals/introduction.md" },
