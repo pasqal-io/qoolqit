@@ -298,8 +298,13 @@ def test_from_matrix() -> None:
 
 def test_from_matrix_with_a_zero_diagonal_has_no_node_weights() -> None:
     graph = BaseGraph.from_matrix(np.array([[0.0, 0.5], [0.5, 0.0]]))
-    assert not graph.has_node_weights
+    assert dict(graph.nodes(data=True)) == {0: {}, 1: {}}
     assert graph.edge_weights == {(0, 1): 0.5}
+
+
+def test_from_matrix_keeps_a_small_diagonal() -> None:
+    graph = BaseGraph.from_matrix(np.array([[1e-12, 0.5], [0.5, 0.0]]))
+    assert graph.node_weights == {0: 1e-12, 1: 0.0}
 
 
 def test_from_matrix_keeps_small_couplings() -> None:
@@ -314,7 +319,7 @@ def test_from_matrix_keeps_small_couplings() -> None:
         pytest.param([[0.0, 0.0], [0.0, 0.0]], id="zeros"),
         pytest.param([[2.0]], id="one-node"),
         pytest.param(np.zeros((0, 0)), id="no-nodes"),
-        pytest.param([[0.0, 1.0], [1.0 + 1e-8, 0.0]], id="noise"),
+        pytest.param([[0.0, -1.0], [-1.0 - 9e-8, 0.0]], id="noise"),
         pytest.param([[0.0, 1e-12], [1e-12 + 1e-20, 0.0]], id="noise-small"),
         pytest.param([[0.0, 1e9], [1e9 + 10.0, 0.0]], id="noise-large"),
         pytest.param([[0.0, 1e6, 1e-3], [1e6, 0.0, 2.0], [2e-3, 2.0, 0.0]], id="noise-huge-ratio"),
@@ -324,6 +329,7 @@ def test_from_matrix_keeps_small_couplings() -> None:
 def test_from_matrix_reads_only_the_upper_triangle(matrix: list[list[float]] | np.ndarray) -> None:
     graph = BaseGraph.from_matrix(np.array(matrix))
     np.testing.assert_array_equal(np.triu(graph.to_matrix()), np.triu(matrix))
+    assert graph.number_of_edges() == np.count_nonzero(np.triu(matrix, k=1))
 
 
 @pytest.mark.parametrize("dtype", [int, np.float32, object])
@@ -347,7 +353,7 @@ def test_from_matrix_does_not_modify_its_input() -> None:
         pytest.param([[0.0, 1.0], [2.0, 0.0]], id="different"),
         pytest.param([[0.0, 1.0], [-1.0, 0.0]], id="opposite-signs"),
         pytest.param([[0.0, 1e-12], [2e-12, 0.0]], id="different-small"),
-        pytest.param([[0.0, 1.0], [1.0 + 1e-6, 0.0]], id="more-than-noise"),
+        pytest.param([[0.0, 1.0], [1.0 + 1.2e-7, 0.0]], id="more-than-noise"),
         pytest.param([[1e9, 1.0], [2.0, 0.0]], id="large-diagonal"),
         pytest.param([[1.0, 1e-9], [2e-9, 0.0]], id="large-diagonal-normalized"),
         pytest.param([[1.0, 1e-17], [3e-17, 1.0]], id="noise-only"),

@@ -808,3 +808,15 @@ def test_symmetric_interaction_matrix_rejects_invalid_matrices(matrix: np.ndarra
         Blade().validate_input(matrix)
     with pytest.raises(ValueError, match="either symmetric or triangular"):
         _symmetric_interaction_matrix(matrix)
+
+
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        pytest.param([[1.0, 0.5], [0.0, 2.0]], id="upper"),
+        pytest.param([[1.0, 0.0], [0.5, 2.0]], id="lower"),
+    ],
+)
+def test_embed_rejects_a_triangular_matrix(matrix: list[list[float]]) -> None:
+    with pytest.raises(ValueError, match="Matrix must be symmetric"):
+        Blade().embed(np.array(matrix))

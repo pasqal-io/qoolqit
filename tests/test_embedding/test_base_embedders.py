@@ -115,6 +115,7 @@ def test_embed_returns_the_matrix_as_a_graph_with_coords() -> None:
     matrix = np.array([[1.0, 0.5, 0.0], [0.5, 0.0, 2.0], [0.0, 2.0, 3.0]])
     coords = np.arange(6.0).reshape(3, 2)
     embedded = MatrixToGraphEmbedder(lambda _: coords, EmbedderConfig()).embed(matrix)
+    assert isinstance(embedded, DataGraph)
     np.testing.assert_array_equal(embedded.to_matrix(), matrix)
     np.testing.assert_array_equal(embedded.coords_array, coords)
 
