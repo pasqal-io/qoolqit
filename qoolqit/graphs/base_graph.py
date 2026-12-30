@@ -145,21 +145,21 @@ class BaseGraph(nx.Graph):
         return cls(g)
 
     @classmethod
-    def from_matrix(cls, data: npt.NDArray[np.float64]) -> Self:
+    def from_matrix(cls, matrix: npt.NDArray[np.float64]) -> Self:
         """Constructs a graph from a symmetric square matrix.
 
         The diagonal values are set as the node weights, unless they are all zero. For each
-        pair of nodes i < j where M[i, j] != 0, one undirected edge (i, j) is added to the
-        graph, with M[i, j] as its weight.
+        pair of nodes i < j where `matrix[i, j] != 0`, one undirected edge (i, j) is added to
+        the graph, with `matrix[i, j]` as its weight.
 
         The matrix must be symmetric up to rounding noise: within 1e-7 times its largest
         off-diagonal entry, in absolute value.
 
         Args:
-            data: real symmetric square matrix.
+            matrix: real symmetric square matrix.
 
         Raises:
-            ValueError: if `data` is not a 2D square matrix, has infinite or NaN entries,
+            ValueError: if `matrix` is not a 2D square matrix, has infinite or NaN entries,
                 or is not symmetric.
 
         Example:
@@ -170,22 +170,22 @@ class BaseGraph(nx.Graph):
             >>> graph.edge_weights
             {(0, 1): 0.5, (1, 2): 0.3}
         """
-        data = np.array(data, dtype=np.float64)
-        if data.ndim != 2 or data.shape[0] != data.shape[1]:
-            raise ValueError(f"Expected a 2D square matrix, got an array of shape {data.shape}.")
-        if not np.all(np.isfinite(data)):
+        matrix = np.array(matrix, dtype=np.float64)
+        if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
+            raise ValueError(f"Expected a 2D square matrix, got an array of shape {matrix.shape}.")
+        if not np.all(np.isfinite(matrix)):
             raise ValueError("Matrix must not have infinite or NaN entries.")
-        if not _is_symmetric(data):
+        if not _is_symmetric(matrix):
             raise ValueError("Matrix must be symmetric.")
 
-        n_nodes = len(data)
+        n_nodes = len(matrix)
         graph = cls.from_nodes(range(n_nodes))
         for i in range(n_nodes):
             for j in range(i + 1, n_nodes):
-                if data[i, j] != 0:
-                    graph.add_edge(i, j, weight=data[i, j].item())
-        if np.any(np.diag(data)):
-            graph.node_weights = np.diag(data).tolist()
+                if matrix[i, j] != 0:
+                    graph.add_edge(i, j, weight=matrix[i, j].item())
+        if np.any(np.diag(matrix)):
+            graph.node_weights = np.diag(matrix).tolist()
         return graph
 
     def to_matrix(self) -> npt.NDArray[np.float64]:
