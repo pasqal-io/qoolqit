@@ -178,7 +178,10 @@ class BaseGraph(nx.Graph):
         off_diagonal = matrix[~np.eye(len(matrix), dtype=bool)]
         atol = 1e-7 * np.max(np.abs(off_diagonal), initial=0.0)
         if not np.allclose(matrix, matrix.T, rtol=0.0, atol=atol):
-            raise ValueError("Matrix must be symmetric.")
+            raise ValueError(
+                "Matrix must be symmetric: matrix[i, j] and matrix[j, i] can differ by at most "
+                f"{atol:.1e}, which is 1e-7 times the largest off-diagonal entry."
+            )
 
         n_nodes = len(matrix)
         graph = cls.from_nodes(range(n_nodes))
