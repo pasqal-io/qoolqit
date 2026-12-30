@@ -275,7 +275,7 @@ png
 
 ## Drives
 
-The `Drive` is a collection of amplitude and detuning waveforms, plus an optional phase, fully specifying the drive Hamiltonian described in the [QoolQit model](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md#qoolqit-dimensionless-model>) page. Here is an example of how to create a drive:
+The `Drive` is a collection of amplitude and detuning waveforms, plus an optional phase, fully specifying the drive Hamiltonian described in the [QoolQit model](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md#the-rydberg-analog-model>) page. Here is an example of how to create a drive:
 
 ```
 from qoolqit import ConstantWaveform, Drive, InterpolatedWaveform
@@ -315,7 +315,7 @@ drive.draw()
 
 png
 
-To understand the role of time and the duration of a drive in the Rydberg Analog model, please have a look at the [Time regimes](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md#time-regimes>) page. Alternatively, duration can also be overwritten at compilation time, as relative to the maximum duration allowed by a specific hardware device. Such a feature is useful, for example, when working on adiabatic protocols. For more details, please have a look at the [Device and compilation](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/device_and_compilation/index.md>) page of the documentation, specifically at the [Special compilation flags](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/device_and_compilation/index.md#special-compilation-maximum-allowed-duration>) section.
+To understand the role of time and the duration of a drive in the Rydberg Analog model, please have a look at the [Regimes](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md#regimes>) section. Alternatively, duration can also be overwritten at compilation time, as relative to the maximum duration allowed by a specific hardware device. Such a feature is useful, for example, when working on adiabatic protocols. For more details, please have a look at the [Device and compilation](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/device_and_compilation/index.md>) page of the documentation, specifically at the [Special compilation flags](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/device_and_compilation/index.md#special-compilation-maximum-allowed-duration>) section.
 
 Finally, at the [compilation stage](<https://pasqal-io.github.io/qoolqit/main/fundamentals/compilation/device_and_compilation/index.md>), the duration set by the user might be higher than what the selected QPU device allows. Compilation will thus trigger an informative error about the hardware limitations and how to comply with those.
 

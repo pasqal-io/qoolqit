@@ -12,7 +12,7 @@ QoolQit programs are written in dimensionless units, allowing the same program t
 - Converts all of the program's dimensionless parameters, times, energies, and distances into their physical equivalents.
 - Generates a Pulser `Sequence` containing the low-level instructions for QPU execution.
 
-The conversion rules ensure that the dimensionless Hamiltonian \\(\\tilde{H}(\\tilde{t})\\) and the physical Hamiltonian \\(H(t)\\) produce identical unitary evolution. For a complete mathematical derivation, see the [Get Started: Programming a Neutral Atom QPU](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md#derivation-the-maximum-interaction-energy-reference>) page.
+The conversion rules ensure that the dimensionless Hamiltonian \\(\\tilde{H}(\\tilde{t})\\) and the physical Hamiltonian \\(H(t)\\) produce identical unitary evolution. For a complete mathematical derivation, see the [Get Started: Programming a Neutral Atom QPU](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md#relation-to-physical-units>) page.
 
 The essential conversion relationships are:
 

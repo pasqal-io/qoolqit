@@ -21,7 +21,7 @@ QoolQit is designed for both **algorithm exploration** and **hardware-aware prog
 ## Where to start
 
 - [Quick Run Guide](<https://pasqal-io.github.io/qoolqit/main/get_started/quick_run_guide/index.md>) — install QoolQit and run your first job, locally or remotely.
-- [The QoolQit Model](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md>) — the dimensionless Hamiltonian and compilation logic.
+- [The QoolQit Model](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md>) — the dimensionless Hamiltonian, its physical units, and the structure of the library.
 - [Programming with QoolQit](<https://pasqal-io.github.io/qoolqit/main/get_started/programming_with_qoolqit/index.md>) — writing a quantum program.
 
 ## Explore further
