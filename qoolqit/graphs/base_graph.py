@@ -153,7 +153,7 @@ class BaseGraph(nx.Graph):
         graph, with M[i, j] as its weight.
 
         The matrix must be symmetric up to rounding noise: within 1e-7 times its largest
-        off-diagonal entry, or 1e-14 times its largest entry, in absolute value.
+        off-diagonal entry, in absolute value.
 
         Args:
             data: real symmetric square matrix.

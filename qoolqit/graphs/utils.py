@@ -10,22 +10,15 @@ from math import dist, hypot
 import numpy as np
 
 
-def _noise_tolerance(matrix: np.ndarray) -> float:
-    """Return the largest difference between two entries that counts as rounding noise.
-
-    It is 1e-7 times the largest off-diagonal entry of the matrix. The diagonal can be much
-    larger than the couplings, so it only counts for 1e-14, just above float64 rounding.
-    """
-    magnitudes = np.abs(matrix)
-    off_diagonal = magnitudes[~np.eye(len(matrix), dtype=bool)]
-    largest_off_diagonal = float(np.max(off_diagonal, initial=0.0))
-    largest = float(np.max(magnitudes, initial=0.0))
-    return max(1e-7 * largest_off_diagonal, 1e-14 * largest)
-
-
 def _is_symmetric(matrix: np.ndarray) -> bool:
-    """Whether a square matrix is symmetric, within `_noise_tolerance`."""
-    return np.allclose(matrix, matrix.T, rtol=0.0, atol=_noise_tolerance(matrix))
+    """Whether a square matrix is symmetric, up to rounding noise.
+
+    Entries can differ from their transposes by 1e-7 times the largest off-diagonal entry, so
+    that the result doesn't depend on the scale of the matrix nor on its diagonal.
+    """
+    off_diagonal = matrix[~np.eye(len(matrix), dtype=bool)]
+    atol = 1e-7 * np.max(np.abs(off_diagonal), initial=0.0)
+    return np.allclose(matrix, matrix.T, rtol=0.0, atol=atol)
 
 
 def all_node_pairs(nodes: Iterable) -> set:
