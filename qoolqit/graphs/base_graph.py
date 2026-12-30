@@ -12,7 +12,6 @@ import numpy.typing as npt
 from matplotlib.axes import Axes
 
 from .utils import (
-    _is_symmetric,
     all_node_pairs,
     distances,
     scale_coords,
@@ -148,12 +147,13 @@ class BaseGraph(nx.Graph):
     def from_matrix(cls, matrix: npt.NDArray[np.float64]) -> Self:
         """Constructs a graph from a symmetric square matrix.
 
-        The diagonal values are set as the node weights, unless they are all zero. For each
-        pair of nodes i < j where `matrix[i, j] != 0`, one undirected edge (i, j) is added to
-        the graph, with `matrix[i, j]` as its weight.
-
         The matrix must be symmetric up to rounding noise: within 1e-7 times its largest
-        off-diagonal entry, in absolute value.
+        off-diagonal entry, in absolute value. After this check, the lower triangle is ignored
+        and the graph is built from the diagonal and the upper triangle only:
+
+        - The diagonal values are set as the node weights, unless they are all zero.
+        - For each pair of nodes i < j where `matrix[i, j] != 0`, one undirected edge (i, j) is
+            added to the graph, with `matrix[i, j]` as its weight.
 
         Args:
             matrix: real symmetric square matrix.
@@ -175,7 +175,9 @@ class BaseGraph(nx.Graph):
             raise ValueError(f"Expected a 2D square matrix, got an array of shape {matrix.shape}.")
         if not np.all(np.isfinite(matrix)):
             raise ValueError("Matrix must not have infinite or NaN entries.")
-        if not _is_symmetric(matrix):
+        off_diagonal = matrix[~np.eye(len(matrix), dtype=bool)]
+        atol = 1e-7 * np.max(np.abs(off_diagonal), initial=0.0)
+        if not np.allclose(matrix, matrix.T, rtol=0.0, atol=atol):
             raise ValueError("Matrix must be symmetric.")
 
         n_nodes = len(matrix)

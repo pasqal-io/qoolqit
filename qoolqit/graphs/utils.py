@@ -10,17 +10,6 @@ from math import dist, hypot
 import numpy as np
 
 
-def _is_symmetric(matrix: np.ndarray) -> bool:
-    """Whether a square matrix is symmetric, up to rounding noise.
-
-    Entries can differ from their transposes by 1e-7 times the largest off-diagonal entry, so
-    that the result doesn't depend on the scale of the matrix nor on its diagonal.
-    """
-    off_diagonal = matrix[~np.eye(len(matrix), dtype=bool)]
-    atol = 1e-7 * np.max(np.abs(off_diagonal), initial=0.0)
-    return np.allclose(matrix, matrix.T, rtol=0.0, atol=atol)
-
-
 def all_node_pairs(nodes: Iterable) -> set:
     """Return all pairs of nodes (u, v) where u < v.
 

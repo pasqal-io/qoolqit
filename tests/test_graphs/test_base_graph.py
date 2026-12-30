@@ -307,9 +307,23 @@ def test_from_matrix_keeps_small_couplings() -> None:
     assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e6, (0, 2): 1e-12}
 
 
-def test_from_matrix_ignores_noise_next_to_large_entries() -> None:
-    matrix = np.array([[0.0, 1e9, 0.0], [1e9, 0.0, 1.0], [1e-7, 1.0, 0.0]])
-    assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e9, (1, 2): 1.0}
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        pytest.param([[1.0, 0.0], [0.0, 2.0]], id="diagonal"),
+        pytest.param([[0.0, 0.0], [0.0, 0.0]], id="zeros"),
+        pytest.param([[2.0]], id="one-node"),
+        pytest.param(np.zeros((0, 0)), id="no-nodes"),
+        pytest.param([[0.0, 1.0], [1.0 + 1e-8, 0.0]], id="noise"),
+        pytest.param([[0.0, 1e-12], [1e-12 + 1e-20, 0.0]], id="noise-small"),
+        pytest.param([[0.0, 1e9], [1e9 + 10.0, 0.0]], id="noise-large"),
+        pytest.param([[0.0, 1e6, 1e-3], [1e6, 0.0, 2.0], [2e-3, 2.0, 0.0]], id="noise-huge-ratio"),
+        pytest.param([[0.0, 1e9, 0.0], [1e9, 0.0, 1.0], [1e-7, 1.0, 0.0]], id="noise-below-a-zero"),
+    ],
+)
+def test_from_matrix_reads_only_the_upper_triangle(matrix: list[list[float]] | np.ndarray) -> None:
+    graph = BaseGraph.from_matrix(np.array(matrix))
+    np.testing.assert_array_equal(np.triu(graph.to_matrix()), np.triu(matrix))
 
 
 @pytest.mark.parametrize("dtype", [int, np.float32, object])
@@ -331,6 +345,12 @@ def test_from_matrix_does_not_modify_its_input() -> None:
     "matrix",
     [
         pytest.param([[0.0, 1.0], [2.0, 0.0]], id="different"),
+        pytest.param([[0.0, 1.0], [-1.0, 0.0]], id="opposite-signs"),
+        pytest.param([[0.0, 1e-12], [2e-12, 0.0]], id="different-small"),
+        pytest.param([[0.0, 1.0], [1.0 + 1e-6, 0.0]], id="more-than-noise"),
+        pytest.param([[1e9, 1.0], [2.0, 0.0]], id="large-diagonal"),
+        pytest.param([[1.0, 1e-9], [2e-9, 0.0]], id="large-diagonal-normalized"),
+        pytest.param([[1.0, 1e-17], [3e-17, 1.0]], id="noise-only"),
         pytest.param([[1.0, 0.5], [0.0, 2.0]], id="upper-triangular"),
         pytest.param([[1.0, 0.0], [0.5, 2.0]], id="lower-triangular"),
     ],
