@@ -35,7 +35,7 @@ With \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i)\\) and \\(\\phi = 0\
 
 \\\[ H = \\sum\_{i\<j} \\frac{J\_{ij}}{4}\\, \\hat{\\sigma}^z\_i \\hat{\\sigma}^z\_j + \\frac{\\Omega}{2} \\sum\_i \\hat{\\sigma}^x\_i + \\frac{1}{2} \\sum\_i \\Big\[ \\delta\_i - \\frac{1}{2} \\sum\_{j \\neq i} J\_{ij} \\Big\] \\hat{\\sigma}^z\_i + \\text{const}, \\\]
 
-where \\(\\delta\_i = \\delta + \\epsilon\_i \\Delta\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} J\_{ij}\\), so that atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
+where \\(\\delta\_i = \\delta + \\epsilon\_i \\Delta\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} J\_{ij}\\), so that atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
 ### Relation to physical units
 
@@ -81,7 +81,7 @@ By default, the compiler translates the program as written, with the conversion 
 
 ### Regimes
 
-In dimensionless units, the physical regime of a program can be read directly from its parameters. The behavior of a pair of atoms \\((i, j)\\) is set by the ratios \\(\\Omega / J\_{ij}\\) and \\(t\\, J\_{ij}\\). For a pair at unit distance, \\(J\_{ij} = 1\\) and the two ratios reduce to \\(\\Omega\\) and \\(t\\) themselves.
+In dimensionless units, the physical regime of a program can be read directly from its parameters. The behavior of a pair of atoms \\((i, j)\\) is set by the ratios \\(\\Omega / J\_{ij}\\) and \\(t\\, J\_{ij}\\). For a pair at unit distance, \\(J\_{ij} = 1\\) and the two ratios reduce to \\(\\Omega\\) and \\(t\\) themselves. The regimes below assume a drive close to resonance, \\(\\delta \\approx 0\\): a detuning comparable to \\(J\_{ij}\\) can compensate the interaction and lift the blockade.
 
 The first ratio compares the drive with the interaction of the pair:
 
@@ -98,7 +98,7 @@ The second ratio compares the duration with the interaction time of the pair:
 | Condition | Behavior |
 | --- | --- |
 | \\(t\\, J\_{ij} \\ll 1\\) | The interaction has no time to correlate the two atoms |
-| \\(t\\, J\_{ij} \\gtrsim 1\\) | The two atoms become correlated |
+| \\(t\\, J\_{ij} \\gtrsim 1\\) | The two atoms become correlated, once the drive has had time to excite them (\\(t \\gtrsim 1/\\Omega\\)) |
 
 The closest pairs are correlated first. Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.
 

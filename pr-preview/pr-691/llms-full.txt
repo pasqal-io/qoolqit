@@ -418,7 +418,7 @@ With \\(\\hat{n}\_i = \\frac{1}{2}(1 - \\hat{\\sigma}^z\_i)\\) and \\(\\phi = 0\
 
 \\\[ H = \\sum\_{i\<j} \\frac{J\_{ij}}{4}\\, \\hat{\\sigma}^z\_i \\hat{\\sigma}^z\_j + \\frac{\\Omega}{2} \\sum\_i \\hat{\\sigma}^x\_i + \\frac{1}{2} \\sum\_i \\Big\[ \\delta\_i - \\frac{1}{2} \\sum\_{j \\neq i} J\_{ij} \\Big\] \\hat{\\sigma}^z\_i + \\text{const}, \\\]
 
-where \\(\\delta\_i = \\delta + \\epsilon\_i \\Delta\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} J\_{ij}\\), so that atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
+where \\(\\delta\_i = \\delta + \\epsilon\_i \\Delta\\) is the total detuning of atom \\(i\\). The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field. The interactions reduce this longitudinal field by a site-dependent amount \\(\\frac{1}{2}\\sum\_{j \\neq i} J\_{ij}\\), so that atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform. The [TFIM tutorial](<https://pasqal-io.github.io/qoolqit/tutorials/Critical_state_TFIM/index.md>) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
 ### Relation to physical units
 
@@ -464,7 +464,7 @@ By default, the compiler translates the program as written, with the conversion 
 
 ### Regimes
 
-In dimensionless units, the physical regime of a program can be read directly from its parameters. The behavior of a pair of atoms \\((i, j)\\) is set by the ratios \\(\\Omega / J\_{ij}\\) and \\(t\\, J\_{ij}\\). For a pair at unit distance, \\(J\_{ij} = 1\\) and the two ratios reduce to \\(\\Omega\\) and \\(t\\) themselves.
+In dimensionless units, the physical regime of a program can be read directly from its parameters. The behavior of a pair of atoms \\((i, j)\\) is set by the ratios \\(\\Omega / J\_{ij}\\) and \\(t\\, J\_{ij}\\). For a pair at unit distance, \\(J\_{ij} = 1\\) and the two ratios reduce to \\(\\Omega\\) and \\(t\\) themselves. The regimes below assume a drive close to resonance, \\(\\delta \\approx 0\\): a detuning comparable to \\(J\_{ij}\\) can compensate the interaction and lift the blockade.
 
 The first ratio compares the drive with the interaction of the pair:
 
@@ -481,7 +481,7 @@ The second ratio compares the duration with the interaction time of the pair:
 | Condition | Behavior |
 | --- | --- |
 | \\(t\\, J\_{ij} \\ll 1\\) | The interaction has no time to correlate the two atoms |
-| \\(t\\, J\_{ij} \\gtrsim 1\\) | The two atoms become correlated |
+| \\(t\\, J\_{ij} \\gtrsim 1\\) | The two atoms become correlated, once the drive has had time to excite them (\\(t \\gtrsim 1/\\Omega\\)) |
 
 The closest pairs are correlated first. Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.
 
@@ -806,12 +806,7 @@ print(fresnel_device)
   return self._client.get_device_specs_dict()
 
 
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
-
-
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
-
-
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
@@ -821,6 +816,7 @@ FRESNEL:
 
 
 
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
@@ -1273,12 +1269,12 @@ print(A)
 ```
 
 ```
-[[0.61564216 0.3750213  0.55606065 0.29150048 0.54343379 1.31007018]
- [0.3750213  0.74108563 0.19532672 1.49002343 1.55981721 0.35072816]
- [0.55606065 0.19532672 1.2618022  0.64198221 1.72763302 1.44007559]
- [0.29150048 1.49002343 0.64198221 0.44468462 1.02768551 0.82401043]
- [0.54343379 1.55981721 1.72763302 1.02768551 0.84116872 0.78139994]
- [1.31007018 0.35072816 1.44007559 0.82401043 0.78139994 0.56807416]]
+[[1.90915133 1.6675382  0.64638395 1.28491193 1.22313417 0.28653587]
+ [1.6675382  1.02725733 1.5001865  0.62084009 0.14132073 1.28857758]
+ [0.64638395 1.5001865  1.25841482 0.66137462 1.09087516 0.40779654]
+ [1.28491193 0.62084009 0.66137462 0.44909871 0.98043399 1.50832958]
+ [1.22313417 0.14132073 1.09087516 0.98043399 1.71002044 1.70375957]
+ [0.28653587 1.28857758 0.40779654 1.50832958 1.70375957 1.69190096]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1315,8 +1311,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0037', '0.0168', '0.0292', '0.0320', '0.0338', '0.0468', '0.3547', '0.4019', '0.6645', '0.8001', '0.8550', '1.0324', '1.3180', '1.5766', '1.7383']
-['0.1953', '0.2915', '0.3507', '0.3750', '0.5434', '0.5561', '0.6420', '0.7814', '0.8240', '1.0277', '1.3101', '1.4401', '1.4900', '1.5598', '1.7276']
+['0.0132', '0.0167', '0.0222', '0.0276', '0.0292', '0.0854', '0.3600', '0.4299', '0.9821', '1.0956', '1.2934', '1.5050', '1.5230', '1.6705', '1.7080']
+['0.1413', '0.2865', '0.4078', '0.6208', '0.6464', '0.6614', '0.9804', '1.0909', '1.2231', '1.2849', '1.2886', '1.5002', '1.5083', '1.6675', '1.7038']
 ```
 
 ### Spring-layout embedder
@@ -1600,14 +1596,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 808,
-         '101': 63,
-         '011': 58,
-         '110': 55,
-         '100': 8,
-         '010': 6,
-         '001': 1,
-         '000': 1})
+Counter({'111': 816,
+         '110': 63,
+         '011': 59,
+         '101': 49,
+         '001': 6,
+         '010': 4,
+         '100': 3})
 ```
 
 ### Emulation configuration
@@ -2868,8 +2863,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - matrix
     - radius
+    - matrix
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -3048,8 +3043,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 996, '01': 2, '11': 1, '10': 1})
-Noisy: Counter({'00': 47411, '10': 10085, '01': 6367, '11': 137})
+Ideal: Counter({'00': 999, '01': 1})
+Noisy: Counter({'00': 46146, '01': 10274, '10': 7441, '11': 139})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -4013,7 +4008,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 79.30%
+P(0110) = 79.90%
 ```
 
 png
@@ -4251,7 +4246,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 167, '01011': 155, '00110': 94, '01010': 92, '10000': 88, '01001': 87, '00101': 82, '10001': 46, '10010': 45, '01000': 39, '00011': 34, '00100': 32, '10011': 23, '00010': 9, '00001': 7})
+Counter({'01011': 167, '00111': 166, '10000': 86, '00110': 83, '01010': 83, '01001': 82, '00101': 78, '10010': 58, '10001': 49, '00011': 40, '00100': 34, '01000': 34, '10011': 20, '00010': 12, '00001': 7, '01111': 1})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

@@ -2253,7 +2253,7 @@ H =
 \]</div>
 <p>where <span class="arithmatex">\(\delta_i = \delta + \epsilon_i \Delta\)</span> is the total detuning of atom <span class="arithmatex">\(i\)</span>.
 The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field.
-The interactions reduce this longitudinal field by a site-dependent amount <span class="arithmatex">\(\frac{1}{2}\sum_{j \neq i} J_{ij}\)</span>, so that atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform.
+The interactions reduce this longitudinal field by a site-dependent amount <span class="arithmatex">\(\frac{1}{2}\sum_{j \neq i} J_{ij}\)</span>, so that atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform.
 The <a href="../../tutorials/Critical_state_TFIM/">TFIM tutorial</a> uses this mapping to prepare the critical state of a transverse-field Ising chain.</p>
 <h3 id="relation-to-physical-units">Relation to physical units</h3>
 <p>A physical value is the product of a dimensionless quantity and a unit.
@@ -2320,7 +2320,8 @@ The two choices are the compilation profiles described in <a href="../../fundame
 <h3 id="regimes">Regimes</h3>
 <p>In dimensionless units, the physical regime of a program can be read directly from its parameters.
 The behavior of a pair of atoms <span class="arithmatex">\((i, j)\)</span> is set by the ratios <span class="arithmatex">\(\Omega / J_{ij}\)</span> and <span class="arithmatex">\(t\, J_{ij}\)</span>.
-For a pair at unit distance, <span class="arithmatex">\(J_{ij} = 1\)</span> and the two ratios reduce to <span class="arithmatex">\(\Omega\)</span> and <span class="arithmatex">\(t\)</span> themselves.</p>
+For a pair at unit distance, <span class="arithmatex">\(J_{ij} = 1\)</span> and the two ratios reduce to <span class="arithmatex">\(\Omega\)</span> and <span class="arithmatex">\(t\)</span> themselves.
+The regimes below assume a drive close to resonance, <span class="arithmatex">\(\delta \approx 0\)</span>: a detuning comparable to <span class="arithmatex">\(J_{ij}\)</span> can compensate the interaction and lift the blockade.</p>
 <p>The first ratio compares the drive with the interaction of the pair:</p>
 <table>
 <thead>
@@ -2365,7 +2366,7 @@ In a register with several distances, different pairs are in different regimes a
 </tr>
 <tr>
 <td><span class="arithmatex">\(t\, J_{ij} \gtrsim 1\)</span></td>
-<td>The two atoms become correlated</td>
+<td>The two atoms become correlated, once the drive has had time to excite them (<span class="arithmatex">\(t \gtrsim 1/\Omega\)</span>)</td>
 </tr>
 </tbody>
 </table>
