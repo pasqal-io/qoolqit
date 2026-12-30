@@ -61,7 +61,7 @@ $$
 
 where $\delta_i = \delta + \epsilon_i \Delta$ is the total detuning of atom $i$.
 The interaction is antiferromagnetic, the drive amplitude acts as a transverse field, and the detuning acts as a longitudinal field.
-The interactions reduce this longitudinal field by a site-dependent amount $\frac{1}{2}\sum_{j \neq i} J_{ij}$, so that atoms at the edge of the register, which have fewer neighbors, feel a larger field than atoms in the bulk, even when the detuning is uniform.
+The interactions reduce this longitudinal field by a site-dependent amount $\frac{1}{2}\sum_{j \neq i} J_{ij}$, so that atoms at the edge of the register, which have fewer neighbors, have their field reduced less than atoms in the bulk, even when the detuning is uniform.
 The [TFIM tutorial](../tutorials/Critical_state_TFIM.md) uses this mapping to prepare the critical state of a transverse-field Ising chain.
 
 ### Relation to physical units
@@ -126,6 +126,7 @@ The two choices are the compilation profiles described in [Compiling a Quantum P
 In dimensionless units, the physical regime of a program can be read directly from its parameters.
 The behavior of a pair of atoms $(i, j)$ is set by the ratios $\Omega / J_{ij}$ and $t\, J_{ij}$.
 For a pair at unit distance, $J_{ij} = 1$ and the two ratios reduce to $\Omega$ and $t$ themselves.
+The regimes below assume a drive close to resonance, $\delta \approx 0$: a detuning comparable to $J_{ij}$ can compensate the interaction and lift the blockade.
 
 The first ratio compares the drive with the interaction of the pair:
 
@@ -143,7 +144,7 @@ The second ratio compares the duration with the interaction time of the pair:
 | Condition | Behavior |
 |-----------|----------|
 | $t\, J_{ij} \ll 1$ | The interaction has no time to correlate the two atoms |
-| $t\, J_{ij} \gtrsim 1$ | The two atoms become correlated |
+| $t\, J_{ij} \gtrsim 1$ | The two atoms become correlated, once the drive has had time to excite them ($t \gtrsim 1/\Omega$) |
 
 The closest pairs are correlated first.
 Distant atoms are correlated later, mostly through chains of close neighbors rather than through their weak direct interaction, so that correlations spread at a finite velocity.
