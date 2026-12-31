@@ -54,57 +54,57 @@ A neutral-atom quantum processor holds individual atoms in place with optical tw
 
 What makes neutral atoms useful for computing is how they interact: through the Rydberg blockade, an excited atom stops its close neighbors from being excited. This is the building block of quantum computing with neutral atoms, and the one Pasqal's processors are built on.
 
-Throughout this page, quantities are written in QoolQit's dimensionless units, in which no two atoms are closer than \\(\\tilde{r} = 1\\). The next page, [Programming a neutral-atom QPU](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md>), explains where these units come from.
+Throughout this page, quantities are written in QoolQit's dimensionless units, in which no two atoms are closer than \\(r = 1\\). The next page, [Programming a neutral-atom QPU](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md>), explains where these units come from.
 
-A laser couples the two levels. Its **drive amplitude** \\(\\tilde{\\Omega}\\) sets how fast an atom is transferred between \\(|0\\rangle\\) and \\(|1\\rangle\\). An isolated atom under a laser tuned to its transition oscillates between the two states, a **Rabi oscillation**: starting in \\(|0\\rangle\\), its probability of being in the Rydberg state at time \\(\\tilde{t}\\) is
+A laser couples the two levels. Its **drive amplitude** \\(\\Omega\\) sets how fast an atom is transferred between \\(|0\\rangle\\) and \\(|1\\rangle\\). An isolated atom under a laser tuned to its transition oscillates between the two states, a **Rabi oscillation**: starting in \\(|0\\rangle\\), its probability of being in the Rydberg state at time \\(t\\) is
 
-\\\[ P\_1(\\tilde{t}) = \\sin^2\\!\\left(\\frac{\\tilde{\\Omega}\\,\\tilde{t}}{2}\\right). \\\]
+\\\[ P\_1(t) = \\sin^2\\!\\left(\\frac{\\Omega\\,t}{2}\\right). \\\]
 
 ## Blockaded or not: distance against drive
 
-Two atoms that are **both** in the Rydberg state repel each other. The interaction energy decays quickly with their distance \\(\\tilde{r}\\).
+Two atoms that are **both** in the Rydberg state repel each other. The interaction energy decays quickly with their distance \\(r\\).
 
 > [!NOTE]
 >
 > **Interaction energy**
 >
-> \\\[ \\tilde{J} = \\frac{1}{\\tilde{r}^{\\,6}} \\\]
+> \\\[ J = \\frac{1}{r^6} \\\]
 >
 > The interaction energy is large when the atoms are close together, and small when they are far apart.
 
-The laser is tuned to excite the atoms to the Rydberg state. Once one atom is excited, its interaction shifts the transition of its neighbor, and the laser can excite the neighbor as well only if their interaction energy is small compared with the drive amplitude. Setting \\(\\tilde{J} = \\tilde{\\Omega}\\) defines the distance that separates the two regimes. This distance is called the **blockade radius** \\(\\tilde{r}\_b\\):
+The laser is tuned to excite the atoms to the Rydberg state. Once one atom is excited, its interaction shifts the transition of its neighbor, and the laser can excite the neighbor as well only if their interaction energy is small compared with the drive amplitude. Setting \\(J = \\Omega\\) defines the distance that separates the two regimes. This distance is called the **blockade radius** \\(r\_b\\):
 
 > [!NOTE]
 >
 > **Blockade radius**
 >
-> \\\[ \\tilde{r}\_b = \\tilde{\\Omega}^{-1/6} \\\]
+> \\\[ r\_b = \\Omega^{-1/6} \\\]
 >
-> Two atoms closer than \\(\\tilde{r}\_b\\) are blockaded: their double excitation is suppressed. A larger drive amplitude shrinks the blockade radius, a smaller one extends it.
+> Two atoms closer than \\(r\_b\\) are blockaded: their double excitation is suppressed. A larger drive amplitude shrinks the blockade radius, a smaller one extends it.
 
-**Blockaded (\\(\\tilde{J} \\gg \\tilde{\\Omega}\\)):** the probability of exciting both atoms stays close to zero. The pair behaves as a single two-level system between \\(|00\\rangle\\) and the Bell state \\(\\ |\\Psi^+\\rangle = (|01\\rangle + |10\\rangle)/\\sqrt{2}\\): the probability of exactly one excitation reaches one and oscillates faster than a single atom would, by the factor \\(\\sqrt{2}\\).
+**Blockaded (\\(J \\gg \\Omega\\)):** the probability of exciting both atoms stays close to zero. The pair behaves as a single two-level system between \\(|00\\rangle\\) and the Bell state \\(\\ |\\Psi^+\\rangle = (|01\\rangle + |10\\rangle)/\\sqrt{2}\\): the probability of exactly one excitation reaches one and oscillates faster than a single atom would, by the factor \\(\\sqrt{2}\\).
 
-**Independent (\\(\\tilde{J} \\ll \\tilde{\\Omega}\\)):** the probability of exciting both atoms reaches one. The two atoms are independent qubits: their interaction is negligible and each oscillates on its own.
+**Independent (\\(J \\ll \\Omega\\)):** the probability of exciting both atoms reaches one. The two atoms are independent qubits: their interaction is negligible and each oscillates on its own.
 
-**At the blockade radius (\\(\\tilde{J} \\approx \\tilde{\\Omega}\\)):** the pair moves continuously from one regime to the other. The double excitation is only partially suppressed, and the populations no longer follow a clean oscillation: the peaks change height from one cycle to the next.
+**At the blockade radius (\\(J \\approx \\Omega\\)):** the pair moves continuously from one regime to the other. The double excitation is only partially suppressed, and the populations no longer follow a clean oscillation: the peaks change height from one cycle to the next.
 
-Note that the blockade radius can be crossed in two ways: moving the atoms or changing the drive amplitude. Either way, only the ratio \\(\\tilde{J} / \\tilde{\\Omega}\\) matters.
+Note that the blockade radius can be crossed in two ways: moving the atoms or changing the drive amplitude. Either way, only the ratio \\(J / \\Omega\\) matters.
 
-The widget below lets you run the two-atom experiment yourself. Drag an atom, or use the sliders, to change the distance \\(\\tilde{r}\\) between the atoms and the drive amplitude \\(\\tilde{\\Omega}\\). The dashed circle around each atom has radius \\(\\tilde{r}\_b / 2\\), so the two circles overlap exactly when the atoms are closer than the blockade radius. The plot shows, as a function of time and starting from \\(|00\\rangle\\), the probability that exactly one atom is excited and the probability that both are. Each atom glows with its excitation probability as time runs, and the glow goes from green when the pair is blockaded to purple when the atoms are independent, matching the plot's curves. The buttons under the widget jump to the end of the time window for each of the three cases below.
+The widget below lets you run the two-atom experiment yourself. Drag an atom, or use the sliders, to change the distance \\(r\\) between the atoms and the drive amplitude \\(\\Omega\\). The dashed circle around each atom has radius \\(r\_b / 2\\), so the two circles overlap exactly when the atoms are closer than the blockade radius. The plot shows, as a function of time and starting from \\(|00\\rangle\\), the probability that exactly one atom is excited and the probability that both are. Each atom glows with its excitation probability as time runs, and the glow goes from green when the pair is blockaded to purple when the atoms are independent, matching the plot's curves. The buttons under the widget jump to the end of the time window for each of the three cases below.
 
-Distance \\(\\tilde r\\)
+Distance \\(r\\)
 
-Drive amplitude \\(\\tilde\\Omega\\)
+Drive amplitude \\(\\Omega\\)
 
-Interaction \\(\\tilde J = \\tilde r^{-6}\\)
+Interaction \\(J = r^{-6}\\)
 
-Blockade radius \\(\\tilde r\_b\\)
+Blockade radius \\(r\_b\\)
 
-\\(\\tilde J / \\tilde\\Omega\\)
+\\(J / \\Omega\\)
 
 Atoms and blockade disks
 
-Populations, \\(\\tilde t\\) = Pause
+Populations, \\(t\\) = Pause
 
 one excitation (\\(|01\\rangle\\) or \\(|10\\rangle\\)) two excitations (\\(|11\\rangle\\))
 
@@ -114,7 +114,7 @@ BlockadedAt the blockade radiusIndependent
 
 The blockade is the building block QoolQit programs rely on: it is how the interaction between atoms shows up, tying their excitations together, and it is set by geometry and drive.
 
-The positions of the atoms in a register decide which pairs are blockaded for a given \\(\\tilde{\\Omega}\\), and that is how a problem is mapped onto the hardware.
+The positions of the atoms in a register decide which pairs are blockaded for a given \\(\\Omega\\), and that is how a problem is mapped onto the hardware.
 
 Continue with [Programming a neutral-atom QPU](<https://pasqal-io.github.io/qoolqit/main/get_started/qoolqit_model/index.md>) for the units and the full Hamiltonian, see how atom positions are chosen in [Embedding](<https://pasqal-io.github.io/qoolqit/main/fundamentals/embedding/index.md>), or watch the blockade at work in [Solving a MWIS](<https://pasqal-io.github.io/qoolqit/main/tutorials/Solving_a_MWIS/index.md>), where blockaded pairs become the edges of a graph.
 
@@ -807,16 +807,21 @@ print(fresnel_device)
 
 
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
-<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
 {'FRESNEL_CAN1': FRESNEL_CAN1, 'FRESNEL': FRESNEL}
+
+
 FRESNEL: 
  └── max_duration: 332.43763968
  └── max_amplitude: 0.20412370086269147
  └── max_abs_detuning: 1.134020560348286
  └── min_distance: 1.0
  └── max_radial_distance: 9.2
+
+
+
+<string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 ```
 
 On a QRMI-enabled cluster, you can pass `PulserQRMIConnection()` as the connection and submit the same script with `sbatch --qpu=<backend> ...` (for example `FRESNEL` or `EMU_FREE`).
@@ -1268,12 +1273,12 @@ print(A)
 ```
 
 ```
-[[0.24195976 0.61724118 1.9629121  1.82654344 1.75925118 1.07343874]
- [0.61724118 0.71498605 1.26912343 0.1981179  1.45440889 1.19505605]
- [1.9629121  1.26912343 0.95788191 1.18780241 0.8091097  0.70244321]
- [1.82654344 0.1981179  1.18780241 1.25874571 1.3505131  1.53917456]
- [1.75925118 1.45440889 0.8091097  1.3505131  0.18867232 1.30802424]
- [1.07343874 1.19505605 0.70244321 1.53917456 1.30802424 1.79202879]]
+[[1.04588285 1.14005361 1.25302104 1.30304659 0.906904   0.40267061]
+ [1.14005361 1.22280994 1.17131491 1.05051497 0.83216791 1.10258401]
+ [1.25302104 1.17131491 1.43840168 1.13411722 0.79040435 1.05736822]
+ [1.30304659 1.05051497 1.13411722 1.66921128 1.03082214 0.47987451]
+ [0.906904   0.83216791 0.79040435 1.03082214 1.10294691 0.79573756]
+ [0.40267061 1.10258401 1.05736822 0.47987451 0.79573756 0.91267075]]
 ```
 
 Finally, running the embedding we obtain a `DataGraph` with coordinates that can be easily converted to a `Register` of qubits.
@@ -1310,8 +1315,8 @@ print([f"{f:.4f}" for f in sorted(off_diagonal)])
 ```
 
 ```
-['0.0139', '0.0215', '0.0363', '0.0370', '0.0503', '0.0513', '0.7106', '0.8488', '1.1224', '1.2291', '1.2829', '1.3410', '1.3783', '1.5344', '1.8389']
-['0.1981', '0.6172', '0.7024', '0.8091', '1.0734', '1.1878', '1.1951', '1.2691', '1.3080', '1.3505', '1.4544', '1.5392', '1.7593', '1.8265', '1.9629']
+['0.0095', '0.0120', '0.0140', '0.0309', '0.0317', '0.0343', '0.4647', '0.5358', '0.8031', '0.8118', '1.0375', '1.0720', '1.1086', '1.1479', '1.1872']
+['0.4027', '0.4799', '0.7904', '0.7957', '0.8322', '0.9069', '1.0308', '1.0505', '1.0574', '1.1026', '1.1341', '1.1401', '1.1713', '1.2530', '1.3030']
 ```
 
 ### Spring-layout embedder
@@ -1595,13 +1600,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 813,
-         '101': 62,
-         '110': 60,
-         '011': 49,
-         '010': 7,
-         '100': 5,
-         '001': 4})
+Counter({'111': 787,
+         '101': 69,
+         '110': 66,
+         '011': 62,
+         '001': 10,
+         '010': 5,
+         '100': 1})
 ```
 
 ### Emulation configuration
@@ -1773,6 +1778,8 @@ connection.fetch_available_devices()
 ```
 /home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
   return self._client.get_device_specs_dict()
+
+
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
@@ -2860,8 +2867,8 @@ Config MyWrongConfig keys:
     - some_other_param
 
 Algorithm signature parameters:
-    - matrix
     - radius
+    - matrix
 ```
 
 Furthermore, because we are defining an embedder in the `GraphToGraphEmbedder`, the input must be an instance of a `DataGraph`:
@@ -3040,8 +3047,8 @@ print(
 ```
 
 ```
-Ideal: Counter({'00': 1000})
-Noisy: Counter({'00': 45359, '01': 10553, '10': 7911, '11': 177})
+Ideal: Counter({'00': 999, '10': 1})
+Noisy: Counter({'00': 44747, '10': 11836, '01': 7307, '11': 110})
 Number of ideal results (n_shots): 1000
 Number of noisy results (n_trajectories x n_shots): 64000
 ```
@@ -4005,7 +4012,7 @@ plot_bitstrings(counts, highlight={SOLUTION: COLORS["mintgreen"]})
 
 ```
 Most frequent bitstring: 0110
-P(0110) = 79.90%
+P(0110) = 80.50%
 ```
 
 png
@@ -4243,7 +4250,7 @@ print(counter)
 ```
 
 ```
-Counter({'00111': 163, '01011': 145, '00110': 100, '10000': 96, '01001': 91, '00101': 87, '01010': 87, '10010': 57, '10001': 42, '00011': 36, '00100': 30, '01000': 28, '10011': 23, '00010': 9, '00001': 6})
+Counter({'01011': 168, '00111': 161, '10000': 104, '00110': 96, '00101': 83, '01010': 81, '01001': 79, '10010': 56, '10001': 42, '01000': 41, '00100': 32, '00011': 32, '10011': 16, '00001': 5, '00010': 4})
 ```
 
 And finally we plot a histogram of the sampled bitstrings.

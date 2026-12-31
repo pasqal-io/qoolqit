@@ -96,13 +96,13 @@ final_bitstrings
 ```
 
 ```
-Counter({'111': 813,
-         '101': 62,
-         '110': 60,
-         '011': 49,
-         '010': 7,
-         '100': 5,
-         '001': 4})
+Counter({'111': 787,
+         '101': 69,
+         '110': 66,
+         '011': 62,
+         '001': 10,
+         '010': 5,
+         '100': 1})
 ```
 
 ### Emulation configuration
@@ -274,6 +274,8 @@ connection.fetch_available_devices()
 ```
 /home/runner/work/qoolqit/qoolqit/.venv/lib/python3.14/site-packages/pasqal_cloud/pasqal_cloud_client.py:915: UserWarning: Not logged in to fr, run: pasqal-cloud auth login (add --device if no browser is available). Returning the public device specs.
   return self._client.get_device_specs_dict()
+
+
 <string>:26: DeprecationWarning: Defining the number of emulation trajectories via 'NoiseModel.runs' is deprecated since pulser v1.7. Please favour using 'EmulationConfig.n_trajectories' instead.
 
 
