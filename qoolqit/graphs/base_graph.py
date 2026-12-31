@@ -170,7 +170,7 @@ class BaseGraph(nx.Graph):
             >>> graph.edge_weights
             {(0, 1): 0.5, (1, 2): 0.3}
         """
-        matrix = np.array(matrix, dtype=np.float64)
+        matrix = np.asarray(matrix, dtype=np.float64)
         if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
             raise ValueError(f"Expected a 2D square matrix, got an array of shape {matrix.shape}.")
         if not np.all(np.isfinite(matrix)):
