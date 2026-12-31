@@ -45,6 +45,11 @@ class MatrixToGraphEmbedder(GraphEmbedder[ConfigType]):
 class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
     """An embedder using the interaction embedding algorithm.
 
+    For the complete list of arguments, see the configuration,
+    [`InteractionEmbedderConfig`][qoolqit.embedding.InteractionEmbedderConfig], or the
+    signature of the algorithm,
+    [`interaction_embedding`][qoolqit.embedding.interaction_embedding].
+
     Starting positions are random unless `x0` is set in the config. For reproducible
     results, set `rng` to a seeded generator:
 
@@ -53,12 +58,32 @@ class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
     from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
     from qoolqit.graphs import DataGraph
 
-    matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+    graph = DataGraph([(0, 1), (0, 2), (1, 2)])
+    graph.edge_weights = {(0, 1): 1.0, (0, 2): 0.5, (1, 2): 0.2}
     embedder = InteractionEmbedder(
         InteractionEmbedderConfig(rng=np.random.default_rng(3256389021))
     )
-    graph = embedder.embed(DataGraph.from_matrix(matrix))
+    embedded_graph = embedder.embed(graph)
     ```
+
+    The graph can also be defined from a symmetric matrix:
+
+    ```python
+    import numpy as np
+    from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
+    from qoolqit.graphs import DataGraph
+
+    matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+    graph = DataGraph.from_matrix(matrix)
+    embedder = InteractionEmbedder(
+        InteractionEmbedderConfig(rng=np.random.default_rng(3256389021))
+    )
+    embedded_graph = embedder.embed(graph)
+    ```
+
+    Note:
+        To work with matrices and get the coordinates directly, use the algorithm
+        instead: [`interaction_embedding`][qoolqit.embedding.interaction_embedding].
     """
 
     def __init__(self, config: InteractionEmbedderConfig | None = None) -> None:
@@ -73,6 +98,10 @@ class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
 class Blade(MatrixToGraphEmbedder[BladeConfig]):
     """An embedder using the BLaDE algorithm.
 
+    For the complete list of arguments, see the configuration,
+    [`BladeConfig`][qoolqit.embedding.BladeConfig], or the signature of the algorithm,
+    [`blade`][qoolqit.embedding.blade].
+
     Starting positions are random unless `starting_positions` is set in the config, and
     so are the values of added dimensions. For reproducible results, set `rng` to a
     seeded generator:
@@ -82,10 +111,28 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
     from qoolqit.embedding import Blade, BladeConfig
     from qoolqit.graphs import DataGraph
 
-    matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+    graph = DataGraph([(0, 1), (0, 2), (1, 2)])
+    graph.edge_weights = {(0, 1): 1.0, (0, 2): 0.5, (1, 2): 0.2}
     embedder = Blade(BladeConfig(rng=np.random.default_rng(946191669)))
-    graph = embedder.embed(DataGraph.from_matrix(matrix))
+    embedded_graph = embedder.embed(graph)
     ```
+
+    The graph can also be defined from a symmetric matrix:
+
+    ```python
+    import numpy as np
+    from qoolqit.embedding import Blade, BladeConfig
+    from qoolqit.graphs import DataGraph
+
+    matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
+    graph = DataGraph.from_matrix(matrix)
+    embedder = Blade(BladeConfig(rng=np.random.default_rng(946191669)))
+    embedded_graph = embedder.embed(graph)
+    ```
+
+    Note:
+        To work with matrices and get the coordinates directly, use the algorithm
+        instead: [`blade`][qoolqit.embedding.blade].
     """
 
     def __init__(self, config: BladeConfig | None = None) -> None:
