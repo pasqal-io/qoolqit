@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 from typing_extensions import override
 
@@ -46,14 +48,26 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
         output.
 
         Args:
-            data: the graph or the matrix to embed.
+            data: the graph to embed. Passing a matrix is deprecated and will be removed in
+                v2: embed `DataGraph.from_matrix(matrix)`, or call the algorithm directly.
 
         Returns:
             For a graph, a copy of it with the coordinates set. For a matrix, a graph with
             one node per row and the coordinates set.
         """
         self.validate_input(data)
-        matrix = data.to_matrix() if isinstance(data, DataGraph) else data
+        if isinstance(data, DataGraph):
+            matrix = data.to_matrix()
+        else:
+            # TODO(v2): only accept a `DataGraph`.
+            warnings.warn(
+                "Passing a matrix to `embed` is deprecated and will be removed in v2. Embed "
+                "`DataGraph.from_matrix(matrix)` instead, or get the coordinates with "
+                f"`{self.algorithm.__name__}(matrix, **config.dict())`.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            matrix = data
         coords = self.algorithm(matrix, **self.config.dict())
         self.validate_output(coords)
         if len(coords) != len(matrix):

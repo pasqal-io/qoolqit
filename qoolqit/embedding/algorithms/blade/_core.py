@@ -15,7 +15,7 @@ import scipy
 from qoolqit.devices.device import Device
 from qoolqit.embedding.algorithms.blade._force import Force
 from qoolqit.embedding.algorithms.blade.exceptions import (
-    DistanceRatioError,
+    DistanceRatioException,
     DuplicatePositionsError,
 )
 from qoolqit.embedding.base_embedder import EmbedderConfig
@@ -623,7 +623,7 @@ def blade(  # noqa: C901
             to draw the differences between current and target interactions.
 
     Raises:
-        DistanceRatioError: If `max_min_dist_ratio` is set and the algorithm
+        DistanceRatioException: If `max_min_dist_ratio` is set and the algorithm
             cannot satisfy the distance ratio constraint after exhausting all
             reruns (as defined by `ratio_rerun`). The partial result is still
             accessible via the `positions` attribute of the exception.
@@ -740,7 +740,7 @@ def blade(  # noqa: C901
                     rng=rng,
                 )
 
-            raise DistanceRatioError(
+            raise DistanceRatioException(
                 required_ratio=max_min_dist_ratio, output_ratio=output_ratio, positions=positions
             )
 

@@ -13,7 +13,6 @@ from pulser.register.special_layouts import TriangularLatticeLayout
 from qoolqit import AnalogDevice, DigitalAnalogDevice, MockDevice
 from qoolqit.devices import Device
 from qoolqit.embedding import Blade, BladeConfig, blade
-from qoolqit.embedding.algorithms.blade import DistanceRatioError, DuplicatePositionsError
 from qoolqit.embedding.algorithms.blade import _core as blade_module
 from qoolqit.embedding.algorithms.blade._core import (
     _symmetric_interaction_matrix,
@@ -25,6 +24,11 @@ from qoolqit.embedding.algorithms.blade._helpers import (
     normalized_best_dist,
     normalized_interaction,
 )
+from qoolqit.embedding.algorithms.blade.exceptions import (
+    DistanceRatioException,
+    DuplicatePositionsError,
+)
+from qoolqit.graphs import DataGraph
 
 
 @pytest.mark.parametrize(
@@ -542,7 +546,7 @@ def test_raises_distance_ratio_exception_when_ratio_cannot_be_met() -> None:
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
 
-    with pytest.raises(DistanceRatioError) as exc_info:
+    with pytest.raises(DistanceRatioException) as exc_info:
         blade(
             random_symmetric,
             max_min_dist_ratio=impossible_required_ratio,
@@ -637,12 +641,13 @@ def test_blade_embedder_with_rng_in_config_is_reproducible() -> None:
     matrix = np.random.default_rng(1433102859).uniform(size=(6, 6))
     matrix += matrix.T
     np.fill_diagonal(matrix, 0)
+    graph = DataGraph.from_matrix(matrix)
     # The embedder copies the config, so the generator does not advance between calls
     embedder = Blade(BladeConfig(steps_per_round=50, rng=np.random.default_rng(1433102859)))
 
     np.testing.assert_array_equal(
-        embedder.embed(matrix).coords_array,
-        embedder.embed(matrix).coords_array,
+        embedder.embed(graph).coords_array,
+        embedder.embed(graph).coords_array,
         strict=True,
     )
 
@@ -745,7 +750,7 @@ def test_symmetric_interaction_matrix_counting_symmetric_terms_twice(
 def _blade_positions(matrix: np.ndarray, **kwargs: Any) -> np.ndarray:
     try:
         return blade(matrix, steps_per_round=50, rng=np.random.default_rng(0), **kwargs)
-    except DistanceRatioError as exception:
+    except DistanceRatioException as exception:
         return exception.positions
 
 

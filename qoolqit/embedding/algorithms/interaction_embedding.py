@@ -112,6 +112,9 @@ def interaction_embedding(
 
     Returns:
         The (N, 2) node coordinates, centered on their median.
+
+    Raises:
+        ValueError: if `matrix` is not symmetric.
     """
     matrix = np.asarray(matrix, dtype=np.float64)
     if not nearly_equal(matrix, matrix.T):

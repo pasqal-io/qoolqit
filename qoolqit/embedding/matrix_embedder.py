@@ -1,9 +1,11 @@
-"""Embedders mapping a matrix to a graph with coordinates."""
+"""Embedders fitting the interactions of a graph, or of a matrix (deprecated)."""
 
 from __future__ import annotations
 
 import numpy as np
 from typing_extensions import override
+
+from qoolqit.graphs import DataGraph
 
 from .algorithms._matrices import nearly_equal
 from .algorithms.blade import BladeConfig, blade
@@ -14,23 +16,25 @@ from .graph_embedder import GraphEmbedder
 
 
 class MatrixToGraphEmbedder(GraphEmbedder[ConfigType]):
-    """A family of embedders that map a matrix to a graph.
+    """A family of embedders that map a graph, or a matrix (deprecated), to a graph.
 
     A custom algorithm and configuration can be set at initialization.
     """
 
     @override
     def validate_input(self, data: object) -> None:
-        """Checks that the data is a symmetric 2D numpy array.
+        """Checks that the data is a graph or a symmetric 2D numpy array.
 
         Raises:
-            TypeError: if `data` is not a numpy array.
-            ValueError: if `data` is not 2D or not symmetric.
+            TypeError: if `data` is neither a graph nor a numpy array.
+            ValueError: if `data` is an array that is not 2D or not symmetric.
         """
+        if isinstance(data, DataGraph):
+            return
         if not isinstance(data, np.ndarray):
             raise TypeError(
                 f"Data of type {type(data)} not supported. {self.__class__.__name__} "
-                "requires data to be a symmetric matrix of type np.ndarray."
+                "requires data of type DataGraph."
             )
         if data.ndim != 2:
             raise ValueError("Data must be a 2D matrix.")
@@ -39,7 +43,7 @@ class MatrixToGraphEmbedder(GraphEmbedder[ConfigType]):
 
 
 class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
-    """A matrix to graph embedder using the interaction embedding algorithm.
+    """An embedder using the interaction embedding algorithm.
 
     Starting positions are random unless `x0` is set in the config. For reproducible
     results, set `rng` to a seeded generator:
@@ -47,12 +51,13 @@ class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
     ```python
     import numpy as np
     from qoolqit.embedding import InteractionEmbedder, InteractionEmbedderConfig
+    from qoolqit.graphs import DataGraph
 
     matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
     embedder = InteractionEmbedder(
         InteractionEmbedderConfig(rng=np.random.default_rng(3256389021))
     )
-    graph = embedder.embed(matrix)
+    graph = embedder.embed(DataGraph.from_matrix(matrix))
     ```
     """
 
@@ -66,7 +71,7 @@ class InteractionEmbedder(MatrixToGraphEmbedder[InteractionEmbedderConfig]):
 
 
 class Blade(MatrixToGraphEmbedder[BladeConfig]):
-    """A matrix to graph embedder using the BLaDE algorithm.
+    """An embedder using the BLaDE algorithm.
 
     Starting positions are random unless `starting_positions` is set in the config, and
     so are the values of added dimensions. For reproducible results, set `rng` to a
@@ -75,10 +80,11 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
     ```python
     import numpy as np
     from qoolqit.embedding import Blade, BladeConfig
+    from qoolqit.graphs import DataGraph
 
     matrix = np.array([[0.0, 1.0, 0.5], [1.0, 0.0, 0.2], [0.5, 0.2, 0.0]])
     embedder = Blade(BladeConfig(rng=np.random.default_rng(946191669)))
-    graph = embedder.embed(matrix)
+    graph = embedder.embed(DataGraph.from_matrix(matrix))
     ```
     """
 
@@ -92,15 +98,18 @@ class Blade(MatrixToGraphEmbedder[BladeConfig]):
 
     @override
     def validate_input(self, data: object) -> None:
-        """Checks that the data is a square 2D numpy array, symmetric or triangular.
+        """Checks that the data is a graph, or a symmetric or triangular 2D numpy array.
 
         Raises:
-            TypeError: if `data` is not a numpy array.
-            ValueError: if `data` is not square 2D, or neither symmetric nor triangular.
+            TypeError: if `data` is neither a graph nor a numpy array.
+            ValueError: if `data` is an array that is not square 2D, or neither symmetric
+                nor triangular.
         """
+        if isinstance(data, DataGraph):
+            return
         if not isinstance(data, np.ndarray):
             raise TypeError(
                 f"Data of type {type(data)} not supported. {self.__class__.__name__} "
-                "requires data to be a symmetric or triangular matrix of type np.ndarray."
+                "requires data of type DataGraph."
             )
         _symmetric_interaction_matrix(data)

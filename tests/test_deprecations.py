@@ -13,13 +13,15 @@ import pytest
 
 import qoolqit
 from qoolqit.embedding import (
+    Blade,
+    BladeConfig,
     InteractionEmbedder,
     InteractionEmbedderConfig,
     SpringLayoutConfig,
     SpringLayoutEmbedder,
+    blade,
+    interaction_embedding,
 )
-from qoolqit.embedding.algorithms.blade import BladeError, DistanceRatioError
-from qoolqit.embedding.algorithms.blade import exceptions as blade_exceptions
 from qoolqit.graphs import DataGraph
 from qoolqit.postprocessing import bootstrap_error, occupation_from_bitstrings
 from qoolqit.waveforms import (
@@ -50,13 +52,26 @@ def test_waveforms_deprecation_warning(deprecated_name: str, expected_type: type
 
 
 @pytest.mark.parametrize(
-    "old_name, new_type",
-    [("BladeException", BladeError), ("DistanceRatioException", DistanceRatioError)],
+    "embedder, algorithm",
+    [
+        (Blade(BladeConfig(steps_per_round=10, rng=2718469135)), blade),
+        (
+            InteractionEmbedder(InteractionEmbedderConfig(maxiter=50, rng=2718469135)),
+            interaction_embedding,
+        ),
+    ],
 )
-def test_blade_exception_old_names_are_deprecated(old_name: str, new_type: type) -> None:
-    with pytest.warns(DeprecationWarning, match=f"{old_name} is deprecated"):
-        cls = getattr(blade_exceptions, old_name)
-    assert cls is new_type
+def test_embed_with_a_matrix_is_deprecated_and_gives_the_same_coords_as_its_replacements(
+    embedder: Blade | InteractionEmbedder, algorithm: Callable
+) -> None:
+    matrix = np.array([[1.0, 0.5, 0.3], [0.5, 0.0, 2.0], [0.3, 2.0, 3.0]])
+    with pytest.warns(DeprecationWarning, match="Passing a matrix to `embed`") as record:
+        coords = embedder.embed(matrix).coords_array
+    assert record[0].filename == __file__
+    from_graph = embedder.embed(DataGraph.from_matrix(matrix)).coords_array
+    np.testing.assert_array_equal(from_graph, coords, strict=True)
+    from_algorithm = algorithm(matrix, **embedder.config.dict())
+    np.testing.assert_array_equal(from_algorithm, coords, strict=True)
 
 
 def test_interaction_embedding_seed_is_deprecated_and_gives_the_same_result_as_rng() -> None:
@@ -64,9 +79,9 @@ def test_interaction_embedding_seed_is_deprecated_and_gives_the_same_result_as_r
     with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
         config = InteractionEmbedderConfig(maxiter=50, seed=1443407942)
     with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
-        with_seed = InteractionEmbedder(config).embed(target).coords_array
+        with_seed = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
     config = InteractionEmbedderConfig(maxiter=50, rng=1443407942)
-    with_rng = InteractionEmbedder(config).embed(target).coords_array
+    with_rng = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
     np.testing.assert_array_equal(with_seed, with_rng, strict=True)
 
 
@@ -111,7 +126,7 @@ def test_interaction_embedding_negative_seed_is_still_rejected() -> None:
         pytest.warns(DeprecationWarning, match="`seed` is deprecated"),
         pytest.raises(ValueError, match="non-negative"),
     ):
-        InteractionEmbedder(config).embed(target)
+        InteractionEmbedder(config).embed(DataGraph.from_matrix(target))
 
 
 def test_spring_layout_negative_seed_is_still_rejected() -> None:
@@ -198,9 +213,9 @@ def test_seed_set_on_a_config_after_construction_is_used() -> None:
     config = InteractionEmbedderConfig(maxiter=50)
     config.seed = 38709824
     with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
-        with_seed = InteractionEmbedder(config).embed(target).coords_array
+        with_seed = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
     config = InteractionEmbedderConfig(maxiter=50, rng=38709824)
-    with_rng = InteractionEmbedder(config).embed(target).coords_array
+    with_rng = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
     np.testing.assert_array_equal(with_seed, with_rng, strict=True)
 
 
