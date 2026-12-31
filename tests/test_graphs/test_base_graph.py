@@ -6,7 +6,7 @@ import pytest
 from scipy.spatial.distance import pdist, squareform
 from torch_geometric.data import Data
 
-from qoolqit.graphs import BaseGraph, random_coords, random_edge_list
+from qoolqit.graphs import BaseGraph, DataGraph, random_coords, random_edge_list
 
 
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
@@ -308,8 +308,12 @@ def test_from_matrix_keeps_a_small_diagonal() -> None:
 
 
 def test_from_matrix_keeps_small_couplings() -> None:
-    matrix = np.array([[0.0, 1e6, 1e-12], [1e6, 0.0, 0.0], [1e-12, 0.0, 0.0]])
-    assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e6, (0, 2): 1e-12}
+    matrix = np.array([[0.0, 1e6, 1e-300], [1e6, 0.0, 0.0], [1e-300, 0.0, 0.0]])
+    assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e6, (0, 2): 1e-300}
+
+
+def test_from_matrix_returns_an_instance_of_the_class() -> None:
+    assert type(DataGraph.from_matrix(np.eye(2))) is DataGraph
 
 
 @pytest.mark.parametrize(
