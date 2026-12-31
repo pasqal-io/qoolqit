@@ -2,21 +2,23 @@
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 
 
-class BladeException(Exception):
+class BladeError(Exception):
     """Base class for exceptions raised by the BLaDE algorithm."""
 
 
-class DistanceRatioException(BladeException):
+class DistanceRatioError(BladeError):
     """Raised when an optimization constraint could not be satisfied.
 
-    The partial result is still accessible via the `result` attribute,
+    The partial result is still accessible via the `positions` attribute,
     and may be used or plotted by the user.
 
     Attributes:
-        result: The positions computed by the algorithm despite the unmet constraint.
+        positions: The positions computed by the algorithm despite the unmet constraint.
     """
 
     def __init__(
@@ -36,7 +38,7 @@ class DistanceRatioException(BladeException):
         return self._positions
 
 
-class DuplicatePositionsError(BladeException):
+class DuplicatePositionsError(BladeError):
     """Raised when two nodes have identical positions (zero pairwise distance).
 
     Attributes:
@@ -54,3 +56,22 @@ class DuplicatePositionsError(BladeException):
         )
         self.step = step
         self.min_distance = min_distance
+
+
+_RENAMED: dict[str, type[BladeError]] = {
+    "BladeException": BladeError,
+    "DistanceRatioException": DistanceRatioError,
+}
+
+
+# TODO(v2): remove the old names.
+def __getattr__(name: str) -> type[BladeError]:
+    if name in _RENAMED:
+        new = _RENAMED[name]
+        warnings.warn(
+            f"{name} is deprecated and will be removed in v2. Use {new.__name__} instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return new
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

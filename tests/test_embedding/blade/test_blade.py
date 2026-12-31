@@ -13,6 +13,7 @@ from pulser.register.special_layouts import TriangularLatticeLayout
 from qoolqit import AnalogDevice, DigitalAnalogDevice, MockDevice
 from qoolqit.devices import Device
 from qoolqit.embedding import Blade, BladeConfig
+from qoolqit.embedding.algorithms.blade import DistanceRatioError, DuplicatePositionsError
 from qoolqit.embedding.algorithms.blade import blade as blade_module
 from qoolqit.embedding.algorithms.blade._helpers import (
     distance_matrix_from_positions,
@@ -24,10 +25,6 @@ from qoolqit.embedding.algorithms.blade.blade import (
     _blade,
     _symmetric_interaction_matrix,
     update_positions,
-)
-from qoolqit.embedding.algorithms.blade.exceptions import (
-    DistanceRatioException,
-    DuplicatePositionsError,
 )
 
 
@@ -546,7 +543,7 @@ def test_raises_distance_ratio_exception_when_ratio_cannot_be_met() -> None:
     random_symmetric = (random_matrix + random_matrix.T) / 2
     np.fill_diagonal(random_symmetric, 0)
 
-    with pytest.raises(DistanceRatioException) as exc_info:
+    with pytest.raises(DistanceRatioError) as exc_info:
         _blade(
             random_symmetric,
             max_min_dist_ratio=impossible_required_ratio,
@@ -749,7 +746,7 @@ def test_symmetric_interaction_matrix_counting_symmetric_terms_twice(
 def _blade_positions(matrix: np.ndarray, **kwargs: Any) -> np.ndarray:
     try:
         return _blade(matrix, steps_per_round=50, rng=np.random.default_rng(0), **kwargs)
-    except DistanceRatioException as exception:
+    except DistanceRatioError as exception:
         return exception.positions
 
 
