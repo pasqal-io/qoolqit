@@ -254,18 +254,33 @@ Parameters:
 #### from\_matrix
 
 ```
-from_matrix(data: NDArray[float64]) -> Self
+from_matrix(matrix: NDArray[float64]) -> Self
 ```
 
 Constructs a graph from a symmetric square matrix.
 
-The diagonal values are set as the node weights. For each entry (i, j) where M\[i, j\] != 0 an edge (i, j) is added to the graph and the value M\[i, j\] is set as its weight.
+The matrix must be symmetric up to rounding noise: within 1e-7 times its largest off-diagonal entry, in absolute value. After this check, the lower triangle is ignored and the graph is built from the diagonal and the upper triangle only:
+
+- The diagonal values are set as the node weights, unless they are all zero.
+- For each pair of nodes i \< j where `matrix[i, j] != 0`, one undirected edge (i, j) is added to the graph, with `matrix[i, j]` as its weight.
 
 Parameters:
 
-- **`data`** (`NDArray[float64]`) –
+- **`matrix`** (`NDArray[float64]`) –
 
   real symmetric square matrix.
+
+Raises:
+
+- `ValueError` –
+
+  if `matrix` is not a 2D square matrix, has infinite or NaN entries, or is not symmetric.
+
+> [!NOTE]
+>
+> **Example**
+>
+> > > > matrix = np.array(\[\[1.0, 0.5, 0.0\], \[0.5, 2.0, 0.3\], \[0.0, 0.3, 3.0\]\]) graph = BaseGraph.from\_matrix(matrix) graph.node\_weights {0: 1.0, 1: 2.0, 2: 3.0} graph.edge\_weights {(0, 1): 0.5, (1, 2): 0.3}
 
 #### from\_nodes
 
@@ -705,18 +720,33 @@ Parameters:
 #### from\_matrix
 
 ```
-from_matrix(data: NDArray[float64]) -> Self
+from_matrix(matrix: NDArray[float64]) -> Self
 ```
 
 Constructs a graph from a symmetric square matrix.
 
-The diagonal values are set as the node weights. For each entry (i, j) where M\[i, j\] != 0 an edge (i, j) is added to the graph and the value M\[i, j\] is set as its weight.
+The matrix must be symmetric up to rounding noise: within 1e-7 times its largest off-diagonal entry, in absolute value. After this check, the lower triangle is ignored and the graph is built from the diagonal and the upper triangle only:
+
+- The diagonal values are set as the node weights, unless they are all zero.
+- For each pair of nodes i \< j where `matrix[i, j] != 0`, one undirected edge (i, j) is added to the graph, with `matrix[i, j]` as its weight.
 
 Parameters:
 
-- **`data`** (`NDArray[float64]`) –
+- **`matrix`** (`NDArray[float64]`) –
 
   real symmetric square matrix.
+
+Raises:
+
+- `ValueError` –
+
+  if `matrix` is not a 2D square matrix, has infinite or NaN entries, or is not symmetric.
+
+> [!NOTE]
+>
+> **Example**
+>
+> > > > matrix = np.array(\[\[1.0, 0.5, 0.0\], \[0.5, 2.0, 0.3\], \[0.0, 0.3, 3.0\]\]) graph = BaseGraph.from\_matrix(matrix) graph.node\_weights {0: 1.0, 1: 2.0, 2: 3.0} graph.edge\_weights {(0, 1): 0.5, (1, 2): 0.3}
 
 #### from\_nodes
 
