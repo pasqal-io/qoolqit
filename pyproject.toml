@@ -79,7 +79,7 @@ docs = [
 dev = [
   { include-group = "test" },
   { include-group = "docs" },
-  "mypy==2.4.1",
+  "mypy==2.5.0",
   "pre-commit",
 ]
 # PyTorch build, uv only (see [tool.uv.sources]): `uv sync` installs the default PyPI wheels,
