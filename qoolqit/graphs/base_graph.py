@@ -144,44 +144,56 @@ class BaseGraph(nx.Graph):
         return cls(g)
 
     @classmethod
-    def from_matrix(cls, data: npt.NDArray[np.float64]) -> Self:
+    def from_matrix(cls, matrix: npt.NDArray[np.float64]) -> Self:
         """Constructs a graph from a symmetric square matrix.
 
-        The diagonal values are set as the node weights. For each entry (i, j)
-        where M[i, j] != 0 an edge (i, j) is added to the graph and the value
-        M[i, j] is set as its weight.
+        The matrix must be symmetric up to rounding noise: within 1e-7 times its largest
+        off-diagonal entry, in absolute value. After this check, the lower triangle is ignored
+        and the graph is built from the diagonal and the upper triangle only:
 
-        Arguments:
-            data: real symmetric square matrix.
+        - The diagonal values are set as the node weights, unless they are all zero.
+        - For each pair of nodes i < j where `matrix[i, j] != 0`, one undirected edge (i, j) is
+            added to the graph, with `matrix[i, j]` as its weight.
+
+        Args:
+            matrix: real symmetric square matrix.
+
+        Raises:
+            ValueError: if `matrix` is not a 2D square matrix, has infinite or NaN entries,
+                or is not symmetric.
+
+        Example:
+            >>> matrix = np.array([[1.0, 0.5, 0.0], [0.5, 2.0, 0.3], [0.0, 0.3, 3.0]])
+            >>> graph = BaseGraph.from_matrix(matrix)
+            >>> graph.node_weights
+            {0: 1.0, 1: 2.0, 2: 3.0}
+            >>> graph.edge_weights
+            {(0, 1): 0.5, (1, 2): 0.3}
         """
-        if data.ndim != 2:
-            raise ValueError("2D Matrix required.")
-        if not np.allclose(data, data.T, rtol=0.0, atol=1e-7):
-            raise ValueError("Matrix must be symmetric.")
+        matrix = np.asarray(matrix, dtype=np.float64)
+        if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
+            msg = f"Expected a 2D square matrix, got an array of shape {matrix.shape}."
+            raise ValueError(msg)
+        if not np.all(np.isfinite(matrix)):
+            msg = "Matrix must not have infinite or NaN entries."
+            raise ValueError(msg)
+        off_diagonal = matrix[~np.eye(len(matrix), dtype=bool)]
+        atol = 1e-7 * np.max(np.abs(off_diagonal), initial=0.0)
+        if not np.allclose(matrix, matrix.T, rtol=0.0, atol=atol):
+            msg = (
+                "Matrix must be symmetric: matrix[i, j] and matrix[j, i] can differ by at most "
+                f"{atol:.1e}, which is 1e-7 times the largest off-diagonal entry."
+            )
+            raise ValueError(msg)
 
-        # Absolute values below this tolerance are treated as zeros.
-        # The corresponding node or edge weight is neglected (weight = None).
-        nonzero_tol = 1e-7
-
-        diag = np.diag(data)
-        n_nodes = len(diag)
-        if np.allclose(diag, np.zeros(n_nodes), rtol=0.0, atol=nonzero_tol):
-            node_weights = dict.fromkeys(range(n_nodes))
-        else:
-            node_weights = {i: diag[i].item() for i in range(n_nodes)}
-
-        edge_list = [
-            (i, j)
-            for i in range(n_nodes)
-            for j in range(i + 1, n_nodes)
-            if (np.abs(data[i, j]) >= nonzero_tol)
-        ]
-        edge_weights = {(i, j): data[i, j].item() for i, j in edge_list}
-
+        n_nodes = len(matrix)
         graph = cls.from_nodes(range(n_nodes))
-        graph.add_edges_from(edge_list)
-        graph.node_weights = node_weights
-        graph.edge_weights = edge_weights
+        for i in range(n_nodes):
+            for j in range(i + 1, n_nodes):
+                if matrix[i, j] != 0:
+                    graph.add_edge(i, j, weight=matrix[i, j].item())
+        if np.any(np.diag(matrix)):
+            graph.node_weights = np.diag(matrix).tolist()
         return graph
 
     def to_matrix(self) -> npt.NDArray[np.float64]:

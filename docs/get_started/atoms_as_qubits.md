@@ -18,55 +18,55 @@ $$
 What makes neutral atoms useful for computing is how they interact: through the Rydberg blockade, an excited atom stops its close neighbors from being excited.
 This is the building block of quantum computing with neutral atoms, and the one Pasqal's processors are built on.
 
-Throughout this page, quantities are written in QoolQit's dimensionless units, in which no two atoms are closer than $\tilde{r} = 1$.
+Throughout this page, quantities are written in QoolQit's dimensionless units, in which no two atoms are closer than $r = 1$.
 The next page, [Programming a neutral-atom QPU](qoolqit_model.md), explains where these units come from.
 
-A laser couples the two levels. Its **drive amplitude** $\tilde{\Omega}$ sets how fast an atom is transferred between $|0\rangle$ and $|1\rangle$.
-An isolated atom under a laser tuned to its transition oscillates between the two states, a **Rabi oscillation**: starting in $|0\rangle$, its probability of being in the Rydberg state at time $\tilde{t}$ is
+A laser couples the two levels. Its **drive amplitude** $\Omega$ sets how fast an atom is transferred between $|0\rangle$ and $|1\rangle$.
+An isolated atom under a laser tuned to its transition oscillates between the two states, a **Rabi oscillation**: starting in $|0\rangle$, its probability of being in the Rydberg state at time $t$ is
 
 $$
-P_1(\tilde{t}) = \sin^2\!\left(\frac{\tilde{\Omega}\,\tilde{t}}{2}\right).
+P_1(t) = \sin^2\!\left(\frac{\Omega\,t}{2}\right).
 $$
 
 ## Blockaded or not: distance against drive
 
 Two atoms that are **both** in the Rydberg state repel each other.
-The interaction energy decays quickly with their distance $\tilde{r}$.
+The interaction energy decays quickly with their distance $r$.
 
 !!! info "Interaction energy"
 
     $$
-    \tilde{J} = \frac{1}{\tilde{r}^{\,6}}
+    J = \frac{1}{r^6}
     $$
 
     The interaction energy is large when the atoms are close together, and small when they are far apart.
 
-The laser is tuned to excite the atoms to the Rydberg state. Once one atom is excited, its interaction shifts the transition of its neighbor, and the laser can excite the neighbor as well only if their interaction energy is small compared with the drive amplitude. Setting $\tilde{J} = \tilde{\Omega}$ defines the distance that separates the two regimes. This distance is called the **blockade radius** $\tilde{r}_b$:
+The laser is tuned to excite the atoms to the Rydberg state. Once one atom is excited, its interaction shifts the transition of its neighbor, and the laser can excite the neighbor as well only if their interaction energy is small compared with the drive amplitude. Setting $J = \Omega$ defines the distance that separates the two regimes. This distance is called the **blockade radius** $r_b$:
 
 !!! info "Blockade radius"
 
     $$
-    \tilde{r}_b = \tilde{\Omega}^{-1/6}
+    r_b = \Omega^{-1/6}
     $$
 
-    Two atoms closer than $\tilde{r}_b$ are blockaded: their double excitation is suppressed.
+    Two atoms closer than $r_b$ are blockaded: their double excitation is suppressed.
     A larger drive amplitude shrinks the blockade radius, a smaller one extends it.
 
-**Blockaded ($\tilde{J} \gg \tilde{\Omega}$):** the probability of exciting both atoms stays close to zero.
+**Blockaded ($J \gg \Omega$):** the probability of exciting both atoms stays close to zero.
 The pair behaves as a single two-level system between $|00\rangle$ and the Bell state $\ |\Psi^+\rangle = (|01\rangle + |10\rangle)/\sqrt{2}$: the probability of exactly one excitation reaches one and oscillates faster than a single atom would, by the factor $\sqrt{2}$.
 
-**Independent ($\tilde{J} \ll \tilde{\Omega}$):** the probability of exciting both atoms reaches one.
+**Independent ($J \ll \Omega$):** the probability of exciting both atoms reaches one.
 The two atoms are independent qubits: their interaction is negligible and each oscillates on its own.
 
-**At the blockade radius ($\tilde{J} \approx \tilde{\Omega}$):** the pair moves continuously from one regime to the other.
+**At the blockade radius ($J \approx \Omega$):** the pair moves continuously from one regime to the other.
 The double excitation is only partially suppressed, and the populations no longer follow a clean oscillation: the peaks change height from one cycle to the next.
 
 Note that the blockade radius can be crossed in two ways: moving the atoms or changing the drive amplitude.
-Either way, only the ratio $\tilde{J} / \tilde{\Omega}$ matters.
+Either way, only the ratio $J / \Omega$ matters.
 
 The widget below lets you run the two-atom experiment yourself.
-Drag an atom, or use the sliders, to change the distance $\tilde{r}$ between the atoms and the drive amplitude $\tilde{\Omega}$.
-The dashed circle around each atom has radius $\tilde{r}_b / 2$, so the two circles overlap exactly when the atoms are closer than the blockade radius.
+Drag an atom, or use the sliders, to change the distance $r$ between the atoms and the drive amplitude $\Omega$.
+The dashed circle around each atom has radius $r_b / 2$, so the two circles overlap exactly when the atoms are closer than the blockade radius.
 The plot shows, as a function of time and starting from $|00\rangle$, the probability that exactly one atom is excited and the probability that both are.
 Each atom glows with its excitation probability as time runs, and the glow goes from green when the pair is blockaded to purple when the atoms are independent, matching the plot's curves.
 The buttons under the widget jump to the end of the time window for each of the three cases below.
@@ -77,6 +77,6 @@ The buttons under the widget jump to the end of the time window for each of the 
 
 The blockade is the building block QoolQit programs rely on: it is how the interaction between atoms shows up, tying their excitations together, and it is set by geometry and drive.
 
-The positions of the atoms in a register decide which pairs are blockaded for a given $\tilde{\Omega}$, and that is how a problem is mapped onto the hardware.
+The positions of the atoms in a register decide which pairs are blockaded for a given $\Omega$, and that is how a problem is mapped onto the hardware.
 
 Continue with [Programming a neutral-atom QPU](qoolqit_model.md) for the units and the full Hamiltonian, see how atom positions are chosen in [Embedding](../fundamentals/embedding.md), or watch the blockade at work in [Solving a MWIS](../tutorials/Solving_a_MWIS.md), where blockaded pairs become the edges of a graph.
