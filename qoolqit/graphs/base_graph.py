@@ -172,16 +172,19 @@ class BaseGraph(nx.Graph):
         """
         matrix = np.asarray(matrix, dtype=np.float64)
         if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
-            raise ValueError(f"Expected a 2D square matrix, got an array of shape {matrix.shape}.")
+            msg = f"Expected a 2D square matrix, got an array of shape {matrix.shape}."
+            raise ValueError(msg)
         if not np.all(np.isfinite(matrix)):
-            raise ValueError("Matrix must not have infinite or NaN entries.")
+            msg = "Matrix must not have infinite or NaN entries."
+            raise ValueError(msg)
         off_diagonal = matrix[~np.eye(len(matrix), dtype=bool)]
         atol = 1e-7 * np.max(np.abs(off_diagonal), initial=0.0)
         if not np.allclose(matrix, matrix.T, rtol=0.0, atol=atol):
-            raise ValueError(
+            msg = (
                 "Matrix must be symmetric: matrix[i, j] and matrix[j, i] can differ by at most "
                 f"{atol:.1e}, which is 1e-7 times the largest off-diagonal entry."
             )
+            raise ValueError(msg)
 
         n_nodes = len(matrix)
         graph = cls.from_nodes(range(n_nodes))
