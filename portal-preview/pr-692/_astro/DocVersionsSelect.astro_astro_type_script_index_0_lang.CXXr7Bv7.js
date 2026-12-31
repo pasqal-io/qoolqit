@@ -1,1 +1,0 @@
-import{t as e}from"./client.G4Vu_VDf.js";document.addEventListener(`change`,t=>{let n=t.target;n instanceof HTMLSelectElement&&n.matches(`[data-doc-versions-select]`)&&n.value&&e(n.value)});
