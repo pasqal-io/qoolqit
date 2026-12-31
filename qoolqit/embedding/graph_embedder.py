@@ -49,23 +49,11 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
             data: the graph or the matrix to embed.
 
         Returns:
-            For a graph, a copy of it with the coordinates set. For a matrix,
-            `DataGraph.from_matrix(data)` with the coordinates set: the off-diagonal
-            entries are the edge weights, and the diagonal the node weights.
-
-        Raises:
-            TypeError: if the embedder doesn't support the type of `data`, or if the
-                algorithm doesn't return a numpy array.
-            ValueError: if the embedder or `DataGraph.from_matrix` rejects the matrix, or
-                if the algorithm doesn't return one row of coordinates per node.
+            For a graph, a copy of it with the coordinates set. For a matrix, a graph with
+            one node per row and the coordinates set.
         """
         self.validate_input(data)
-        if isinstance(data, DataGraph):
-            graph: DataGraph = data.copy()
-            matrix = data.to_matrix()
-        else:
-            graph = DataGraph.from_matrix(data)
-            matrix = data
+        matrix = data.to_matrix() if isinstance(data, DataGraph) else data
         coords = self.algorithm(matrix, **self.config.dict())
         self.validate_output(coords)
         if len(coords) != len(matrix):
@@ -73,6 +61,10 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
                 "Expected the embedding algorithm to return one row of coordinates per node "
                 f"({len(matrix)}), got an array of shape {coords.shape}."
             )
+        if isinstance(data, DataGraph):
+            graph: DataGraph = data.copy()
+        else:
+            graph = DataGraph.from_nodes(range(len(data)))
         graph.coords = coords.tolist()
         return graph
 
