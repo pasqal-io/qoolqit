@@ -64,7 +64,7 @@ def test_custom_embedders() -> None:
     [
         (np.ones(3), ValueError, "Data must be a 2D matrix"),
         (np.array([[0.0, 1.0], [2.0, 0.0]]), ValueError, "Data must be a symmetric matrix"),
-        ([[0.0, 1.0], [1.0, 0.0]], TypeError, "requires data to be a symmetric matrix"),
+        ([[0.0, 1.0], [1.0, 0.0]], TypeError, "requires data of type DataGraph"),
     ],
 )
 def test_matrix_to_graph_embedder_invalid_input(

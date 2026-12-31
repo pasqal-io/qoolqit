@@ -523,7 +523,7 @@ def default_compute_regulation_cursor(_progress: float) -> float:
 default_ratio_rerun: Final[int] = 2
 
 
-def _blade(  # noqa: C901
+def blade(  # noqa: C901
     matrix: npt.ArrayLike,
     *,
     max_min_dist_ratio: float | None = None,
@@ -547,10 +547,6 @@ def _blade(  # noqa: C901
     draw_differences: bool = False,
 ) -> np.ndarray:
     """Embed an interaction matrix or QUBO with the BLaDE algorithm.
-
-    Note:
-        This function is private and not part of the public API.
-        It is documented here for internal reference only.
 
     BLaDE stands for Balanced Latently Dimensional Embedder.
     It compute positions for nodes so that their interactions
@@ -728,7 +724,7 @@ def _blade(  # noqa: C901
 
         if output_ratio > max_min_dist_ratio:
             if ratio_rerun > 0:
-                return _blade(
+                return blade(
                     matrix=matrix,
                     max_min_dist_ratio=max_min_dist_ratio,
                     dimensions=(dimensions[-1],) * 3,

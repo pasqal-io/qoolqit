@@ -13,10 +13,14 @@ import pytest
 
 import qoolqit
 from qoolqit.embedding import (
+    Blade,
+    BladeConfig,
     InteractionEmbedder,
     InteractionEmbedderConfig,
     SpringLayoutConfig,
     SpringLayoutEmbedder,
+    blade,
+    interaction_embedding,
 )
 from qoolqit.graphs import DataGraph
 from qoolqit.postprocessing import bootstrap_error, occupation_from_bitstrings
@@ -45,6 +49,29 @@ def test_waveforms_deprecation_warning(deprecated_name: str, expected_type: type
     with pytest.warns(DeprecationWarning, match=f"{deprecated_name} is deprecated"):
         cls = getattr(qoolqit, deprecated_name)
     assert cls is expected_type
+
+
+@pytest.mark.parametrize(
+    "embedder, algorithm",
+    [
+        (Blade(BladeConfig(steps_per_round=10, rng=2718469135)), blade),
+        (
+            InteractionEmbedder(InteractionEmbedderConfig(maxiter=50, rng=2718469135)),
+            interaction_embedding,
+        ),
+    ],
+)
+def test_embed_with_a_matrix_is_deprecated_and_gives_the_same_coords_as_its_replacements(
+    embedder: Blade | InteractionEmbedder, algorithm: Callable
+) -> None:
+    matrix = np.array([[1.0, 0.5, 0.3], [0.5, 0.0, 2.0], [0.3, 2.0, 3.0]])
+    with pytest.warns(DeprecationWarning, match="Passing a matrix to `embed`") as record:
+        coords = embedder.embed(matrix).coords_array
+    assert record[0].filename == __file__
+    from_graph = embedder.embed(DataGraph.from_matrix(matrix)).coords_array
+    np.testing.assert_array_equal(from_graph, coords, strict=True)
+    from_algorithm = algorithm(matrix, **embedder.config.dict())
+    np.testing.assert_array_equal(from_algorithm, coords, strict=True)
 
 
 def test_interaction_embedding_seed_is_deprecated_and_gives_the_same_result_as_rng() -> None:
