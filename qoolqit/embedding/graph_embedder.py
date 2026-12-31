@@ -62,8 +62,8 @@ class GraphEmbedder(BaseEmbedder[DataGraph | np.ndarray, DataGraph, ConfigType])
             # TODO(v2): only accept a `DataGraph`.
             warnings.warn(
                 "Passing a matrix to `embed` is deprecated and will be removed in v2. Embed "
-                "`DataGraph.from_matrix(matrix)` instead, or get the coordinates with "
-                f"`{self.algorithm.__name__}(matrix, **config.dict())`.",
+                "`DataGraph.from_matrix(matrix)` instead, or call the algorithm directly to get "
+                "the coordinates.",
                 DeprecationWarning,
                 stacklevel=2,
             )
