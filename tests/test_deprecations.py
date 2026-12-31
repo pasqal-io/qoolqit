@@ -79,9 +79,9 @@ def test_interaction_embedding_seed_is_deprecated_and_gives_the_same_result_as_r
     with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
         config = InteractionEmbedderConfig(maxiter=50, seed=1443407942)
     with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
-        with_seed = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
+        with_seed = InteractionEmbedder(config).embed(target).coords_array
     config = InteractionEmbedderConfig(maxiter=50, rng=1443407942)
-    with_rng = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
+    with_rng = InteractionEmbedder(config).embed(target).coords_array
     np.testing.assert_array_equal(with_seed, with_rng, strict=True)
 
 
@@ -126,7 +126,7 @@ def test_interaction_embedding_negative_seed_is_still_rejected() -> None:
         pytest.warns(DeprecationWarning, match="`seed` is deprecated"),
         pytest.raises(ValueError, match="non-negative"),
     ):
-        InteractionEmbedder(config).embed(DataGraph.from_matrix(target))
+        InteractionEmbedder(config).embed(target)
 
 
 def test_spring_layout_negative_seed_is_still_rejected() -> None:
@@ -213,9 +213,9 @@ def test_seed_set_on_a_config_after_construction_is_used() -> None:
     config = InteractionEmbedderConfig(maxiter=50)
     config.seed = 38709824
     with pytest.warns(DeprecationWarning, match="`seed` is deprecated"):
-        with_seed = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
+        with_seed = InteractionEmbedder(config).embed(target).coords_array
     config = InteractionEmbedderConfig(maxiter=50, rng=38709824)
-    with_rng = InteractionEmbedder(config).embed(DataGraph.from_matrix(target)).coords_array
+    with_rng = InteractionEmbedder(config).embed(target).coords_array
     np.testing.assert_array_equal(with_seed, with_rng, strict=True)
 
 

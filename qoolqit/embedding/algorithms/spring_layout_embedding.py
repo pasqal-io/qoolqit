@@ -64,9 +64,9 @@ class SpringLayoutConfig(EmbedderConfig):
 
 def spring_layout_embedding(
     matrix: np.ndarray,
+    iterations: int,
+    threshold: float,
     *,
-    iterations: int = 100,
-    threshold: float = 1e-4,
     rng: np.random.Generator | np.random.RandomState | int | None = None,
 ) -> npt.NDArray[np.float64]:
     """Force-directed embedding, wrapping `nx.spring_layout`.

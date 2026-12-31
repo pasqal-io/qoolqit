@@ -28,7 +28,6 @@ from qoolqit.embedding.algorithms.blade.exceptions import (
     DistanceRatioException,
     DuplicatePositionsError,
 )
-from qoolqit.graphs import DataGraph
 
 
 @pytest.mark.parametrize(
@@ -641,13 +640,12 @@ def test_blade_embedder_with_rng_in_config_is_reproducible() -> None:
     matrix = np.random.default_rng(1433102859).uniform(size=(6, 6))
     matrix += matrix.T
     np.fill_diagonal(matrix, 0)
-    graph = DataGraph.from_matrix(matrix)
     # The embedder copies the config, so the generator does not advance between calls
     embedder = Blade(BladeConfig(steps_per_round=50, rng=np.random.default_rng(1433102859)))
 
     np.testing.assert_array_equal(
-        embedder.embed(graph).coords_array,
-        embedder.embed(graph).coords_array,
+        embedder.embed(matrix).coords_array,
+        embedder.embed(matrix).coords_array,
         strict=True,
     )
 

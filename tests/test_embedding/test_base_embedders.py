@@ -56,7 +56,7 @@ def test_custom_embedders() -> None:
     matrix = np.random.default_rng().random((5, 5))
     matrix = matrix + matrix.T
     with pytest.raises(TypeError, match="to return a numpy array of coordinates"):
-        embedder_m2g.embed(DataGraph.from_matrix(matrix))
+        embedder_m2g.embed(matrix)
 
 
 @pytest.mark.parametrize(
@@ -114,9 +114,7 @@ def test_embed_returns_a_copy_of_the_graph_with_coords() -> None:
 def test_embed_returns_a_graph_with_coords_for_a_matrix() -> None:
     matrix = np.array([[1.0, 0.5, 0.0], [0.5, 0.0, 2.0], [0.0, 2.0, 3.0]])
     coords = np.arange(6.0).reshape(3, 2)
-    embedder = MatrixToGraphEmbedder(lambda _: coords, EmbedderConfig())
-    with pytest.warns(DeprecationWarning, match="Passing a matrix to `embed`"):
-        embedded = embedder.embed(matrix)
+    embedded = MatrixToGraphEmbedder(lambda _: coords, EmbedderConfig()).embed(matrix)
     assert not embedded.edges
     np.testing.assert_array_equal(embedded.coords_array, coords)
 
