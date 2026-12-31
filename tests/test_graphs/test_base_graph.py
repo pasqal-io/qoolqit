@@ -6,7 +6,7 @@ import pytest
 from scipy.spatial.distance import pdist, squareform
 from torch_geometric.data import Data
 
-from qoolqit.graphs import BaseGraph, random_coords, random_edge_list
+from qoolqit.graphs import BaseGraph, DataGraph, random_coords, random_edge_list
 
 
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
@@ -290,54 +290,99 @@ def test_basegraph_constructors(n_nodes: int) -> None:
     assert graph2.is_ud_graph()
 
 
-@pytest.mark.parametrize("n_nodes", [5, 10, 50])
-def test_from_matrix(n_nodes: int) -> None:
-    data = np.random.default_rng(0).random((n_nodes, n_nodes))
+def test_from_matrix() -> None:
+    graph = BaseGraph.from_matrix(np.array([[1.0, 0.5, 0.0], [0.5, 0.0, -0.3], [0.0, -0.3, 2.0]]))
+    assert graph.node_weights == {0: 1.0, 1: 0.0, 2: 2.0}
+    assert graph.edge_weights == {(0, 1): 0.5, (1, 2): -0.3}
 
+
+def test_from_matrix_with_a_zero_diagonal_has_no_node_weights() -> None:
+    graph = BaseGraph.from_matrix(np.array([[0.0, 0.5], [0.5, 0.0]]))
+    assert dict(graph.nodes(data=True)) == {0: {}, 1: {}}
+    assert graph.edge_weights == {(0, 1): 0.5}
+
+
+def test_from_matrix_keeps_a_small_diagonal() -> None:
+    graph = BaseGraph.from_matrix(np.array([[1e-12, 0.5], [0.5, 0.0]]))
+    assert graph.node_weights == {0: 1e-12, 1: 0.0}
+
+
+def test_from_matrix_keeps_small_couplings() -> None:
+    matrix = np.array([[0.0, 1e6, 1e-300], [1e6, 0.0, 0.0], [1e-300, 0.0, 0.0]])
+    assert BaseGraph.from_matrix(matrix).edge_weights == {(0, 1): 1e6, (0, 2): 1e-300}
+
+
+def test_from_matrix_returns_an_instance_of_the_class() -> None:
+    assert type(DataGraph.from_matrix(np.eye(2))) is DataGraph
+
+
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        pytest.param([[1.0, 0.0], [0.0, 2.0]], id="diagonal"),
+        pytest.param([[0.0, 0.0], [0.0, 0.0]], id="zeros"),
+        pytest.param([[2.0]], id="one-node"),
+        pytest.param(np.zeros((0, 0)), id="no-nodes"),
+        pytest.param([[0.0, -1.0], [-1.0 - 9e-8, 0.0]], id="noise"),
+        pytest.param([[0.0, 1e-12], [1e-12 + 1e-20, 0.0]], id="noise-small"),
+        pytest.param([[0.0, 1e9], [1e9 + 10.0, 0.0]], id="noise-large"),
+        pytest.param([[0.0, 1e6, 1e-3], [1e6, 0.0, 2.0], [2e-3, 2.0, 0.0]], id="noise-huge-ratio"),
+        pytest.param([[0.0, 1e9, 0.0], [1e9, 0.0, 1.0], [1e-7, 1.0, 0.0]], id="noise-below-a-zero"),
+    ],
+)
+def test_from_matrix_reads_only_the_upper_triangle(matrix: list[list[float]] | np.ndarray) -> None:
+    graph = BaseGraph.from_matrix(np.array(matrix))
+    np.testing.assert_array_equal(np.triu(graph.to_matrix()), np.triu(matrix))
+    assert graph.number_of_edges() == np.count_nonzero(np.triu(matrix, k=1))
+
+
+@pytest.mark.parametrize("dtype", [int, np.float32, object])
+def test_from_matrix_converts_the_weights_to_float(dtype: type) -> None:
+    graph = BaseGraph.from_matrix(np.array([[1, 2], [2, 0]], dtype=dtype))
+    weights = [*graph.node_weights.values(), *graph.edge_weights.values()]
+    assert weights == [1.0, 0.0, 2.0]
+    assert all(type(weight) is float for weight in weights)
+
+
+def test_from_matrix_does_not_modify_its_input() -> None:
+    matrix = np.array([[1.0, 0.5], [0.5, 2.0]])
+    copy = matrix.copy()
+    BaseGraph.from_matrix(matrix)
+    np.testing.assert_array_equal(matrix, copy)
+
+
+@pytest.mark.parametrize(
+    "matrix",
+    [
+        pytest.param([[0.0, 1.0], [2.0, 0.0]], id="different"),
+        pytest.param([[0.0, 1.0], [-1.0, 0.0]], id="opposite-signs"),
+        pytest.param([[0.0, 1e-12], [2e-12, 0.0]], id="different-small"),
+        pytest.param([[0.0, 1.0], [1.0 + 1.2e-7, 0.0]], id="more-than-noise"),
+        pytest.param([[1e9, 1.0], [2.0, 0.0]], id="large-diagonal"),
+        pytest.param([[1.0, 1e-9], [2e-9, 0.0]], id="large-diagonal-normalized"),
+        pytest.param([[1.0, 1e-17], [3e-17, 1.0]], id="noise-only"),
+        pytest.param([[1.0, 0.5], [0.0, 2.0]], id="upper-triangular"),
+        pytest.param([[1.0, 0.0], [0.5, 2.0]], id="lower-triangular"),
+    ],
+)
+def test_from_matrix_rejects_a_non_symmetric_matrix(matrix: list[list[float]]) -> None:
     with pytest.raises(ValueError, match="Matrix must be symmetric"):
-        graph = BaseGraph.from_matrix(data)
+        BaseGraph.from_matrix(np.array(matrix))
 
-    data = data + data.T
-    data_copy = data.copy()  # Make a copy to test the original data
 
-    graph = BaseGraph.from_matrix(data)
+@pytest.mark.parametrize("shape", [(3,), (1, 3)])
+def test_from_matrix_rejects_a_non_square_matrix(shape: tuple[int, ...]) -> None:
+    with pytest.raises(ValueError, match="Expected a 2D square matrix, got an array of shape"):
+        BaseGraph.from_matrix(np.ones(shape))
 
-    # Check input data matrix has not been modified
-    np.testing.assert_equal(data, data_copy)
 
-    assert len(graph.node_weights) == graph.number_of_nodes()
-    assert len(graph.edge_weights) == graph.number_of_edges()
-    assert graph.has_node_weights
-    assert graph.has_edge_weights
-
-    data_diag = np.diag(data)
-    node_weights = list(graph.node_weights.values())
-    np.testing.assert_allclose(node_weights, data_diag)
-
-    # Build a fresh matrix for the second sub-test: zero out the diagonal and some random edges
-    almost_zero = 1e-14
-    data2 = data_copy.copy()
-    np.fill_diagonal(data2, almost_zero)
-    random_edges_removal = random_edge_list(range(n_nodes), k=4)
-    i_list, j_list = zip(*random_edges_removal, strict=True)
-    data2[i_list, j_list] = almost_zero
-    data2[j_list, i_list] = almost_zero
-
-    graph = BaseGraph.from_matrix(data2)
-
-    assert not graph.has_node_weights
-    assert graph.has_edge_weights
-
-    for edge in random_edges_removal:
-        assert edge not in graph.sorted_edges
-
-    n_edges = graph.number_of_edges()
-    idx = [2 * i for i in range(n_edges)]
-
-    data_edge_weights = np.sort(data2[data2 >= 1e-7])[idx]
-    edge_weights = sorted(graph.edge_weights.values())
-
-    np.testing.assert_allclose(edge_weights, data_edge_weights)
+@pytest.mark.parametrize("value", [np.inf, -np.inf, np.nan])
+@pytest.mark.parametrize("index", [(0, 0), (0, 1)])
+def test_from_matrix_rejects_non_finite_entries(value: float, index: tuple[int, int]) -> None:
+    matrix = np.zeros((2, 2))
+    matrix[index] = value
+    with pytest.raises(ValueError, match="must not have infinite or NaN entries"):
+        BaseGraph.from_matrix(matrix)
 
 
 @pytest.mark.parametrize("n_nodes", [5, 10, 50])
